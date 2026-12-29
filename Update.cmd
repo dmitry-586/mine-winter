@@ -59,6 +59,7 @@ for /d %%D in ("%ProgramFiles%\Java\*" "%ProgramFiles(x86)%\Java\*" "%ProgramFil
 )
 if defined TRIED (
     echo Ни одна найденная Java не смогла открыть обновлятор. Причины указаны выше.
+    echo Если видишь java.dll, установи Java 17 в папку без кириллицы и добавь её в PATH.
     echo Если JAR повреждён, скачай и распакуй свежий ZIP.
 ) else (
     echo Не нашёл java.exe в папках Minecraft, TLauncher, установленных JDK и PATH.
@@ -70,6 +71,8 @@ goto failed
 :probe
 if not exist "%CANDIDATE%" exit /b 1
 set "TRIED=1"
+rem A Windows Java launcher may lose part of its own path when loading java.dll.
+for %%F in ("%CANDIDATE%") do set "CANDIDATE=%%~fsF"
 echo Проверяю "%CANDIDATE%"
 "%CANDIDATE%" -Dfile.encoding=UTF-8 -jar "%APP%" --cli --java
 if errorlevel 1 goto rejected

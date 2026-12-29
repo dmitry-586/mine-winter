@@ -28,7 +28,7 @@ jobs:
           $jdk = $env:JAVA_HOME_17_X64
           if (!(Test-Path "$jdk\bin\java.exe")) { throw 'Java 17 missing on runner' }
           $dir = Join-Path $env:RUNNER_TEMP 'Тест WHITEOUT (1)'
-          $env:APPDATA = "$dir\AppData"
+          $env:APPDATA = "$env:RUNNER_TEMP\AppData"
           $env:LOCALAPPDATA = "$dir\Local"
           $env:ProgramFiles = "$dir\Programs"
           ${env:ProgramFiles(x86)} = "$dir\Programs32"
@@ -59,10 +59,16 @@ jobs:
           $lock = [IO.File]::Open($bad, 'Open', 'ReadWrite', 'None')
           try { Test-Updater $true } finally { $lock.Dispose() }
 
-          Write-Host 'Only PATH available'
-          Rename-Item "$game\runtime" 'runtime-off'
+          Write-Host 'Unicode runtime path, with a second JDK on PATH if 8.3 names are disabled'
           $env:JAVA_HOME = $null
           $env:PATH += ";$jdk\bin"
+          Move-Item $env:APPDATA "$dir\AppData"
+          $env:APPDATA = "$dir\AppData"
+          $game = "$env:APPDATA\.minecraft"
+          Test-Updater $true
+
+          Write-Host 'Only PATH available'
+          Rename-Item "$game\runtime" 'runtime-off'
           Test-Updater $true
 
           Write-Host 'Updater lock held by another process'

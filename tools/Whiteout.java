@@ -49,7 +49,8 @@ public class Whiteout {
             if (chooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION)
                 return chooser.getSelectedFile().toPath();
         }
-        throw new IOException("Не нашёл Minecraft. Запусти TLauncher или укажи --game-dir.");
+        throw new IOException("Не нашёл папку Minecraft с versions. Запусти TLauncher один раз и закрой его.\n"
+                + "При повторном запуске выбери папку Minecraft, в которой есть versions.");
     }
 
     static InputStream open(String url) throws IOException {
@@ -201,6 +202,11 @@ public class Whiteout {
             write(stage.resolve(STATE),next,UTF_8);
             replace.add(STATE);
         }
+        long bytes = 0;
+        for (String[] row : queue) bytes = Math.addExact(bytes, Long.parseLong(row[1]));
+        long free = getFileStore(stage).getUsableSpace();
+        if (free < bytes) throw new IOException("Недостаточно места для загрузки. Нужно " +
+                ((bytes+1048575)/1048576) + " МБ, свободно " + (free/1048576) + " МБ.");
         String extra = "";
         if (isDirectory(profile.resolve("mods"))) {
             try (DirectoryStream<Path> mods = newDirectoryStream(profile.resolve("mods"),"*.jar")) {
@@ -275,13 +281,38 @@ public class Whiteout {
         delete(dir);
     }
 
+    static void checkWrite(Path dir) throws IOException {
+        Path probe = createTempFile(dir, ".whiteout-check-", ".tmp");
+        delete(probe);
+    }
+
+    static String explain(Exception error) {
+        String text = error.getMessage() == null ? error.toString() : error.getMessage();
+        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+            if (cause instanceof AccessDeniedException)
+                return "Нет доступа к файлу или папке.\n" + text
+                        + "\nЗакрой Minecraft и TLauncher. Проверь права на чтение и запись по указанному пути.";
+            if (cause instanceof FileSystemException && ((FileSystemException)cause).getReason() != null)
+                return "Ошибка работы с файлами.\n" + text + "\nЗакрой игру и лаунчер и проверь указанный путь.";
+            if (cause instanceof UnknownHostException || cause instanceof ConnectException
+                    || cause instanceof SocketTimeoutException)
+                return "Не удалось подключиться к серверу. Проверь интернет и повтори запуск.\n" + text;
+            if (cause instanceof javax.net.ssl.SSLException)
+                return "Ошибка защищённого соединения. Проверь дату и время на компьютере и версию Java.\n" + text;
+        }
+        return text;
+    }
+
     static String run(String[] args) throws Exception {
         Path root = null, archive = null;
+        boolean checkOnly = false;
         for (int i=0;i<args.length;i++) {
             switch (args[i]) {
                 case "--game-dir": root = Paths.get(args[++i]); break;
                 case "--archive": archive = Paths.get(args[++i]); break;
                 case "--cli": break;
+                case "--java": return "Java " + System.getProperty("java.version") + " • " + System.getProperty("java.home");
+                case "--check": checkOnly = true; break;
                 case "--locate": return locate().toString();
                 default: throw new IOException("Неизвестный параметр " + args[i]);
             }
@@ -294,11 +325,24 @@ public class Whiteout {
             if (isSymbolicLink(dir) || (exists(dir) && !dir.toRealPath().startsWith(root)))
                 throw new IOException("Проверь путь " + dir);
         }
-        status(archive == null ? "Проверяю сборку на GitHub" : "Проверяю локальную сборку");
+        status("Проверяю доступ к Minecraft");
+        System.out.println(root);
+        checkWrite(exists(profile) ? profile : root.resolve("versions"));
+        for (String name : Arrays.asList("mods","config","kubejs")) {
+            Path dir = profile.resolve(name);
+            if (isSymbolicLink(dir) || (exists(dir) && !dir.toRealPath().startsWith(profile)))
+                throw new IOException("Проверь путь " + dir);
+            if (exists(dir)) checkWrite(dir);
+        }
         createDirectories(work);
         try (FileChannel channel = FileChannel.open(work.resolve("update.lock"),StandardOpenOption.CREATE,StandardOpenOption.WRITE);
              FileLock lock = channel.tryLock()) {
             if (lock == null) throw new IOException("Уже идёт обновление WHITEOUT");
+            if (checkOnly) {
+                checkWrite(work);
+                return "WHITEOUT_CHECK_OK • Java запускается, папка Minecraft доступна для записи.";
+            }
+            status(archive == null ? "Проверяю сборку на GitHub" : "Проверяю локальную сборку");
             InputStream source;
             if (archive != null) source = newInputStream(archive);
             else try { source = open(SOURCE); }
@@ -336,7 +380,7 @@ public class Whiteout {
         String text;
         int code = 0;
         try { text = run(args); }
-        catch (Exception e) { code = 1; text = e.getMessage() != null ? e.getMessage() : e.toString(); e.printStackTrace(); }
+        catch (Exception e) { code = 1; text = explain(e); e.printStackTrace(); }
         System.out.println(text);
         if (gui) JOptionPane.showMessageDialog(window,text,"WHITEOUT",
                 code == 0 ? JOptionPane.INFORMATION_MESSAGE : JOptionPane.ERROR_MESSAGE);

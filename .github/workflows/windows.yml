@@ -1,0 +1,79 @@
+name: Windows updater
+on:
+  push:
+    branches: [main]
+    paths:
+      - Update.cmd
+      - WHITEOUT-Update.jar
+      - tools/Whiteout.java
+      - .github/workflows/windows.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Test Windows launcher and Java fallback
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $jdk = $env:JAVA_HOME_17_X64
+          if (!(Test-Path "$jdk\bin\java.exe")) { throw 'Java 17 missing on runner' }
+          $dir = Join-Path $env:RUNNER_TEMP 'Тест WHITEOUT (1)'
+          $env:APPDATA = "$dir\AppData"
+          $env:LOCALAPPDATA = "$dir\Local"
+          $env:ProgramFiles = "$dir\Programs"
+          ${env:ProgramFiles(x86)} = "$dir\Programs32"
+          $env:JAVA_HOME = "$dir\Broken Java"
+          $env:PATH = "$env:SystemRoot\System32"
+          $game = "$env:APPDATA\.minecraft"
+          New-Item -ItemType Directory -Force "$game\versions", "$env:JAVA_HOME\bin" | Out-Null
+          Copy-Item Update.cmd, WHITEOUT-Update.jar -Destination $dir
+          Set-Location $dir
+
+          function Test-Updater([bool]$success) {
+            $lines = & "$env:SystemRoot\System32\cmd.exe" /d /c 'Update.cmd --check' 2>&1
+            $code = $LASTEXITCODE
+            $lines | ForEach-Object { Write-Host "$_" }
+            if (($code -eq 0) -ne $success -or (($lines -join ' ') -match 'WHITEOUT_CHECK_OK') -ne $success) {
+              throw "Unexpected result, exit code $code"
+            }
+          }
+
+          Write-Host 'No Java available'
+          Test-Updater $false
+          $runtime = "$game\runtime\java-runtime-gamma\windows-x64"
+          New-Item -ItemType Directory -Force $runtime | Out-Null
+          New-Item -ItemType Junction -Path "$runtime\java-runtime-gamma" -Target $jdk | Out-Null
+          Write-Host 'First java.exe locked, Minecraft runtime available'
+          $bad = "$env:JAVA_HOME\bin\java.exe"
+          Copy-Item "$jdk\bin\java.exe" $bad
+          $lock = [IO.File]::Open($bad, 'Open', 'ReadWrite', 'None')
+          try { Test-Updater $true } finally { $lock.Dispose() }
+
+          Write-Host 'Only PATH available'
+          Rename-Item "$game\runtime" 'runtime-off'
+          $env:JAVA_HOME = $null
+          $env:PATH += ";$jdk\bin"
+          Test-Updater $true
+
+          Write-Host 'Updater lock held by another process'
+          $lock = [IO.File]::Open("$game\.whiteout\update.lock", 'Open', 'ReadWrite', 'None')
+          try { Test-Updater $false } finally { $lock.Dispose() }
+
+          Write-Host 'Missing Minecraft directory'
+          Rename-Item "$game\versions" 'versions-off'
+          Test-Updater $false
+          Rename-Item "$game\versions-off" 'versions'
+          Write-Host 'Missing updater JAR'
+          Rename-Item WHITEOUT-Update.jar 'saved.jar'
+          Test-Updater $false
+          exit 0

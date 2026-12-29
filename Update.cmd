@@ -1,25 +1,91 @@
 @echo off
-setlocal
+setlocal EnableExtensions DisableDelayedExpansion
+chcp 65001 >nul
 set "APP=%~dp0WHITEOUT-Update.jar"
-if exist "%JAVA_HOME%\bin\java.exe" (
-  "%JAVA_HOME%\bin\java.exe" -jar "%APP%"
-  goto done
+set "JAVA_OK="
+set "TRIED="
+set "CHECK_ONLY="
+if /i "%~1"=="--check" set "CHECK_ONLY=1"
+echo [1/3] WHITEOUT - проверяю файлы установщика...
+if not exist "%APP%" (
+    echo Не найден "%APP%".
+    echo Распакуй весь ZIP в одну папку. Update.cmd и WHITEOUT-Update.jar должны лежать рядом.
+    goto failed
 )
-where java.exe >nul 2>nul
-if not errorlevel 1 (
-  java.exe -jar "%APP%"
-  goto done
+type "%APP%" >nul
+if errorlevel 1 (
+    echo Нет доступа к "%APP%".
+    echo Распакуй архив в свою папку с правом чтения и повтори запуск.
+    goto failed
 )
-for %%R in (java-runtime-gamma java-runtime-delta java-runtime-beta java-runtime-alpha jre-legacy) do (
-  for %%A in (windows-x64 windows-arm64 windows-x86) do (
-    if exist "%APPDATA%\.minecraft\runtime\%%R\%%A\%%R\bin\java.exe" (
-      "%APPDATA%\.minecraft\runtime\%%R\%%A\%%R\bin\java.exe" -jar "%APP%"
-      goto done
+
+echo [2/3] Ищу рабочую Java для обновлятора...
+if defined JAVA_HOME (
+    set "CANDIDATE=%JAVA_HOME%\bin\java.exe"
+    call :probe
+)
+if defined JAVA_OK goto ready
+
+rem The Minecraft runtime is normally outside PATH.
+for /d %%R in ("%APPDATA%\.minecraft\runtime\java-runtime-*" "%APPDATA%\.minecraft\runtime\jre-*") do (
+    for %%A in (windows-x64 windows-arm64 windows-x86) do (
+        set "CANDIDATE=%%~fR\%%A\%%~nxR\bin\java.exe"
+        call :probe
+        if defined JAVA_OK goto ready
     )
-  )
 )
-echo Install Java 17 and try again.
-pause
+for /d %%D in ("%APPDATA%\.tlauncher\jvms\*" "%APPDATA%\.tlauncher\jre*" "%APPDATA%\.minecraft\runtime\*") do (
+    set "CANDIDATE=%%~fD\bin\java.exe"
+    call :probe
+    if defined JAVA_OK goto ready
+)
+for /f "delims=" %%J in ('%SystemRoot%\System32\where.exe "$PATH:java.exe" 2^>nul') do (
+    set "CANDIDATE=%%J"
+    call :probe
+    if defined JAVA_OK goto ready
+)
+for /d %%D in ("%ProgramFiles%\Java\*" "%ProgramFiles(x86)%\Java\*" "%ProgramFiles%\Eclipse Adoptium\*" "%ProgramFiles%\Microsoft\jdk-*" "%LOCALAPPDATA%\Programs\Eclipse Adoptium\*") do (
+    set "CANDIDATE=%%~fD\bin\java.exe"
+    call :probe
+    if defined JAVA_OK goto ready
+)
+if defined TRIED (
+    echo Ни одна найденная Java не смогла открыть обновлятор. Причины указаны выше.
+    echo Если JAR повреждён, скачай и распакуй свежий ZIP.
+) else (
+    echo Не нашёл java.exe в папках Minecraft, TLauncher, установленных JDK и PATH.
+)
+echo Запусти Minecraft 1.20.1 через TLauncher один раз или установи Java 17.
+echo https://adoptium.net/temurin/releases/?os=windows^&version=17
+goto failed
+
+:probe
+if not exist "%CANDIDATE%" exit /b 1
+set "TRIED=1"
+echo Проверяю "%CANDIDATE%"
+"%CANDIDATE%" -Dfile.encoding=UTF-8 -jar "%APP%" --cli --java
+if errorlevel 1 goto rejected
+if not errorlevel 0 goto rejected
+set "JAVA_OK=%CANDIDATE%"
+exit /b 0
+
+:rejected
+echo Не удалось запустить обновлятор через "%CANDIDATE%". Проверяю следующий вариант.
 exit /b 1
-:done
-if errorlevel 1 pause
+
+:ready
+echo [3/3] Проверяю Minecraft и права на запись...
+if defined CHECK_ONLY (
+    "%JAVA_OK%" -Dfile.encoding=UTF-8 -jar "%APP%" --cli --check
+) else (
+    "%JAVA_OK%" -Dfile.encoding=UTF-8 -jar "%APP%"
+)
+if errorlevel 1 goto failed
+if not errorlevel 0 goto failed
+exit /b 0
+
+:failed
+echo.
+echo WHITEOUT - запуск не завершён. Сохрани текст ошибки выше.
+if not defined CHECK_ONLY pause
+exit /b 1

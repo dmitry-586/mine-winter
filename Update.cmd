@@ -14,7 +14,11 @@ if not exist "%PS%" (
   "$ErrorActionPreference='Stop'; $root=$env:WROOT; $base='https://raw.githubusercontent.com/dmitry-586/mine-winter/main/';" ^
   "Add-Type -AssemblyName System.IO.Compression.FileSystem; [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12;" ^
   "$null=[IO.Directory]::CreateDirectory($root); $active=Join-Path $root 'active.txt'; $name='WHITEOUT-Update.jar';" ^
-  "function Valid($file,$id) { (Test-Path -LiteralPath $file -PathType Leaf) -and (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -eq $id }" ^
+  "function Valid($file,$id) {" ^
+  " if (![IO.File]::Exists($file)) { return $false };" ^
+  " $sha=[Security.Cryptography.SHA256]::Create(); $stream=[IO.File]::OpenRead($file);" ^
+  " try { [BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-','') -eq $id } finally { $stream.Dispose(); $sha.Dispose() }" ^
+  "}" ^
   "function Install($id) {" ^
   " if ($id -cnotmatch '^[a-f0-9]{64}$') { throw 'Invalid installer checksum' };" ^
   " $dir=Join-Path $root $id; $jar=Join-Path $dir $name;" ^

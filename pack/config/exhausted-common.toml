@@ -1,0 +1,326 @@
+
+#Level & Comfort Settings
+[General-Settings]
+
+	[General-Settings.Difficulty]
+		#While Easy is barely noticeable, Hard can quickly become frustrating and result in much afk time. Medium tries to hit the perfect balance
+		#Allowed Values: EASY, MEDIUM, HARD
+		difficulty = "MEDIUM"
+		#If true, the custom settings are used and override the difficulty setting here.
+		customSettings = true
+
+	#Formular: xpBase * staminaLevel^xpExponent
+	[General-Settings.Level]
+		#Enable or disable the level system
+		activateLevelSystem = true
+		#Base XP required for leveling
+		#Range: 1.0 ~ 1000000.0
+		xpBase = 100.0
+		#XP curve exponent. 1.0 = linear, 2.0 = quadratic, 3.0 = cubic
+		#Range: 0.0 ~ 10.0
+		xpExponent = 2.0
+		#Change the experience gain based on the consumed stamina
+		#Range: 0.0 ~ 100.0
+		percentageExperienceGain = 1.0
+
+	[General-Settings.Death-Resets]
+		#Toggle here if you want to keep your stamina level upon death
+		keepLevelOnDeath = true
+		#Enable this option if you want to be revived with the stamina you had when you died, or disable it to respawn with full stamina
+		keepStaminaOnDeath = false
+
+	[General-Settings.Comfort]
+		#The required comfort for players to be able to sit
+		#Range: 0 ~ 100000
+		comfortThresholdSit = 40
+		#The required comfort for players to be able to sleep
+		#Range: 0 ~ 100000
+		comfortThresholdSleep = 75
+
+		#Change the comfort amount you get from the different factors
+		[General-Settings.Comfort."Comfort Bonus per Condition"]
+			#When on top of you are enough air blocks
+			#Range: 0 ~ 10000
+			comfortBonusCeiling = 5
+			#When your room contains at least 24 air blocks.
+			#Range: 0 ~ 10000
+			comfortBonusSpace = 15
+			#When your room/closer range has blocks that are not only stone, dirt etc
+			#Range: 0 ~ 10000
+			comfortBonusWalls = 20
+			#When your room/closer range is properly lit up
+			#Range: 0 ~ 10000
+			comfortBonusLight = 10
+			#When you have a friendly animal in your room/closer range
+			#Range: 0 ~ 10000
+			comfortBonusAnimal = 5
+			#When you have food in a chest in your room/closer range
+			#Range: 0 ~ 10000
+			comfortBonusFood = 5
+			#The max amount of comfort you can get from comfort blocks
+			#Range: 0 ~ 10000
+			comfortBonusBlockMax = 30
+			#The amount comfort a single comfort block provides. Repeatedly using the same block reduces its effectiveness by 50%.
+			#Range: 0.0 ~ 1000.0
+			comfortBonusPerBlock = 5.0
+			#The comfort provided by the boost block (not stackable)
+			#Range: 0 ~ 10000
+			comfortBonusBoostBlock = 10
+			#Comfort reduction when in rain
+			#Range: -10000 ~ 0
+			comfortMalusInRain = -50
+			#Comfort reduction when hurt
+			#Range: -10000 ~ 0
+			comfortMalusHurt = -5
+			#Comfort reduction when hungry (< 16/20)
+			#Range: -10000 ~ 0
+			comfortMalusHungry = -10
+			#When you are in the overworld
+			#Range: -10000 ~ 0
+			comfortMalusForeignDimension = -10
+			#When you have no monsters in a certain range around you
+			#Range: -10000 ~ 0
+			comfortMalusMonsters = -20
+
+		#Change the conditions for the different comfort factors
+		[General-Settings.Comfort.Comfort-Condition-Rules]
+			#Here you can add/change blocks that are not allowed to be built a base out of
+			wallBlockBlacklist = ["minecraft:stone", "minecraft:deepslate", "minecraft:gravel", "minecraft:dirt", "minecraft:tuff", "minecraft:netherrack", "minecraft:soul_sand", "minecraft:soul_soil", "minecraft:basalt", "minecraft:blackstone", "minecraft:end_stone"]
+			#Here you can add/change specific blocks designed to provide comfort
+			comfortBlocks = ["minecraft:crafting_table", "minecraft:amethyst_block", "minecraft:budding_amethyst", "minecraft:amethyst_cluster"]
+			#Here you can add/change block groups or mods designed to provide comfort. E.g. with 'door', oak_door, birch_door, oak_trapdoor, (...) will work. With 'furniture', all blocks of all mods that have 'furniture' in their name provide comfort.
+			comfortBlockGroups = ["door", "carpet", "shelf", "glass", "potted", "amethyst_bud", "furniture"]
+			#Considers all blocks with internal storage as comfort blocks (chests, furnaces, etc.)
+			allowStorageBlocks = true
+			#Each Dimension also has one boost block that provides additional comfort. Here you can change the boost block for the corresponding dimension
+			dimensionBoostBlocks = ["minecraft:overworld=minecraft:campfire", "minecraft:overworld=minecraft:beacon", "minecraft:the_end=minecraft:campfire", "minecraft:the_end=minecraft:beacon", "minecraft:the_nether=minecraft:water_cauldron", "minecraft:the_nether=minecraft:soul_campfire"]
+			#The amount of air blocks required between your feet and the ceiling to get the High Ceiling comfort bonus
+			#Range: 0 ~ 100
+			ceilingHeightRequirement = 2
+			#The amount of air blocks required in a closed room to get the Space comfort bonus
+			#Range: 0 ~ 1000
+			roomAirBlockAmountRequirement = 24
+			#The required food bar threshold to not be considered hungry (20 is max)
+			#Range: 0 ~ 20
+			foodRequirement = 16
+			#The range scanned around the player to spot monster triggering the monster malus
+			#Range: 0 ~ 1000
+			monsterRangeTolerance = 10
+
+		[General-Settings.Comfort.Advanced-Comfort-Settings]
+			#If disabled, always completely fills the stamina bar after resting. If enabled, fills according to the players current comfort based on the max achievable comfort. Formular: 100% - missingComfort% * 0.5
+			comfortSleepRegenerationCap = true
+			#If disabled, the comfort requirement is fix and will not be lowered when the stamina passes a certain threshold. Formular: (staminaThreshold - yourCurrentLongStamina) * reductionMultiplier
+			# Example: Your Long Stamina (gray bar) is at 50%, the requiredStaminaThreshold is set to 60% (value can be changed below) and the reductionMultiplier is set to 2 (value can be changed below), while the comfort requirement to sit is 40 (value can be changed above)
+			# Calculation: (100% - (60% - 50%) * 2) * 40 Comfort = 32 Comfort
+			# So the new required Comfort to sit with the default settings and a currently half filled gray stamina bar will be 32.
+			dynamicComfortRequirementCap = true
+			#The percentage value the long stamina (gray bar) has to be at to lower the comfort requirements
+			#Range: 0 ~ 100
+			dynamicComfortRequirementStaminaThreshold = 60
+			#Multiplier to adjust the comfort requirement
+			#Range: 0.0 ~ 100.0
+			dynamicComfortRequirementReductionMultiplier = 2.0
+
+#Fine Tune the Stamina consumption here. 'Long' refers to the gray stamina bar and 'Short' to the blue one.
+[Advanced-Settings]
+
+	#Passive and active stamina regeneration
+	[Advanced-Settings.Regeneration]
+		#Always active | per tick
+		#Range: 0.0 ~ 1.0
+		baseRegenShort = 2.0E-4
+		#Active while sitting | per tick
+		#Range: 0.0 ~ 1.0
+		baseRegenLong = 0.0017
+		#Multiplier for comfort
+		#Range: 0.0 ~ 10.0
+		comfortRegMultiplier = 0.0325
+		#Multiplies with nutrition+saturation
+		#Range: 0.0 ~ 10.0
+		foodFactor = 0.075
+		#Items and item tags that restore stamina when consumed.
+		#Format: item_id;shortStamina;longStamina
+		#Prefix item tags with #, e.g. #minecraft:fox_food
+		food_stamina_entries = ["minecraft:golden_carrot;5;0", "minecraft:golden_apple;10;10", "minecraft:enchanted_golden_apple;90;90"]
+
+	#Stamina consumption through mining
+	[Advanced-Settings.Mining]
+		#Range: 0.0 ~ 10.0
+		handShort = 0.125
+		#Range: 0.0 ~ 10.0
+		handLong = 0.01
+		#Range: 0.0 ~ 10.0
+		pickaxeShort = 0.07
+		#Range: 0.0 ~ 10.0
+		pickaxeLong = 0.005
+		#Range: 0.0 ~ 10.0
+		axeShort = 0.068
+		#Range: 0.0 ~ 10.0
+		axeLong = 0.004
+		#Range: 0.0 ~ 10.0
+		shovelShort = 0.066
+		#Range: 0.0 ~ 10.0
+		shovelLong = 0.0036
+		#Range: 0.0 ~ 10.0
+		hoeShort = 0.065
+		#Range: 0.0 ~ 10.0
+		hoeLong = 0.0034
+		#Range: 0.0 ~ 10.0
+		shearsShort = 1.0
+		#Range: 0.0 ~ 10.0
+		shearsLong = 1.0
+		#Range: 0.0 ~ 10.0
+		unknownToolShort = 0.07
+		#Range: 0.0 ~ 10.0
+		unknownToolLong = 0.005
+		#Range: 0.0 ~ 10.0
+		blockBreakShort = 0.03
+		#Range: 0.0 ~ 10.0
+		blockBreakLong = 0.001
+
+	#Stamina consumption through interacting with or placing blocks
+	[Advanced-Settings.Interact]
+		#Range: 0.0 ~ 10.0
+		placeShort = 0.0075
+		#Range: 0.0 ~ 10.0
+		placeLong = 6.5E-4
+		#Range: 0.0 ~ 10.0
+		clickShort = 0.175
+		#Range: 0.0 ~ 10.0
+		clickLong = 0.015
+
+	#Stamina consumption through movement
+	[Advanced-Settings.Movement]
+		#Range: 0.0 ~ 10.0
+		sprintShort = 0.05
+		#Range: 0.0 ~ 10.0
+		sprintLong = 0.0018
+		#Range: 0.0 ~ 10.0
+		walkShort = 0.0075
+		#Range: 0.0 ~ 10.0
+		walkLong = 5.0E-4
+		#Range: 0.0 ~ 10.0
+		swimShort = 0.0075
+		#Range: 0.0 ~ 10.0
+		swimLong = 0.001
+		#Range: 0.0 ~ 10.0
+		crouchShort = 0.0075
+		#Range: 0.0 ~ 10.0
+		crouchLong = 0.001
+		#Range: 0.0 ~ 10.0
+		jumpShort = 0.125
+		#Range: 0.0 ~ 10.0
+		jumpLong = 0.008
+		#Range: 0.0 ~ 10.0
+		horseRideShort = 0.01
+		#Range: 0.0 ~ 10.0
+		horseRideLong = 9.0E-4
+		#Range: 0.0 ~ 10.0
+		boatDriveShort = 0.018
+		#Range: 0.0 ~ 10.0
+		boatDriveLong = 0.0015
+
+	#Stamina consumption through combat activities
+	[Advanced-Settings.Combat]
+		#Range: 0.0 ~ 10.0
+		attackShort = 0.5
+		#Range: 0.0 ~ 10.0
+		attackLong = 0.05
+		#Range: 0.0 ~ 10.0
+		shieldBlockShort = 0.0075
+		#Range: 0.0 ~ 10.0
+		shieldBlockLong = 0.001
+		#Range: 0.0 ~ 10.0
+		damageTakenShort = 1.0
+		#Range: 0.0 ~ 10.0
+		damageTakenLong = 0.1
+
+	#Stamina consumption based on worn armor
+	[Advanced-Settings.Armor]
+
+		#Multiplier for the corresponding material
+		[Advanced-Settings.Armor.Material]
+			#Range: 0.0 ~ 10.0
+			leatherMultiplier = 0.03
+			#Range: 0.0 ~ 10.0
+			chainMultiplier = 0.05
+			#Range: 0.0 ~ 10.0
+			ironMultiplier = 0.1
+			#Range: 0.0 ~ 10.0
+			goldMultiplier = 0.1
+			#Range: 0.0 ~ 10.0
+			diamondMultiplier = 0.125
+			#Range: 0.0 ~ 10.0
+			netheriteMultiplier = 0.15
+			#Range: 0.0 ~ 10.0
+			unknownMultiplier = 0.175
+
+		#Multiplier for the corresponding armor piece, based on activity. 'Action' includes activities that are mostly arm related like mining and horse or boat riding. 'Movement' includes activities that are mostly leg related like walking, running, jumping (...)
+		[Advanced-Settings.Armor.Armor-Piece-And-Activity]
+			#Range: 0.0 ~ 1.0
+			helmetActionMultiplier = 0.0
+			#Range: 0.0 ~ 1.0
+			chestplateActionMultiplier = 1.0
+			#Range: 0.0 ~ 1.0
+			leggingsActionMultiplier = 0.5
+			#Range: 0.0 ~ 1.0
+			bootsActionMultiplier = 0.25
+			#Range: 0.0 ~ 1.0
+			helmetMovementMultiplier = 0.25
+			#Range: 0.0 ~ 1.0
+			chestplateMovementMultiplier = 0.5
+			#Range: 0.0 ~ 1.0
+			leggingsMovementMultiplier = 1.0
+			#Range: 0.0 ~ 1.0
+			bootsMovementMultiplier = 0.75
+
+	#Set the Stamina Thresholds for positive and negative effects
+	[Advanced-Settings.Stamina-Effects]
+
+		[Advanced-Settings.Stamina-Effects.Thresholds]
+			#Min stamina to receive positive effects
+			#Range: 0 ~ 101
+			positiveEffect = 80
+			#Min stamina to suffer negative effects
+			#Range: 0 ~ 101
+			negativeEffect_1 = 15
+			#Min stamina to suffer negative effects
+			#Range: 0 ~ 101
+			negativeEffect_2 = 10
+			#Min stamina to suffer negative effects
+			#Range: 0 ~ 101
+			negativeEffect_3 = 5
+
+		[Advanced-Settings.Stamina-Effects.Values]
+			#Range: 0.0 ~ 10.0
+			positiveEffectDamageFlat = 3.0
+			#Range: 0.0 ~ 5.0
+			positiveEffectSpeedPercentage = 0.2
+			#Range: 1.0 ~ 5.0
+			positiveEffectMiningSpeedMultiplier = 1.2
+			#Range: -1.0 ~ 0.0
+			negativeEffect_1_DamagePercentage = -0.25
+			#Range: -1.0 ~ 0.0
+			negativeEffect_1_MovementSpeedPercentage = -0.15
+			#Range: 0.0 ~ 1.0
+			negativeEffect_1_MiningSpeedMultiplier = 0.3
+			#Range: -1.0 ~ 0.0
+			negativeEffect_2_DamagePercentage = -0.5
+			#Range: -1.0 ~ 0.0
+			negativeEffect_2_MovementSpeedPercentage = -0.3
+			#Range: 0.0 ~ 1.0
+			negativeEffect_2_MiningSpeedMultiplier = 0.09
+			#Interval in ticks 1 hunger is drained
+			#Range: 0 ~ 1200
+			negativeEffect_2_HungerInterval = 40
+			#Range: -1.0 ~ 0.0
+			negativeEffect_3_DamagePercentage = -0.75
+			#Range: -1.0 ~ 0.0
+			negativeEffect_3_MovementSpeedPercentage = -0.45
+			#Range: 0.0 ~ 1.0
+			negativeEffect_3_MiningSpeedMultiplier = 0.0027
+			#Interval in ticks 1 hunger is drained
+			#Range: 0 ~ 1200
+			negativeEffect_3_HungerInterval = 40
+			negativeEffect_3_GiveBlindness = true

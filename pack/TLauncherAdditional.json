@@ -1,0 +1,3038 @@
+{
+  "activateSkinCapeForUserVersion": false,
+  "skipHashsumValidation": false,
+  "additionalFiles": [
+    {
+      "sha1": "6c48521eed01fe2e8ecdadbd5ae348415f3c47da",
+      "size": 8001795,
+      "path": "libraries/net/minecraft/client/1.20.1-20230612.114412/client-1.20.1-20230612.114412-mappings.txt",
+      "url": "http://res.tlauncher.org/unb/libraries/cache/net/minecraft/client/1.20.1-20230612.114412/client-1.20.1-20230612.114412-mappings.txt"
+    },
+    {
+      "sha1": "de86b035d2da0f78940796bb95c39a932ed84834",
+      "size": 12592249,
+      "path": "libraries/net/minecraft/client/1.20.1-20230612.114412/client-1.20.1-20230612.114412-slim.jar",
+      "url": "http://res.tlauncher.org/unb/libraries/cache/net/minecraft/client/1.20.1-20230612.114412/client-1.20.1-20230612.114412-slim.jar"
+    },
+    {
+      "sha1": "8c5a95cbce940cfdb304376ae9fea47968d02587",
+      "size": 10436626,
+      "path": "libraries/net/minecraft/client/1.20.1-20230612.114412/client-1.20.1-20230612.114412-extra.jar",
+      "url": "http://res.tlauncher.org/unb/libraries/cache/net/minecraft/client/1.20.1-20230612.114412/client-1.20.1-20230612.114412-extra.jar"
+    },
+    {
+      "sha1": "3c8aa19b710a3a68f721210eb69b74594d13e218",
+      "size": 18842082,
+      "path": "libraries/net/minecraft/client/1.20.1-20230612.114412/client-1.20.1-20230612.114412-srg.jar",
+      "url": "http://res.tlauncher.org/unb/libraries/cache/net/minecraft/client/1.20.1-20230612.114412/client-1.20.1-20230612.114412-srg.jar"
+    },
+    {
+      "sha1": "4d8a9a63dc16a45d7fc5c54c627234f601d0cc17",
+      "size": 4848366,
+      "path": "libraries/net/minecraftforge/forge/1.20.1-47.4.10/forge-1.20.1-47.4.10-client.jar",
+      "url": "http://res.tlauncher.org/unb/libraries/cache/net/minecraftforge/forge/1.20.1-47.4.10/forge-1.20.1-47.4.10-client.jar"
+    },
+    {
+      "sha1": "41747347bacead85302e07082073fb46c2f69361",
+      "size": 2777708,
+      "path": "libraries/net/minecraftforge/forge/1.20.1-47.4.10/forge-1.20.1-47.4.10-universal.jar",
+      "url": "http://res.tlauncher.org/unb/libraries/cache/net/minecraftforge/forge/1.20.1-47.4.10/forge-1.20.1-47.4.10-universal.jar"
+    },
+    {
+      "sha1": "94dae566be650566ea9115a1414ab76bfcf5a804",
+      "size": 118913,
+      "path": "libraries/net/minecraftforge/fmlcore/1.20.1-47.4.10/fmlcore-1.20.1-47.4.10.jar",
+      "url": "http://res.tlauncher.org/unb/libraries/cache/net/minecraftforge/fmlcore/1.20.1-47.4.10/fmlcore-1.20.1-47.4.10.jar"
+    },
+    {
+      "sha1": "ccc533c7dd67e0983217197d7549c8b49e7ab453",
+      "size": 16854,
+      "path": "libraries/net/minecraftforge/javafmllanguage/1.20.1-47.4.10/javafmllanguage-1.20.1-47.4.10.jar",
+      "url": "http://res.tlauncher.org/unb/libraries/cache/net/minecraftforge/javafmllanguage/1.20.1-47.4.10/javafmllanguage-1.20.1-47.4.10.jar"
+    },
+    {
+      "sha1": "ec5cefbbc65c67302b8fac317010faab85fa14b9",
+      "size": 4999,
+      "path": "libraries/net/minecraftforge/mclanguage/1.20.1-47.4.10/mclanguage-1.20.1-47.4.10.jar",
+      "url": "http://res.tlauncher.org/unb/libraries/cache/net/minecraftforge/mclanguage/1.20.1-47.4.10/mclanguage-1.20.1-47.4.10.jar"
+    },
+    {
+      "sha1": "e9a2879fe3612ea34b9728ec2633304a1e67d480",
+      "size": 7398,
+      "path": "libraries/net/minecraftforge/lowcodelanguage/1.20.1-47.4.10/lowcodelanguage-1.20.1-47.4.10.jar",
+      "url": "http://res.tlauncher.org/unb/libraries/cache/net/minecraftforge/lowcodelanguage/1.20.1-47.4.10/lowcodelanguage-1.20.1-47.4.10.jar"
+    }
+  ],
+  "tlauncherVersion": 0,
+  "modpack": {
+    "modpackMemory": false,
+    "memory": 0,
+    "id": -16288977,
+    "name": "WHITEOUT",
+    "favorite": false,
+    "version": {
+      "mods": [
+        {
+          "stateGameElement": "active",
+          "id": 393321,
+          "name": "Primal Winter",
+          "author": "alcatrazescapee",
+          "linkProject": "https://www.curseforge.com/minecraft/mc-mods/primal-winter",
+          "favorite": false,
+          "categories": [
+            {
+              "id": 55,
+              "name": "adventure_and_rpg",
+              "shortName": "roleplay",
+              "nesting": 0
+            },
+            {
+              "id": 14,
+              "name": "world_biomes",
+              "shortName": "biomes",
+              "nesting": 0
+            },
+            {
+              "id": 3,
+              "name": "cosmetic",
+              "shortName": "cosmetic",
+              "nesting": 0
+            },
+            {
+              "id": 29,
+              "name": "world_gen",
+              "shortName": "world",
+              "nesting": 0
+            }
+          ],
+          "picture": 846117,
+          "pictures": [
+            166451,
+            166453,
+            166455,
+            189871,
+            166450,
+            166452,
+            166454
+          ],
+          "lanName": "primal-winter",
+          "version": {
+            "id": 4575861,
+            "name": "primalwinter-forge-1.20-5.0.0",
+            "updateDate": 1686316058000,
+            "type": "release",
+            "gameVersionsDTO": [
+              {
+                "id": 46,
+                "name": "1.20.1"
+              },
+              {
+                "id": 45,
+                "name": "1.20"
+              }
+            ],
+            "metadata": {
+              "sha1": "01cad7c930e1608fa4903b2605d903965c124367",
+              "size": 489443,
+              "path": "mods/primalwinter-forge-1.20-5.0.0.jar",
+              "url": "/mods/393321/4575861/primalwinter-forge-1.20-5.0.0.jar"
+            },
+            "installed": 64239,
+            "available": false,
+            "remove": false,
+            "minecraftVersionTypes": [
+              {
+                "id": 1,
+                "name": "forge"
+              }
+            ]
+          },
+          "popularity": 3,
+          "downloadMonth": 14,
+          "userInstall": false,
+          "populateStatus": false,
+          "dependencies": [
+            {
+              "gameType": "mod",
+              "id": 2,
+              "name": "Fabric API",
+              "gameEntityId": 306612,
+              "dependencyType": "required",
+              "available": false
+            }
+          ],
+          "lastGameVersion": {
+            "id": 53,
+            "name": "1.21.1"
+          },
+          "updated": 1728853200000,
+          "update": 1728853200000,
+          "downloadALL": 125264,
+          "available": true,
+          "parser": true,
+          "notExists": false,
+          "totalComments": 0,
+          "adult": false
+        },
+        {
+          "stateGameElement": "active",
+          "id": 506194,
+          "name": "Cold Sweat",
+          "favorite": false,
+          "version": {
+            "id": 8302213,
+            "updateDate": 1782154701000,
+            "metadata": {
+              "sha1": "f5e203dbdca07470d29d872348e3233cd698f3a9",
+              "size": 2705107,
+              "path": "mods/ColdSweat-2.4.2.jar",
+              "url": "/mods/506194/8302213/ColdSweat-2.4.2.jar"
+            },
+            "available": false,
+            "remove": false
+          },
+          "userInstall": false,
+          "populateStatus": false,
+          "available": false,
+          "parser": false,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "stateGameElement": "active",
+          "id": 308663,
+          "name": "Snow! Real Magic! ⛄ (NeoForge)",
+          "favorite": false,
+          "version": {
+            "id": 7472648,
+            "updateDate": 1768642799000,
+            "metadata": {
+              "sha1": "c7fdaf6c9851106c0cedc02b98949ea229ca3f53",
+              "size": 346619,
+              "path": "mods/SnowRealMagic-1.20.1-Forge-10.7.0.jar",
+              "url": "/mods/308663/7472648/SnowRealMagic-1.20.1-Forge-10.7.0.jar"
+            },
+            "available": false,
+            "remove": false
+          },
+          "userInstall": false,
+          "populateStatus": false,
+          "available": false,
+          "parser": false,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "stateGameElement": "active",
+          "id": 303657,
+          "name": "Kiwi 🥝 (NeoForge)",
+          "favorite": false,
+          "version": {
+            "id": 8322142,
+            "updateDate": 1782452636000,
+            "metadata": {
+              "sha1": "1380034abc414f84fbfaf4a39ceea359db0723c0",
+              "size": 1677733,
+              "path": "mods/Kiwi-1.20.1-Forge-11.10.3.jar",
+              "url": "/mods/303657/8322142/Kiwi-1.20.1-Forge-11.10.3.jar"
+            },
+            "available": false,
+            "remove": false
+          },
+          "userInstall": false,
+          "populateStatus": false,
+          "available": false,
+          "parser": false,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "stateGameElement": "active",
+          "id": 353942,
+          "name": "Snow Under Trees",
+          "favorite": false,
+          "version": {
+            "id": 6751711,
+            "updateDate": 1752139184000,
+            "metadata": {
+              "sha1": "0fc0abf8969c10ebf127cb18a81a7420f489f138",
+              "size": 28536,
+              "path": "mods/snowundertrees-1.20.1-1.4.12.jar",
+              "url": "/mods/353942/6751711/snowundertrees-1.20.1-1.4.12.jar"
+            },
+            "available": false,
+            "remove": false
+          },
+          "userInstall": false,
+          "populateStatus": false,
+          "available": false,
+          "parser": false,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "id": 884742,
+          "name": "Thirst Was Reclaimed",
+          "userInstall": true,
+          "stateGameElement": "active",
+          "favorite": false,
+          "linkProject": "https://www.curseforge.com/minecraft/mc-mods/thirst-was-reclaimed",
+          "version": {
+            "id": 10273204,
+            "name": "ThirstWasReclaimed-1.20.1-3.1.0",
+            "metadata": {
+              "path": "mods/ThirstWasReclaimed-1.20.1-3.1.0.jar",
+              "sha1": "6e58fc52f9f07e871811f165d3d40853edba154b",
+              "size": 268703,
+              "url": "https://mediafilez.forgecdn.net/files/10273/204/ThirstWasReclaimed-1.20.1-3.1.0.jar"
+            }
+          }
+        },
+        {
+          "stateGameElement": "active",
+          "id": 400796,
+          "name": "Somnia Awoken",
+          "author": "su5ed",
+          "linkProject": "https://www.curseforge.com/minecraft/mc-mods/somnia",
+          "favorite": false,
+          "categories": [
+            {
+              "id": 22,
+              "name": "mc_miscellaneous",
+              "shortName": "mixed",
+              "nesting": 0
+            },
+            {
+              "id": 1,
+              "name": "magic",
+              "shortName": "magic",
+              "nesting": 0
+            },
+            {
+              "id": 5,
+              "name": "technology",
+              "shortName": "technology",
+              "nesting": 0
+            }
+          ],
+          "picture": 846895,
+          "pictures": [
+            333330,
+            331215,
+            177019
+          ],
+          "lanName": "somnia",
+          "version": {
+            "id": 4622984,
+            "name": "Somnia-Awoken-1.20.1-3.3.0",
+            "updateDate": 1688384041000,
+            "type": "release",
+            "gameVersionsDTO": [
+              {
+                "id": 46,
+                "name": "1.20.1"
+              }
+            ],
+            "metadata": {
+              "sha1": "47b3b043e9bc755e2a320744ffe2cfe8018b7a32",
+              "size": 129859,
+              "path": "mods/Somnia-Awoken-1.20.1-3.3.0.jar",
+              "url": "/mods/400796/4622984/Somnia-Awoken-1.20.1-3.3.0.jar"
+            },
+            "installed": 1267,
+            "available": false,
+            "remove": false,
+            "minecraftVersionTypes": [
+              {
+                "id": 1,
+                "name": "forge"
+              }
+            ]
+          },
+          "popularity": 1,
+          "downloadMonth": 0,
+          "userInstall": false,
+          "populateStatus": false,
+          "dependencies": [],
+          "lastGameVersion": {
+            "id": 49,
+            "name": "1.20.4"
+          },
+          "updated": 1703624400000,
+          "update": 1703624400000,
+          "downloadALL": 6273,
+          "available": true,
+          "parser": true,
+          "notExists": false,
+          "totalComments": 0,
+          "adult": false
+        },
+        {
+          "stateGameElement": "active",
+          "id": 544251,
+          "name": "Koremods",
+          "author": "su5ed",
+          "linkProject": "https://www.curseforge.com/minecraft/mc-mods/koremods",
+          "favorite": false,
+          "categories": [
+            {
+              "id": 7,
+              "name": "library_api",
+              "shortName": "api",
+              "nesting": 0
+            }
+          ],
+          "picture": 846887,
+          "pictures": [],
+          "lanName": "koremods",
+          "version": {
+            "id": 4647419,
+            "name": "koremods-modlauncher-1.0.0",
+            "updateDate": 1689505363000,
+            "type": "release",
+            "gameVersionsDTO": [
+              {
+                "id": 46,
+                "name": "1.20.1"
+              }
+            ],
+            "metadata": {
+              "sha1": "1715f29194b961cd4b97cc77ac18dd54a4fe9be9",
+              "size": 5889330,
+              "path": "mods/koremods-modlauncher-1.0.0.jar",
+              "url": "/mods/544251/4647419/koremods-modlauncher-1.0.0.jar"
+            },
+            "installed": 1232,
+            "available": false,
+            "remove": false,
+            "minecraftVersionTypes": [
+              {
+                "id": 1,
+                "name": "forge"
+              }
+            ]
+          },
+          "popularity": 1,
+          "downloadMonth": 0,
+          "userInstall": false,
+          "populateStatus": false,
+          "dependencies": [],
+          "lastGameVersion": {
+            "id": 49,
+            "name": "1.20.4"
+          },
+          "updated": 1703624400000,
+          "update": 1703624400000,
+          "downloadALL": 2050,
+          "available": true,
+          "parser": true,
+          "notExists": false,
+          "totalComments": 0,
+          "adult": false
+        },
+        {
+          "stateGameElement": "active",
+          "id": 1342198,
+          "name": "Exhausted",
+          "author": "foldingfan",
+          "linkProject": "https://www.curseforge.com/minecraft/mc-mods/exhausted",
+          "favorite": false,
+          "categories": [
+            {
+              "id": 55,
+              "name": "adventure_and_rpg",
+              "shortName": "roleplay",
+              "nesting": 0
+            }
+          ],
+          "picture": 1216230,
+          "pictures": [
+            1592934
+          ],
+          "lanName": "exhausted",
+          "version": {
+            "id": 9345535,
+            "name": "exhausted-2.0.3-1.20.1",
+            "updateDate": 1793126734000,
+            "type": "release",
+            "gameVersionsDTO": [
+              {
+                "id": 46,
+                "name": "1.20.1"
+              }
+            ],
+            "metadata": {
+              "sha1": "903bb746291b141a7fed6d8d5ac16afe31a72d43",
+              "size": 283009,
+              "path": "mods/exhausted-2.0.3-1.20.1.jar",
+              "url": "/mods/1342198/9345535/exhausted-2.0.3-1.20.1.jar"
+            },
+            "installed": 21,
+            "available": false,
+            "remove": false,
+            "minecraftVersionTypes": [
+              {
+                "id": 1,
+                "name": "forge"
+              }
+            ]
+          },
+          "popularity": 1,
+          "downloadMonth": 0,
+          "userInstall": false,
+          "populateStatus": false,
+          "dependencies": [],
+          "lastGameVersion": {
+            "id": 46,
+            "name": "1.20.1"
+          },
+          "updated": 1793048400000,
+          "update": 1793048400000,
+          "downloadALL": 156,
+          "available": true,
+          "parser": true,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "id": 1485848,
+          "name": "First Aid New",
+          "userInstall": true,
+          "stateGameElement": "active",
+          "favorite": false,
+          "linkProject": "https://modrinth.com/mod/first-aid-new",
+          "version": {
+            "id": -219414528,
+            "name": "firstaid-1.3.8+forge1.20.1",
+            "metadata": {
+              "path": "mods/firstaid-1.3.8+forge1.20.1.jar",
+              "sha1": "d140000586e91baf4ea6b3a33c21bf9b146ac38b",
+              "size": 1081925,
+              "url": "https://cdn.modrinth.com/data/yNbhkSj2/versions/mJOGyrzl/firstaid-1.3.8%2Bforge1.20.1.jar"
+            }
+          }
+        },
+        {
+          "stateGameElement": "active",
+          "id": 257814,
+          "name": "CreativeCore",
+          "favorite": false,
+          "version": {
+            "id": 8304882,
+            "updateDate": 1782197825000,
+            "metadata": {
+              "sha1": "aef9a8ebdf0be50b6bd8da8ab4153f5085f71a80",
+              "size": 1144128,
+              "path": "mods/CreativeCore_FORGE_v2.12.39_mc1.20.1.jar",
+              "url": "/mods/257814/8304882/CreativeCore_FORGE_v2.12.39_mc1.20.1.jar"
+            },
+            "available": false,
+            "remove": false
+          },
+          "userInstall": false,
+          "populateStatus": false,
+          "available": false,
+          "parser": false,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "stateGameElement": "active",
+          "id": 289043,
+          "name": "No Tree Punching",
+          "author": "alcatrazEscape",
+          "linkProject": "https://www.curseforge.com/minecraft/mc-mods/no-tree-punching",
+          "favorite": false,
+          "categories": [
+            {
+              "id": 4,
+              "name": "armor_weapons_tools",
+              "shortName": "military",
+              "nesting": 0
+            },
+            {
+              "id": 5,
+              "name": "technology",
+              "shortName": "technology",
+              "nesting": 0
+            },
+            {
+              "id": 29,
+              "name": "world_gen",
+              "shortName": "world",
+              "nesting": 0
+            }
+          ],
+          "picture": 844697,
+          "pictures": [],
+          "lanName": "no-tree-punching",
+          "version": {
+            "id": 4599926,
+            "name": "notreepunching-forge-1.20-7.1.0",
+            "updateDate": 1687308876000,
+            "type": "release",
+            "gameVersionsDTO": [
+              {
+                "id": 46,
+                "name": "1.20.1"
+              },
+              {
+                "id": 45,
+                "name": "1.20"
+              }
+            ],
+            "metadata": {
+              "sha1": "445c1f8c3cc3dc56a6b03bb4e4dab2dfc76e5320",
+              "size": 475991,
+              "path": "mods/notreepunching-forge-1.20-7.1.0.jar",
+              "url": "/mods/289043/4599926/notreepunching-forge-1.20-7.1.0.jar"
+            },
+            "installed": 21549,
+            "available": false,
+            "remove": false,
+            "minecraftVersionTypes": [
+              {
+                "id": 1,
+                "name": "forge"
+              }
+            ]
+          },
+          "popularity": 3,
+          "downloadMonth": 369,
+          "userInstall": false,
+          "populateStatus": false,
+          "dependencies": [],
+          "lastGameVersion": {
+            "id": 46,
+            "name": "1.20.1"
+          },
+          "updated": 1687294800000,
+          "update": 1687294800000,
+          "downloadALL": 208512,
+          "available": true,
+          "parser": true,
+          "notExists": false,
+          "totalComments": 0,
+          "adult": false
+        },
+        {
+          "stateGameElement": "active",
+          "id": 576846,
+          "name": "Hardcore Torches (Forge)",
+          "author": "wolfiewaffle",
+          "linkProject": "https://www.curseforge.com/minecraft/mc-mods/hardcore-torches-forge",
+          "favorite": false,
+          "categories": [
+            {
+              "id": 4,
+              "name": "armor_weapons_tools",
+              "shortName": "military",
+              "nesting": 0
+            },
+            {
+              "id": 3,
+              "name": "cosmetic",
+              "shortName": "cosmetic",
+              "nesting": 0
+            }
+          ],
+          "picture": 846205,
+          "pictures": [
+            271481
+          ],
+          "lanName": "hardcore-torches-forge",
+          "version": {
+            "id": 7870882,
+            "name": "hardcore_torches-1.20.1-v",
+            "updateDate": 1775266647000,
+            "type": "release",
+            "gameVersionsDTO": [
+              {
+                "id": 46,
+                "name": "1.20.1"
+              }
+            ],
+            "metadata": {
+              "sha1": "6c01b9a35832ce81b6beeba70ecf4232ff8c47c8",
+              "size": 237301,
+              "path": "mods/hardcore_torches-1.20.1-v.jar",
+              "url": "/mods/576846/7870882/hardcore_torches-1.20.1-v.jar"
+            },
+            "installed": 130,
+            "available": false,
+            "remove": false,
+            "minecraftVersionTypes": [
+              {
+                "id": 1,
+                "name": "forge"
+              }
+            ]
+          },
+          "popularity": 2,
+          "downloadMonth": 0,
+          "userInstall": false,
+          "populateStatus": false,
+          "dependencies": [],
+          "lastGameVersion": {
+            "id": 53,
+            "name": "1.21.1"
+          },
+          "updated": 1789592400000,
+          "update": 1789592400000,
+          "downloadALL": 14196,
+          "available": true,
+          "parser": true,
+          "notExists": false,
+          "totalComments": 0,
+          "adult": false
+        },
+        {
+          "stateGameElement": "active",
+          "id": 398521,
+          "name": "Farmer's Delight",
+          "author": "vectorwing",
+          "linkProject": "https://www.curseforge.com/minecraft/mc-mods/farmers-delight",
+          "favorite": false,
+          "categories": [
+            {
+              "id": 3,
+              "name": "cosmetic",
+              "shortName": "cosmetic",
+              "nesting": 0
+            },
+            {
+              "id": 24,
+              "name": "mc_food",
+              "shortName": "food",
+              "nesting": 0
+            },
+            {
+              "id": 10,
+              "name": "technology_farming",
+              "shortName": "farming",
+              "nesting": 0
+            }
+          ],
+          "picture": 821137,
+          "pictures": [
+            315668,
+            315667,
+            315671,
+            315672,
+            315669,
+            315670
+          ],
+          "lanName": "farmers-delight",
+          "version": {
+            "id": 5051242,
+            "name": "FarmersDelight-1.20.1-1.2.4",
+            "updateDate": 1705878429000,
+            "type": "release",
+            "gameVersionsDTO": [
+              {
+                "id": 46,
+                "name": "1.20.1"
+              }
+            ],
+            "metadata": {
+              "sha1": "71daa55fd88b6f181c51ec6892600415df591f64",
+              "size": 2915349,
+              "path": "mods/FarmersDelight-1.20.1-1.2.4.jar",
+              "url": "/mods/398521/5051242/FarmersDelight-1.20.1-1.2.4.jar"
+            },
+            "installed": 516742,
+            "available": false,
+            "remove": false,
+            "minecraftVersionTypes": [
+              {
+                "id": 1,
+                "name": "forge"
+              }
+            ]
+          },
+          "popularity": 5,
+          "downloadMonth": 1492,
+          "userInstall": false,
+          "populateStatus": false,
+          "dependencies": [],
+          "lastGameVersion": {
+            "id": 53,
+            "name": "1.21.1"
+          },
+          "updated": 1787950800000,
+          "update": 1787950800000,
+          "downloadALL": 6951880,
+          "available": true,
+          "parser": true,
+          "notExists": false,
+          "totalComments": 0,
+          "adult": false
+        },
+        {
+          "stateGameElement": "active",
+          "id": 551909,
+          "name": "Butcher's Delight",
+          "author": "onuadan",
+          "linkProject": "https://www.curseforge.com/minecraft/mc-mods/butchers-delight",
+          "favorite": false,
+          "categories": [
+            {
+              "id": 13,
+              "name": "world_mobs",
+              "shortName": "mobs",
+              "nesting": 0
+            },
+            {
+              "id": 3,
+              "name": "cosmetic",
+              "shortName": "cosmetic",
+              "nesting": 0
+            },
+            {
+              "id": 24,
+              "name": "mc_food",
+              "shortName": "food",
+              "nesting": 0
+            }
+          ],
+          "picture": 844947,
+          "pictures": [
+            274385,
+            274388,
+            274384,
+            274386,
+            274387,
+            274389
+          ],
+          "lanName": "butchers-delight",
+          "version": {
+            "id": 5228909,
+            "name": "Butchersdelight beta 1.20.1 2.1.0",
+            "updateDate": 1712014647000,
+            "gameVersionsDTO": [
+              {
+                "id": 46,
+                "name": "1.20.1"
+              }
+            ],
+            "metadata": {
+              "sha1": "eefde2b0a35ae4380c131ac083116b8f797afe56",
+              "size": 3942918,
+              "path": "mods/Butchersdelight beta 1.20.1 2.1.0.jar",
+              "url": "/mods/551909/5228909/Butchersdelight%20beta%201.20.1%202.1.0.jar"
+            },
+            "installed": 96639,
+            "available": false,
+            "remove": false,
+            "minecraftVersionTypes": [
+              {
+                "id": 1,
+                "name": "forge"
+              }
+            ]
+          },
+          "popularity": 3,
+          "downloadMonth": 0,
+          "userInstall": false,
+          "populateStatus": false,
+          "dependencies": [
+            {
+              "gameType": "mod",
+              "id": 6215,
+              "name": "Butcher's Delight Foods",
+              "gameEntityId": 919301,
+              "dependencyType": "optional",
+              "available": false
+            },
+            {
+              "gameType": "mod",
+              "id": 1782,
+              "name": "Farmer's Delight",
+              "gameEntityId": 398521,
+              "dependencyType": "optional",
+              "available": false
+            }
+          ],
+          "lastGameVersion": {
+            "id": 46,
+            "name": "1.20.1"
+          },
+          "updated": 1712005200000,
+          "update": 1712005200000,
+          "downloadALL": 237899,
+          "available": true,
+          "parser": true,
+          "notExists": false,
+          "totalComments": 0,
+          "adult": false
+        },
+        {
+          "stateGameElement": "active",
+          "id": 60028,
+          "name": "Aquaculture 2",
+          "favorite": false,
+          "version": {
+            "id": 7331172,
+            "updateDate": 1765690583000,
+            "metadata": {
+              "sha1": "308a0e92401e29bdb9cae24532a3b07a1bf6e757",
+              "size": 601839,
+              "path": "mods/Aquaculture-1.20.1-2.5.7.jar",
+              "url": "/mods/60028/7331172/Aquaculture-1.20.1-2.5.7.jar"
+            },
+            "available": false,
+            "remove": false
+          },
+          "userInstall": false,
+          "populateStatus": false,
+          "available": false,
+          "parser": false,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "id": 627986,
+          "name": "Naturalist",
+          "userInstall": true,
+          "stateGameElement": "active",
+          "favorite": false,
+          "linkProject": "https://www.curseforge.com/minecraft/mc-mods/naturalist",
+          "version": {
+            "id": 9289192,
+            "name": "naturalist-2.0.9-forge-1.20.1",
+            "metadata": {
+              "path": "mods/naturalist-2.0.9-forge-1.20.1.jar",
+              "sha1": "b3e27b2766ec4fec8aae6ded46566e9a518681dd",
+              "size": 11420588,
+              "url": "https://mediafilez.forgecdn.net/files/9289/192/naturalist-2.0.9-forge-1.20.1.jar"
+            }
+          }
+        },
+        {
+          "stateGameElement": "active",
+          "id": 455299,
+          "name": "TinyInv",
+          "author": "nuparu00",
+          "linkProject": "https://www.curseforge.com/minecraft/mc-mods/tinyinv",
+          "favorite": false,
+          "categories": [
+            {
+              "id": 22,
+              "name": "mc_miscellaneous",
+              "shortName": "mixed",
+              "nesting": 0
+            },
+            {
+              "id": 83,
+              "name": "storage",
+              "shortName": "storage",
+              "nesting": 0
+            }
+          ],
+          "picture": 916446,
+          "pictures": [
+            271690,
+            214037,
+            214038,
+            214039,
+            492554,
+            214036,
+            271689
+          ],
+          "lanName": "tinyinv",
+          "version": {
+            "id": 5234306,
+            "name": "tinyinv-1.20.1-1.1.0.1",
+            "updateDate": 1712187079000,
+            "type": "release",
+            "gameVersionsDTO": [
+              {
+                "id": 46,
+                "name": "1.20.1"
+              }
+            ],
+            "metadata": {
+              "sha1": "7cefe6873d7bf1ca501b6e2ca0063a2cb02d2004",
+              "size": 122355,
+              "path": "mods/tinyinv-1.20.1-1.1.0.1.jar",
+              "url": "/mods/455299/5234306/tinyinv-1.20.1-1.1.0.1.jar"
+            },
+            "installed": 1004,
+            "available": false,
+            "remove": false,
+            "minecraftVersionTypes": [
+              {
+                "id": 1,
+                "name": "forge"
+              }
+            ]
+          },
+          "popularity": 1,
+          "downloadMonth": 0,
+          "userInstall": false,
+          "populateStatus": false,
+          "dependencies": [],
+          "lastGameVersion": {
+            "id": 46,
+            "name": "1.20.1"
+          },
+          "updated": 1712178000000,
+          "update": 1712178000000,
+          "downloadALL": 3662,
+          "available": true,
+          "parser": true,
+          "notExists": false,
+          "totalComments": 0,
+          "adult": false
+        },
+        {
+          "stateGameElement": "active",
+          "id": 422301,
+          "name": "Sophisticated Backpacks",
+          "favorite": false,
+          "version": {
+            "id": 8490105,
+            "updateDate": 1784760170000,
+            "metadata": {
+              "sha1": "fe7bc882cabd424642e10a46ae5b44d3cc152e42",
+              "size": 1130770,
+              "path": "mods/sophisticatedbackpacks-1.20.1-3.24.61.2010.jar",
+              "url": "/mods/422301/8490105/sophisticatedbackpacks-1.20.1-3.24.61.2010.jar"
+            },
+            "available": false,
+            "remove": false
+          },
+          "userInstall": false,
+          "populateStatus": false,
+          "available": false,
+          "parser": false,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "stateGameElement": "active",
+          "id": 618298,
+          "name": "Sophisticated Core",
+          "favorite": false,
+          "version": {
+            "id": 8490082,
+            "updateDate": 1784759860000,
+            "metadata": {
+              "sha1": "cd615be45ec55393902234f96bf0c500bac4e952",
+              "size": 1622545,
+              "path": "mods/sophisticatedcore-1.20.1-1.3.72.2184.jar",
+              "url": "/mods/618298/8490082/sophisticatedcore-1.20.1-1.3.72.2184.jar"
+            },
+            "available": false,
+            "remove": false
+          },
+          "userInstall": false,
+          "populateStatus": false,
+          "available": false,
+          "parser": false,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "id": 1254971,
+          "name": "Sophisticated Restrictions",
+          "userInstall": true,
+          "stateGameElement": "active",
+          "favorite": false,
+          "linkProject": "https://www.curseforge.com/minecraft/mc-mods/sophisticated-restrictions",
+          "version": {
+            "id": 6515271,
+            "name": "restrictedpickup-1.0.3",
+            "metadata": {
+              "path": "mods/restrictedpickup-1.0.3.jar",
+              "sha1": "7ee2039b5d5ea7d1f055bbb31a06c42ad9959a9d",
+              "size": 10560,
+              "url": "https://mediafilez.forgecdn.net/files/6515/271/restrictedpickup-1.0.3.jar"
+            }
+          }
+        },
+        {
+          "stateGameElement": "active",
+          "id": 495267,
+          "name": "Inventory Profiles Next",
+          "author": "mirinimi",
+          "linkProject": "https://www.curseforge.com/minecraft/mc-mods/inventory-profiles-next",
+          "favorite": false,
+          "categories": [
+            {
+              "id": 83,
+              "name": "storage",
+              "shortName": "storage",
+              "nesting": 0
+            }
+          ],
+          "picture": 926857,
+          "pictures": [],
+          "lanName": "inventory-profiles-next",
+          "version": {
+            "id": 7565992,
+            "name": "forge-1.20-1.10.20",
+            "updateDate": 1770038132000,
+            "type": "release",
+            "gameVersionsDTO": [
+              {
+                "id": 46,
+                "name": "1.20.1"
+              },
+              {
+                "id": 45,
+                "name": "1.20"
+              }
+            ],
+            "metadata": {
+              "sha1": "979e74fa10b24a7d7c4d9aeb5824b80f4f9235cf",
+              "size": 1457354,
+              "path": "mods/InventoryProfilesNext-forge-1.20-1.10.20.jar",
+              "url": "/mods/495267/7565992/InventoryProfilesNext-forge-1.20-1.10.20.jar"
+            },
+            "installed": 113609,
+            "available": false,
+            "remove": false,
+            "minecraftVersionTypes": [
+              {
+                "id": 1,
+                "name": "forge"
+              }
+            ]
+          },
+          "popularity": 5,
+          "downloadMonth": 0,
+          "userInstall": false,
+          "populateStatus": false,
+          "dependencies": [
+            {
+              "gameType": "mod",
+              "id": 3873,
+              "name": "libIPN",
+              "gameEntityId": 679177,
+              "dependencyType": "required",
+              "available": false
+            }
+          ],
+          "lastGameVersion": {
+            "id": 74,
+            "name": "26.4.1"
+          },
+          "updated": 1787864400000,
+          "update": 1787864400000,
+          "downloadALL": 2082006,
+          "available": true,
+          "parser": true,
+          "notExists": false,
+          "totalComments": 0,
+          "adult": false
+        },
+        {
+          "stateGameElement": "active",
+          "id": 679177,
+          "name": "libIPN",
+          "author": "mirinimi",
+          "linkProject": "https://www.curseforge.com/minecraft/mc-mods/libipn",
+          "favorite": false,
+          "categories": [
+            {
+              "id": 7,
+              "name": "library_api",
+              "shortName": "api",
+              "nesting": 0
+            }
+          ],
+          "picture": 821348,
+          "pictures": [],
+          "lanName": "libipn",
+          "version": {
+            "id": 5208511,
+            "name": "forge-1.20-4.0.2",
+            "updateDate": 1711293444000,
+            "type": "release",
+            "gameVersionsDTO": [
+              {
+                "id": 46,
+                "name": "1.20.1"
+              },
+              {
+                "id": 45,
+                "name": "1.20"
+              }
+            ],
+            "metadata": {
+              "sha1": "3e7c7fcdc037a6ae3d9146e718d87fc83f88f6d5",
+              "size": 693301,
+              "path": "mods/libIPN-forge-1.20-4.0.2.jar",
+              "url": "/mods/679177/5208511/libIPN-forge-1.20-4.0.2.jar"
+            },
+            "installed": 360645,
+            "available": false,
+            "remove": false,
+            "minecraftVersionTypes": [
+              {
+                "id": 1,
+                "name": "forge"
+              }
+            ]
+          },
+          "popularity": 5,
+          "downloadMonth": 0,
+          "userInstall": false,
+          "populateStatus": false,
+          "dependencies": [],
+          "lastGameVersion": {
+            "id": 74,
+            "name": "26.4.1"
+          },
+          "updated": 1786222800000,
+          "update": 1786222800000,
+          "downloadALL": 1849800,
+          "available": true,
+          "parser": true,
+          "notExists": false,
+          "totalComments": 0,
+          "adult": false
+        },
+        {
+          "stateGameElement": "active",
+          "id": 566142,
+          "name": "Snowy Spirit",
+          "favorite": false,
+          "version": {
+            "id": 5928029,
+            "updateDate": 1732270139000,
+            "metadata": {
+              "sha1": "3970c8937887295c3d6811770fa214adf8cf500a",
+              "size": 5362591,
+              "path": "mods/snowyspirit-1.20-3.0.10.jar",
+              "url": "/mods/566142/5928029/snowyspirit-1.20-3.0.10.jar"
+            },
+            "available": false,
+            "remove": false
+          },
+          "userInstall": false,
+          "populateStatus": false,
+          "available": false,
+          "parser": false,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "stateGameElement": "active",
+          "id": 499980,
+          "name": "Moonlight Lib",
+          "favorite": false,
+          "version": {
+            "id": 8261419,
+            "updateDate": 1781644835000,
+            "metadata": {
+              "sha1": "5e20f2f0ce56a534accb32f80853d5a246599a4d",
+              "size": 1419416,
+              "path": "mods/moonlight-1.20-2.16.34-forge.jar",
+              "url": "/mods/499980/8261419/moonlight-1.20-2.16.34-forge.jar"
+            },
+            "available": false,
+            "remove": false
+          },
+          "userInstall": false,
+          "populateStatus": false,
+          "available": false,
+          "parser": false,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "stateGameElement": "active",
+          "id": 519759,
+          "name": "Map Atlases [Forge]",
+          "author": "lilypuree",
+          "linkProject": "https://www.curseforge.com/minecraft/mc-mods/map-atlases-forge",
+          "favorite": false,
+          "categories": [
+            {
+              "id": 55,
+              "name": "adventure_and_rpg",
+              "shortName": "roleplay",
+              "nesting": 0
+            },
+            {
+              "id": 6,
+              "name": "map_information",
+              "shortName": "maps",
+              "nesting": 0
+            },
+            {
+              "id": 3,
+              "name": "cosmetic",
+              "shortName": "cosmetic",
+              "nesting": 0
+            }
+          ],
+          "picture": 800701,
+          "pictures": [
+            579491,
+            549264,
+            573136,
+            579489,
+            545723,
+            548574,
+            575261,
+            575262,
+            579490,
+            579492
+          ],
+          "lanName": "map-atlases-forge",
+          "version": {
+            "id": 8146282,
+            "name": "map_atlases-1.20-6.0.20",
+            "updateDate": 1779752381000,
+            "type": "release",
+            "gameVersionsDTO": [
+              {
+                "id": 46,
+                "name": "1.20.1"
+              }
+            ],
+            "metadata": {
+              "sha1": "d20b4bde9d5c75eaa99c430aff78840ecb145fb1",
+              "size": 746226,
+              "path": "mods/map_atlases-1.20-6.0.20.jar",
+              "url": "/mods/519759/8146282/map_atlases-1.20-6.0.20.jar"
+            },
+            "installed": 5500,
+            "available": false,
+            "remove": false,
+            "minecraftVersionTypes": [
+              {
+                "id": 5,
+                "name": "neoForge"
+              },
+              {
+                "id": 1,
+                "name": "forge"
+              }
+            ]
+          },
+          "popularity": 3,
+          "downloadMonth": 0,
+          "userInstall": false,
+          "populateStatus": false,
+          "dependencies": [
+            {
+              "gameType": "mod",
+              "id": 2274,
+              "name": "Moonlight Lib",
+              "gameEntityId": 499980,
+              "dependencyType": "required",
+              "available": false
+            }
+          ],
+          "lastGameVersion": {
+            "id": 69,
+            "name": "26.1.2"
+          },
+          "updated": 1786914000000,
+          "update": 1786914000000,
+          "downloadALL": 274380,
+          "available": true,
+          "parser": true,
+          "notExists": false,
+          "totalComments": 0,
+          "adult": false
+        },
+        {
+          "stateGameElement": "active",
+          "id": 1107833,
+          "name": "Snowy Tents",
+          "favorite": false,
+          "version": {
+            "id": 5748263,
+            "updateDate": 1727045862000,
+            "metadata": {
+              "sha1": "0e83d7d904589c856a03c6da1c7a90aa77035f38",
+              "size": 11457,
+              "path": "mods/snowy_tents-1.0.0 forge 1.20.1.jar",
+              "url": "/mods/1107833/5748263/snowy_tents-1.0.0%20forge%201.20.1.jar"
+            },
+            "available": false,
+            "remove": false
+          },
+          "userInstall": false,
+          "populateStatus": false,
+          "available": false,
+          "parser": false,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "stateGameElement": "active",
+          "id": 416089,
+          "name": "Simple Voice Chat",
+          "author": "henkelmax",
+          "uuid": "7d6a72e4-c34d-11ea-8f8c-b42e996a7d7a",
+          "linkProject": "https://www.curseforge.com/minecraft/mc-mods/simple-voice-chat",
+          "favorite": false,
+          "categories": [
+            {
+              "id": 55,
+              "name": "adventure_and_rpg",
+              "shortName": "roleplay",
+              "nesting": 0
+            },
+            {
+              "id": 15,
+              "name": "server_utility",
+              "shortName": "plugins",
+              "nesting": 0
+            }
+          ],
+          "picture": 778711,
+          "pictures": [],
+          "lanName": "simple-voice-chat",
+          "version": {
+            "id": 10250537,
+            "name": "[FORGE][1.20.1] Simple Voice Chat 1.20.1-2.6.28",
+            "updateDate": 1797095321000,
+            "type": "beta",
+            "gameVersionsDTO": [
+              {
+                "id": 46,
+                "name": "1.20.1"
+              }
+            ],
+            "metadata": {
+              "sha1": "5ccd65d9bba9a7b1929b3fde704a89c653b7973c",
+              "size": 4941883,
+              "path": "mods/voicechat-forge-1.20.1-2.6.28.jar",
+              "url": "/mods/416089/10250537/voicechat-forge-1.20.1-2.6.28.jar"
+            },
+            "installed": 10768,
+            "available": false,
+            "remove": false,
+            "minecraftVersionTypes": [
+              {
+                "id": 1,
+                "name": "forge"
+              }
+            ]
+          },
+          "popularity": 5,
+          "downloadMonth": 83,
+          "userInstall": false,
+          "populateStatus": false,
+          "dependencies": [
+            {
+              "gameType": "mod",
+              "id": 4591,
+              "name": "AudioPlayer",
+              "gameEntityId": 549719,
+              "dependencyType": "optional",
+              "available": false
+            },
+            {
+              "gameType": "mod",
+              "id": 13556,
+              "name": "Melius Vanish",
+              "gameEntityId": 676275,
+              "dependencyType": "optional",
+              "available": false
+            },
+            {
+              "gameType": "mod",
+              "id": 4594,
+              "name": "ViaFabric",
+              "gameEntityId": 391298,
+              "dependencyType": "optional",
+              "available": false
+            },
+            {
+              "gameType": "mod",
+              "id": 1009,
+              "name": "Cloth Config API (FabricForgeNeoForge)",
+              "gameEntityId": 348521,
+              "dependencyType": "optional",
+              "available": false
+            },
+            {
+              "gameType": "mod",
+              "id": 4593,
+              "name": "Sound Physics Remastered",
+              "gameEntityId": 535489,
+              "dependencyType": "optional",
+              "available": false
+            },
+            {
+              "gameType": "mod",
+              "id": 204,
+              "name": "Mod Menu",
+              "gameEntityId": 308702,
+              "dependencyType": "optional",
+              "available": false
+            },
+            {
+              "gameType": "mod",
+              "id": 4592,
+              "name": "LuckPerms",
+              "gameEntityId": 431733,
+              "dependencyType": "optional",
+              "available": false
+            }
+          ],
+          "lastGameVersion": {
+            "id": 74,
+            "name": "26.4.1"
+          },
+          "updated": 1796245200000,
+          "update": 1796245200000,
+          "downloadALL": 8419744,
+          "available": true,
+          "parser": true,
+          "notExists": false,
+          "totalComments": 0,
+          "adult": false
+        },
+        {
+          "stateGameElement": "active",
+          "id": 1750447,
+          "name": "Realistic Walkie-Talkie",
+          "author": "Toni_Carter_Company_Mods_Inc",
+          "linkProject": "https://www.curseforge.com/minecraft/mc-mods/realistic-walkie-talkie",
+          "favorite": false,
+          "categories": [
+            {
+              "id": 5,
+              "name": "technology",
+              "shortName": "technology",
+              "nesting": 0
+            }
+          ],
+          "picture": 1666008,
+          "pictures": [],
+          "lanName": "realistic-walkie-talkie",
+          "version": {
+            "id": 9868325,
+            "name": "Realistic Walkie-Talkie 1.6.1 (Forge / NeoForge 1.20.1)",
+            "updateDate": 1795870597000,
+            "type": "release",
+            "gameVersionsDTO": [
+              {
+                "id": 46,
+                "name": "1.20.1"
+              }
+            ],
+            "metadata": {
+              "sha1": "d4b0b93c2c75ed2a918eaa2609a529eb51a5b80b",
+              "size": 119788,
+              "path": "mods/walkietalkies-1.6.1-forge-1.20.1.jar",
+              "url": "/mods/1750447/9868325/walkietalkies-1.6.1-forge-1.20.1.jar"
+            },
+            "installed": 53,
+            "available": false,
+            "remove": false,
+            "minecraftVersionTypes": [
+              {
+                "id": 5,
+                "name": "neoForge"
+              },
+              {
+                "id": 1,
+                "name": "forge"
+              }
+            ]
+          },
+          "popularity": 1,
+          "downloadMonth": 0,
+          "userInstall": false,
+          "populateStatus": false,
+          "dependencies": [
+            {
+              "gameType": "mod",
+              "id": 23244,
+              "name": "TONI's Core Lib",
+              "gameEntityId": 1785763,
+              "dependencyType": "required",
+              "available": false
+            },
+            {
+              "gameType": "mod",
+              "id": 2269,
+              "name": "Simple Voice Chat",
+              "gameEntityId": 416089,
+              "dependencyType": "required",
+              "available": false
+            }
+          ],
+          "lastGameVersion": {
+            "id": 74,
+            "name": "26.4.1"
+          },
+          "updated": 1797800400000,
+          "update": 1797800400000,
+          "downloadALL": 482,
+          "available": true,
+          "parser": true,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "stateGameElement": "active",
+          "id": 1785763,
+          "name": "TONI's Core Lib",
+          "author": "Toni_Carter_Company_Mods_Inc",
+          "linkProject": "https://www.curseforge.com/minecraft/mc-mods/tonis-core-lib",
+          "favorite": false,
+          "categories": [
+            {
+              "id": 7,
+              "name": "library_api",
+              "shortName": "api",
+              "nesting": 0
+            }
+          ],
+          "picture": 1610968,
+          "pictures": [],
+          "lanName": "tonis-core-lib",
+          "version": {
+            "id": 10340764,
+            "name": "TONI's Core Lib 1.1.4 (Forge / NeoForge 1.20.1)",
+            "updateDate": 1797370672000,
+            "type": "release",
+            "gameVersionsDTO": [
+              {
+                "id": 46,
+                "name": "1.20.1"
+              }
+            ],
+            "metadata": {
+              "sha1": "a9c6a1268ceeca30cba218a1b325f4de619e5910",
+              "size": 110817,
+              "path": "mods/tonicore-forge-1.20.1-1.1.4.jar",
+              "url": "/mods/1785763/10340764/tonicore-forge-1.20.1-1.1.4.jar"
+            },
+            "installed": 1828,
+            "available": false,
+            "remove": false,
+            "minecraftVersionTypes": [
+              {
+                "id": 5,
+                "name": "neoForge"
+              },
+              {
+                "id": 1,
+                "name": "forge"
+              }
+            ]
+          },
+          "popularity": 2,
+          "downloadMonth": 0,
+          "userInstall": false,
+          "populateStatus": false,
+          "dependencies": [],
+          "lastGameVersion": {
+            "id": 73,
+            "name": "26.4"
+          },
+          "updated": 1795899600000,
+          "update": 1795899600000,
+          "downloadALL": 21422,
+          "available": true,
+          "parser": true,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "stateGameElement": "active",
+          "id": 319596,
+          "name": "Pehkui",
+          "author": "virtuoel",
+          "linkProject": "https://www.curseforge.com/minecraft/mc-mods/pehkui",
+          "favorite": false,
+          "categories": [
+            {
+              "id": 7,
+              "name": "library_api",
+              "shortName": "api",
+              "nesting": 0
+            }
+          ],
+          "picture": 787445,
+          "pictures": [],
+          "lanName": "pehkui",
+          "version": {
+            "id": 5393101,
+            "name": "3.8.2+1.20.1-forge",
+            "updateDate": 1717336974000,
+            "gameVersionsDTO": [
+              {
+                "id": 46,
+                "name": "1.20.1"
+              }
+            ],
+            "metadata": {
+              "sha1": "4bc816efdd8e5e2a97423313674401351710e403",
+              "size": 671605,
+              "path": "mods/Pehkui-3.8.2+1.20.1-forge.jar",
+              "url": "/mods/319596/5393101/Pehkui-3.8.2+1.20.1-forge.jar"
+            },
+            "installed": 1168892,
+            "available": false,
+            "remove": false,
+            "minecraftVersionTypes": [
+              {
+                "id": 5,
+                "name": "neoForge"
+              },
+              {
+                "id": 1,
+                "name": "forge"
+              }
+            ]
+          },
+          "popularity": 5,
+          "downloadMonth": 99,
+          "userInstall": false,
+          "populateStatus": false,
+          "dependencies": [],
+          "lastGameVersion": {
+            "id": 53,
+            "name": "1.21.1"
+          },
+          "updated": 1718744400000,
+          "update": 1718744400000,
+          "downloadALL": 2684480,
+          "available": true,
+          "parser": true,
+          "notExists": false,
+          "totalComments": 0,
+          "adult": false
+        },
+        {
+          "stateGameElement": "active",
+          "id": 1320614,
+          "name": "Abandoned Cabins (Regular Cabins too)",
+          "author": "MasterOWS",
+          "linkProject": "https://www.curseforge.com/minecraft/mc-mods/abandoned-cabins-regular-cabins-too",
+          "favorite": false,
+          "categories": [
+            {
+              "id": 27,
+              "name": "world_structures",
+              "shortName": "structures",
+              "nesting": 0
+            },
+            {
+              "id": 29,
+              "name": "world_gen",
+              "shortName": "world",
+              "nesting": 0
+            }
+          ],
+          "picture": 1182356,
+          "pictures": [
+            1581244,
+            1581245
+          ],
+          "lanName": "abandoned-cabins-regular-cabins-too",
+          "version": {
+            "id": 9242764,
+            "name": "abandoned_cabins-1.3-forge-1.20.1",
+            "updateDate": 1792337577000,
+            "type": "release",
+            "gameVersionsDTO": [
+              {
+                "id": 46,
+                "name": "1.20.1"
+              }
+            ],
+            "metadata": {
+              "sha1": "af76fb90fabd3ae4939832a12a6338245ded563c",
+              "size": 1222526,
+              "path": "mods/abandoned_cabins-1.3-forge-1.20.1.jar",
+              "url": "/mods/1320614/9242764/abandoned_cabins-1.3-forge-1.20.1.jar"
+            },
+            "installed": 394,
+            "available": false,
+            "remove": false,
+            "minecraftVersionTypes": [
+              {
+                "id": 1,
+                "name": "forge"
+              }
+            ]
+          },
+          "popularity": 1,
+          "downloadMonth": 0,
+          "userInstall": false,
+          "populateStatus": false,
+          "dependencies": [],
+          "lastGameVersion": {
+            "id": 57,
+            "name": "1.21.4"
+          },
+          "updated": 1792270800000,
+          "update": 1792270800000,
+          "downloadALL": 4741,
+          "available": true,
+          "parser": true,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "stateGameElement": "active",
+          "id": 1279039,
+          "name": "Cozy Cabins and Cottages",
+          "author": "mooredesign13",
+          "linkProject": "https://www.curseforge.com/minecraft/mc-mods/cozy-cabins-and-cottages",
+          "favorite": false,
+          "categories": [
+            {
+              "id": 27,
+              "name": "world_structures",
+              "shortName": "structures",
+              "nesting": 0
+            }
+          ],
+          "picture": 1138314,
+          "pictures": [
+            1142784,
+            1142776,
+            1142779,
+            1142783,
+            1142778,
+            1142777,
+            1142775,
+            1142781,
+            1142782,
+            1142780,
+            1142785
+          ],
+          "lanName": "cozy-cabins-and-cottages",
+          "version": {
+            "id": 6609316,
+            "name": "cozy_cabins_and_cottages-1.0.0-forge-1.20.1",
+            "updateDate": 1748904666000,
+            "type": "release",
+            "gameVersionsDTO": [
+              {
+                "id": 46,
+                "name": "1.20.1"
+              }
+            ],
+            "metadata": {
+              "sha1": "cef2907ca71509af8300e9936b92a96af56799be",
+              "size": 1687186,
+              "path": "mods/cozy_cabins_and_cottages-1.0.0-forge-1.20.1.jar",
+              "url": "/mods/1279039/6609316/cozy_cabins_and_cottages-1.0.0-forge-1.20.1.jar"
+            },
+            "installed": 1285,
+            "available": false,
+            "remove": false,
+            "minecraftVersionTypes": [
+              {
+                "id": 1,
+                "name": "forge"
+              }
+            ]
+          },
+          "popularity": 1,
+          "downloadMonth": 0,
+          "userInstall": false,
+          "populateStatus": false,
+          "dependencies": [],
+          "lastGameVersion": {
+            "id": 53,
+            "name": "1.21.1"
+          },
+          "updated": 1748811600000,
+          "update": 1748811600000,
+          "downloadALL": 1747,
+          "available": true,
+          "parser": true,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "stateGameElement": "active",
+          "id": 538214,
+          "name": "Handcrafted",
+          "favorite": false,
+          "version": {
+            "id": 5118729,
+            "updateDate": 1708277651000,
+            "metadata": {
+              "sha1": "f1b9a009529134c736c59d6d192d53a4a25e5e5f",
+              "size": 7111059,
+              "path": "mods/handcrafted-forge-1.20.1-3.0.6.jar",
+              "url": "/mods/538214/5118729/handcrafted-forge-1.20.1-3.0.6.jar"
+            },
+            "available": false,
+            "remove": false
+          },
+          "userInstall": false,
+          "populateStatus": false,
+          "available": false,
+          "parser": false,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "stateGameElement": "active",
+          "id": 570073,
+          "name": "Resourceful Lib",
+          "favorite": false,
+          "version": {
+            "id": 5659871,
+            "updateDate": 1724528721000,
+            "metadata": {
+              "sha1": "6fc590a7c56a720fec57e290cbb0a106efbb3ffa",
+              "size": 432753,
+              "path": "mods/resourcefullib-forge-1.20.1-2.1.29.jar",
+              "url": "/mods/570073/5659871/resourcefullib-forge-1.20.1-2.1.29.jar"
+            },
+            "available": false,
+            "remove": false
+          },
+          "userInstall": false,
+          "populateStatus": false,
+          "available": false,
+          "parser": false,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "stateGameElement": "active",
+          "id": 362528,
+          "name": "Decorative Blocks",
+          "favorite": false,
+          "version": {
+            "id": 5089406,
+            "updateDate": 1707382900000,
+            "metadata": {
+              "sha1": "10263d3e99807662ff065edce0e470fe62e84b30",
+              "size": 573928,
+              "path": "mods/decorative_blocks-forge-1.20.1-4.1.3.jar",
+              "url": "/mods/362528/5089406/decorative_blocks-forge-1.20.1-4.1.3.jar"
+            },
+            "available": false,
+            "remove": false
+          },
+          "userInstall": false,
+          "populateStatus": false,
+          "available": false,
+          "parser": false,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "stateGameElement": "active",
+          "id": 351725,
+          "name": "Macaw's Bridges",
+          "favorite": false,
+          "version": {
+            "id": 7627954,
+            "updateDate": 1771152573000,
+            "metadata": {
+              "sha1": "24f30313977ec61520a2adab321188b51c208d16",
+              "size": 693579,
+              "path": "mods/mcw-bridges-3.1.2-mc1.20.1forge.jar",
+              "url": "/mods/351725/7627954/mcw-bridges-3.1.2-mc1.20.1forge.jar"
+            },
+            "available": false,
+            "remove": false
+          },
+          "userInstall": false,
+          "populateStatus": false,
+          "available": false,
+          "parser": false,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "stateGameElement": "active",
+          "id": 378646,
+          "name": "Macaw's Doors",
+          "favorite": false,
+          "version": {
+            "id": 7618714,
+            "updateDate": 1770988904000,
+            "metadata": {
+              "sha1": "fe6a9eb2fbc78300a6286fd25854c9f087e689a6",
+              "size": 1246753,
+              "path": "mods/mcw-doors-1.1.5-mc1.20.1forge.jar",
+              "url": "/mods/378646/7618714/mcw-doors-1.1.5-mc1.20.1forge.jar"
+            },
+            "available": false,
+            "remove": false
+          },
+          "userInstall": false,
+          "populateStatus": false,
+          "available": false,
+          "parser": false,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "stateGameElement": "active",
+          "id": 363569,
+          "name": "Macaw's Windows",
+          "favorite": false,
+          "version": {
+            "id": 7317714,
+            "updateDate": 1765401352000,
+            "metadata": {
+              "sha1": "214da89b2153d496343bde8626283975e358edbd",
+              "size": 1320692,
+              "path": "mods/mcw-mcwwindows-2.4.2-mc1.20.1forge.jar",
+              "url": "/mods/363569/7317714/mcw-mcwwindows-2.4.2-mc1.20.1forge.jar"
+            },
+            "available": false,
+            "remove": false
+          },
+          "userInstall": false,
+          "populateStatus": false,
+          "available": false,
+          "parser": false,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "stateGameElement": "active",
+          "id": 352039,
+          "name": "Macaw's Roofs",
+          "favorite": false,
+          "version": {
+            "id": 6494466,
+            "updateDate": 1746351274000,
+            "metadata": {
+              "sha1": "2b02beb2bd177aa695dc6fc030fc3bb230ca96b1",
+              "size": 1864023,
+              "path": "mods/mcw-roofs-2.3.2-mc1.20.1forge.jar",
+              "url": "/mods/352039/6494466/mcw-roofs-2.3.2-mc1.20.1forge.jar"
+            },
+            "available": false,
+            "remove": false
+          },
+          "userInstall": false,
+          "populateStatus": false,
+          "available": false,
+          "parser": false,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "stateGameElement": "active",
+          "id": 400933,
+          "name": "Macaw's Trapdoors",
+          "favorite": false,
+          "version": {
+            "id": 7256186,
+            "updateDate": 1763954754000,
+            "metadata": {
+              "sha1": "1b3b4b40041346b19bc9ab280b288a9f6b77b513",
+              "size": 604510,
+              "path": "mods/mcw-trapdoors-1.1.5-mc1.20.1forge.jar",
+              "url": "/mods/400933/7256186/mcw-trapdoors-1.1.5-mc1.20.1forge.jar"
+            },
+            "available": false,
+            "remove": false
+          },
+          "userInstall": false,
+          "populateStatus": false,
+          "available": false,
+          "parser": false,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "stateGameElement": "active",
+          "id": 453925,
+          "name": "Macaw's Fences and Walls",
+          "favorite": false,
+          "version": {
+            "id": 7308423,
+            "updateDate": 1765209964000,
+            "metadata": {
+              "sha1": "d24bc6e1ba7f04e058db019ae5ca3d10edd9510a",
+              "size": 708634,
+              "path": "mods/mcw-mcwfences-1.2.1-mc1.20.1forge.jar",
+              "url": "/mods/453925/7308423/mcw-mcwfences-1.2.1-mc1.20.1forge.jar"
+            },
+            "available": false,
+            "remove": false
+          },
+          "userInstall": false,
+          "populateStatus": false,
+          "available": false,
+          "parser": false,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "stateGameElement": "active",
+          "id": 254284,
+          "name": "AmbientSounds 6",
+          "favorite": false,
+          "version": {
+            "id": 8042994,
+            "updateDate": 1777983634000,
+            "metadata": {
+              "sha1": "87ea0cd8ec56763185ee0db09eec7c676969e4da",
+              "size": 53429226,
+              "path": "mods/AmbientSounds_FORGE_v6.3.8_mc1.20.1.jar",
+              "url": "/mods/254284/8042994/AmbientSounds_FORGE_v6.3.8_mc1.20.1.jar"
+            },
+            "available": false,
+            "remove": false
+          },
+          "userInstall": false,
+          "populateStatus": false,
+          "available": false,
+          "parser": false,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "stateGameElement": "active",
+          "id": 535489,
+          "name": "Sound Physics Remastered",
+          "favorite": false,
+          "version": {
+            "id": 7032235,
+            "updateDate": 1758810313000,
+            "metadata": {
+              "sha1": "aef2c02392624f0a12475ada809366b12ac9ec52",
+              "size": 206984,
+              "path": "mods/sound-physics-remastered-forge-1.20.1-1.5.1.jar",
+              "url": "/mods/535489/7032235/sound-physics-remastered-forge-1.20.1-1.5.1.jar"
+            },
+            "available": false,
+            "remove": false
+          },
+          "userInstall": false,
+          "populateStatus": false,
+          "available": false,
+          "parser": false,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "stateGameElement": "active",
+          "id": 433760,
+          "name": "Not Enough Animations",
+          "favorite": false,
+          "version": {
+            "id": 8274895,
+            "updateDate": 1781809135000,
+            "metadata": {
+              "sha1": "71484079011f71a37d913b491828412992fd8314",
+              "size": 1944068,
+              "path": "mods/notenoughanimations-forge-1.12.4-mc1.20.1.jar",
+              "url": "/mods/433760/8274895/notenoughanimations-forge-1.12.4-mc1.20.1.jar"
+            },
+            "available": false,
+            "remove": false
+          },
+          "userInstall": false,
+          "populateStatus": false,
+          "available": false,
+          "parser": false,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "stateGameElement": "active",
+          "id": 320163,
+          "name": "Ambient Environment",
+          "author": "jaredlll08",
+          "linkProject": "https://www.curseforge.com/minecraft/mc-mods/ambient-environment",
+          "favorite": false,
+          "categories": [
+            {
+              "id": 3,
+              "name": "cosmetic",
+              "shortName": "cosmetic",
+              "nesting": 0
+            }
+          ],
+          "picture": 800234,
+          "pictures": [],
+          "lanName": "ambient-environment",
+          "version": {
+            "id": 4598390,
+            "name": "forge-1.20.1-11.0.0.1",
+            "updateDate": 1687197600000,
+            "type": "release",
+            "gameVersionsDTO": [
+              {
+                "id": 46,
+                "name": "1.20.1"
+              }
+            ],
+            "metadata": {
+              "sha1": "03c839b24e5a19f8225400be354f8ffd9572e47f",
+              "size": 7336,
+              "path": "mods/AmbientEnvironment-forge-1.20.1-11.0.0.1.jar",
+              "url": "/mods/320163/4598390/AmbientEnvironment-forge-1.20.1-11.0.0.1.jar"
+            },
+            "installed": 29686,
+            "available": false,
+            "remove": false,
+            "minecraftVersionTypes": [
+              {
+                "id": 1,
+                "name": "forge"
+              }
+            ]
+          },
+          "popularity": 3,
+          "downloadMonth": 31,
+          "userInstall": false,
+          "populateStatus": false,
+          "dependencies": [
+            {
+              "gameType": "mod",
+              "id": 2,
+              "name": "Fabric API",
+              "gameEntityId": 306612,
+              "dependencyType": "required",
+              "available": false
+            }
+          ],
+          "lastGameVersion": {
+            "id": 74,
+            "name": "26.4.1"
+          },
+          "updated": 1781643600000,
+          "update": 1781643600000,
+          "downloadALL": 111423,
+          "available": true,
+          "parser": true,
+          "notExists": false,
+          "totalComments": 0,
+          "adult": false
+        },
+        {
+          "stateGameElement": "active",
+          "id": 257356,
+          "name": "In Control!",
+          "author": "McJty",
+          "linkProject": "https://www.curseforge.com/minecraft/mc-mods/in-control",
+          "favorite": false,
+          "categories": [
+            {
+              "id": 15,
+              "name": "server_utility",
+              "shortName": "plugins",
+              "nesting": 0
+            }
+          ],
+          "picture": 787601,
+          "pictures": [
+            1663821,
+            1663822
+          ],
+          "lanName": "in-control",
+          "version": {
+            "id": 10471847,
+            "name": "InControl - 1.20-9.7.0",
+            "updateDate": 1797781422000,
+            "type": "release",
+            "gameVersionsDTO": [
+              {
+                "id": 46,
+                "name": "1.20.1"
+              }
+            ],
+            "metadata": {
+              "sha1": "119e7f500bce24bfc4733003cbf4f33c6a04ec97",
+              "size": 459591,
+              "path": "mods/incontrol-1.20-9.7.0.jar",
+              "url": "/mods/257356/10471847/incontrol-1.20-9.7.0.jar"
+            },
+            "installed": 180,
+            "available": false,
+            "remove": false,
+            "minecraftVersionTypes": [
+              {
+                "id": 1,
+                "name": "forge"
+              }
+            ]
+          },
+          "popularity": 3,
+          "downloadMonth": 56,
+          "userInstall": false,
+          "populateStatus": false,
+          "dependencies": [
+            {
+              "gameType": "mod",
+              "id": 161,
+              "name": "The Lost Cities",
+              "gameEntityId": 269024,
+              "dependencyType": "optional",
+              "available": false
+            },
+            {
+              "gameType": "mod",
+              "id": 354,
+              "name": "Game Stages",
+              "gameEntityId": 268655,
+              "dependencyType": "optional",
+              "available": false
+            }
+          ],
+          "lastGameVersion": {
+            "id": 72,
+            "name": "26.3"
+          },
+          "updated": 1797541200000,
+          "update": 1797541200000,
+          "downloadALL": 142487,
+          "available": true,
+          "parser": true,
+          "notExists": false,
+          "totalComments": 0,
+          "adult": false
+        },
+        {
+          "stateGameElement": "active",
+          "id": 238086,
+          "name": "KubeJS",
+          "author": "LatvianModder",
+          "linkProject": "https://www.curseforge.com/minecraft/mc-mods/kubejs",
+          "favorite": false,
+          "categories": [
+            {
+              "id": 15,
+              "name": "server_utility",
+              "shortName": "plugins",
+              "nesting": 0
+            },
+            {
+              "id": 6,
+              "name": "map_information",
+              "shortName": "maps",
+              "nesting": 0
+            },
+            {
+              "id": 7,
+              "name": "library_api",
+              "shortName": "api",
+              "nesting": 0
+            },
+            {
+              "id": 29,
+              "name": "world_gen",
+              "shortName": "world",
+              "nesting": 0
+            }
+          ],
+          "picture": 885770,
+          "pictures": [],
+          "lanName": "kubejs",
+          "version": {
+            "id": 8020595,
+            "name": "kubejs-forge-2001.6.5-build.26",
+            "updateDate": 1777632200000,
+            "type": "release",
+            "gameVersionsDTO": [
+              {
+                "id": 46,
+                "name": "1.20.1"
+              }
+            ],
+            "metadata": {
+              "sha1": "8b0cc9797d4ed00fd2d1002d58960af8b32012ae",
+              "size": 1658792,
+              "path": "mods/kubejs-forge-2001.6.5-build.26.jar",
+              "url": "/mods/238086/8020595/kubejs-forge-2001.6.5-build.26.jar"
+            },
+            "installed": 195739,
+            "available": false,
+            "remove": false,
+            "minecraftVersionTypes": [
+              {
+                "id": 1,
+                "name": "forge"
+              }
+            ]
+          },
+          "popularity": 5,
+          "downloadMonth": 12,
+          "userInstall": false,
+          "populateStatus": false,
+          "dependencies": [
+            {
+              "gameType": "mod",
+              "id": 21395,
+              "name": "Better Advanced Tooltips",
+              "gameEntityId": 1637623,
+              "dependencyType": "required",
+              "available": false
+            },
+            {
+              "gameType": "mod",
+              "id": 423,
+              "name": "Rhino",
+              "gameEntityId": 416294,
+              "dependencyType": "required",
+              "available": false
+            }
+          ],
+          "lastGameVersion": {
+            "id": 69,
+            "name": "26.1.2"
+          },
+          "updated": 1796936400000,
+          "update": 1796936400000,
+          "downloadALL": 703271,
+          "available": true,
+          "parser": true,
+          "notExists": false,
+          "totalComments": 0,
+          "adult": false
+        },
+        {
+          "stateGameElement": "active",
+          "id": 419699,
+          "name": "Architectury API",
+          "favorite": false,
+          "version": {
+            "id": 5137938,
+            "updateDate": 1708942739000,
+            "metadata": {
+              "sha1": "a52918a500ff421180a1cbd1a0cabee712134ec4",
+              "size": 580602,
+              "path": "mods/architectury-9.2.14-forge.jar",
+              "url": "/mods/419699/5137938/architectury-9.2.14-forge.jar"
+            },
+            "available": false,
+            "remove": false
+          },
+          "userInstall": false,
+          "populateStatus": false,
+          "available": false,
+          "parser": false,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "stateGameElement": "active",
+          "id": 416294,
+          "name": "Rhino",
+          "author": "latvianmodder",
+          "linkProject": "https://www.curseforge.com/minecraft/mc-mods/rhino",
+          "favorite": false,
+          "categories": [
+            {
+              "id": 7,
+              "name": "library_api",
+              "shortName": "api",
+              "nesting": 0
+            }
+          ],
+          "picture": 891117,
+          "pictures": [],
+          "lanName": "rhino",
+          "version": {
+            "id": 6186971,
+            "name": "rhino-forge-2001.2.3-build.10",
+            "updateDate": 1739395607000,
+            "type": "release",
+            "gameVersionsDTO": [
+              {
+                "id": 46,
+                "name": "1.20.1"
+              }
+            ],
+            "metadata": {
+              "sha1": "c83c9b719a6bab33fbd2b3f2f680eb3adbfc1aa1",
+              "size": 1798244,
+              "path": "mods/rhino-forge-2001.2.3-build.10.jar",
+              "url": "/mods/416294/6186971/rhino-forge-2001.2.3-build.10.jar"
+            },
+            "installed": 471288,
+            "available": false,
+            "remove": false,
+            "minecraftVersionTypes": [
+              {
+                "id": 1,
+                "name": "forge"
+              }
+            ]
+          },
+          "popularity": 5,
+          "downloadMonth": 9,
+          "userInstall": false,
+          "populateStatus": false,
+          "dependencies": [],
+          "lastGameVersion": {
+            "id": 69,
+            "name": "26.1.2"
+          },
+          "updated": 1784408400000,
+          "update": 1784408400000,
+          "downloadALL": 692077,
+          "available": true,
+          "parser": true,
+          "notExists": false,
+          "totalComments": 0,
+          "adult": false
+        },
+        {
+          "stateGameElement": "active",
+          "id": 238222,
+          "name": "Just Enough Items (JEI)",
+          "favorite": false,
+          "version": {
+            "id": 6600311,
+            "updateDate": 1748668827000,
+            "metadata": {
+              "sha1": "f12b3781af6337794ae6e010420a97585360ea2f",
+              "size": 1385600,
+              "path": "mods/jei-1.20.1-forge-15.20.0.112.jar",
+              "url": "/mods/238222/6600311/jei-1.20.1-forge-15.20.0.112.jar"
+            },
+            "available": false,
+            "remove": false
+          },
+          "userInstall": false,
+          "populateStatus": false,
+          "available": false,
+          "parser": false,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "stateGameElement": "active",
+          "id": 324717,
+          "name": "Jade 🔍",
+          "favorite": false,
+          "version": {
+            "id": 8479276,
+            "updateDate": 1784632111000,
+            "metadata": {
+              "sha1": "d08e64e66521d69e083c8525f1fc507f1c202384",
+              "size": 553487,
+              "path": "mods/Jade-1.20.1-Forge-11.13.3.jar",
+              "url": "/mods/324717/8479276/Jade-1.20.1-Forge-11.13.3.jar"
+            },
+            "available": false,
+            "remove": false
+          },
+          "userInstall": false,
+          "populateStatus": false,
+          "available": false,
+          "parser": false,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "stateGameElement": "active",
+          "id": 248787,
+          "name": "AppleSkin",
+          "favorite": false,
+          "version": {
+            "id": 4770828,
+            "updateDate": 1695778789000,
+            "metadata": {
+              "sha1": "81919356f84eab14258db98924b66c3c38e372b1",
+              "size": 47428,
+              "path": "mods/appleskin-forge-mc1.20.1-2.5.1.jar",
+              "url": "/mods/248787/4770828/appleskin-forge-mc1.20.1-2.5.1.jar"
+            },
+            "available": false,
+            "remove": false
+          },
+          "userInstall": false,
+          "populateStatus": false,
+          "available": false,
+          "parser": false,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "stateGameElement": "active",
+          "id": 60089,
+          "name": "Mouse Tweaks",
+          "favorite": false,
+          "version": {
+            "id": 5338457,
+            "updateDate": 1715520406000,
+            "metadata": {
+              "sha1": "d751153e722a4e014691c83f39f5b07c6ec5333c",
+              "size": 76237,
+              "path": "mods/MouseTweaks-forge-mc1.20.1-2.25.1.jar",
+              "url": "/mods/60089/5338457/MouseTweaks-forge-mc1.20.1-2.25.1.jar"
+            },
+            "available": false,
+            "remove": false
+          },
+          "userInstall": false,
+          "populateStatus": false,
+          "available": false,
+          "parser": false,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "stateGameElement": "active",
+          "id": 250398,
+          "name": "Controlling",
+          "favorite": false,
+          "version": {
+            "id": 4646682,
+            "updateDate": 1689471562000,
+            "metadata": {
+              "sha1": "f6d3cdd3ec68c5590cf5b2e89c38dbf031824bfd",
+              "size": 115280,
+              "path": "mods/Controlling-forge-1.20.1-12.0.2.jar",
+              "url": "/mods/250398/4646682/Controlling-forge-1.20.1-12.0.2.jar"
+            },
+            "available": false,
+            "remove": false
+          },
+          "userInstall": false,
+          "populateStatus": false,
+          "available": false,
+          "parser": false,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "stateGameElement": "active",
+          "id": 858542,
+          "name": "Searchables",
+          "favorite": false,
+          "version": {
+            "id": 5284015,
+            "updateDate": 1713844609000,
+            "metadata": {
+              "sha1": "ed5a23ec30c90fd06b3f1d8140614028e1fafaee",
+              "size": 77732,
+              "path": "mods/Searchables-forge-1.20.1-1.0.3.jar",
+              "url": "/mods/858542/5284015/Searchables-forge-1.20.1-1.0.3.jar"
+            },
+            "available": false,
+            "remove": false
+          },
+          "userInstall": false,
+          "populateStatus": false,
+          "available": false,
+          "parser": false,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "stateGameElement": "active",
+          "id": 388800,
+          "name": "Polymorph (FabricForgeQuilt)",
+          "favorite": false,
+          "version": {
+            "id": 6450982,
+            "updateDate": 1745307824000,
+            "metadata": {
+              "sha1": "e4afd6f512cc06311320357ed974cee586e031c3",
+              "size": 299601,
+              "path": "mods/polymorph-forge-0.49.10+1.20.1.jar",
+              "url": "/mods/388800/6450982/polymorph-forge-0.49.10+1.20.1.jar"
+            },
+            "available": false,
+            "remove": false
+          },
+          "userInstall": false,
+          "populateStatus": false,
+          "available": false,
+          "parser": false,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "stateGameElement": "active",
+          "id": 908741,
+          "name": "Embeddium",
+          "favorite": false,
+          "version": {
+            "id": 5681725,
+            "updateDate": 1725145909000,
+            "metadata": {
+              "sha1": "bb2fa8f3e493af16af9160d049f96c614a1faf2f",
+              "size": 1320675,
+              "path": "mods/embeddium-0.3.31+mc1.20.1.jar",
+              "url": "/mods/908741/5681725/embeddium-0.3.31+mc1.20.1.jar"
+            },
+            "available": false,
+            "remove": false
+          },
+          "userInstall": false,
+          "populateStatus": false,
+          "available": false,
+          "parser": false,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "stateGameElement": "active",
+          "id": 790626,
+          "name": "ModernFix",
+          "favorite": false,
+          "version": {
+            "id": 8459635,
+            "updateDate": 1784398673000,
+            "metadata": {
+              "sha1": "322fdb7aadc06b540cff69a2a0a513bf37050f0f",
+              "size": 1002234,
+              "path": "mods/modernfix-forge-5.27.66+mc1.20.1.jar",
+              "url": "/mods/790626/8459635/modernfix-forge-5.27.66+mc1.20.1.jar"
+            },
+            "available": false,
+            "remove": false
+          },
+          "userInstall": false,
+          "populateStatus": false,
+          "available": false,
+          "parser": false,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "stateGameElement": "active",
+          "id": 429235,
+          "name": "FerriteCore ((Neo)Forge)",
+          "favorite": false,
+          "version": {
+            "id": 4810975,
+            "updateDate": 1697970916000,
+            "metadata": {
+              "sha1": "417fb6ce8f52abf40bd9d0390371790f9576f8ba",
+              "size": 123034,
+              "path": "mods/ferritecore-6.0.1-forge.jar",
+              "url": "/mods/429235/4810975/ferritecore-6.0.1-forge.jar"
+            },
+            "available": false,
+            "remove": false
+          },
+          "userInstall": false,
+          "populateStatus": false,
+          "available": false,
+          "parser": false,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "stateGameElement": "active",
+          "id": 448233,
+          "name": "Entity Culling FabricForge",
+          "favorite": false,
+          "version": {
+            "id": 8287086,
+            "updateDate": 1781966500000,
+            "metadata": {
+              "sha1": "b818f6d792b79f4ec116c89704e70292bd6f72b5",
+              "size": 1590221,
+              "path": "mods/entityculling-forge-1.10.5-mc1.20.1.jar",
+              "url": "/mods/448233/8287086/entityculling-forge-1.10.5-mc1.20.1.jar"
+            },
+            "available": false,
+            "remove": false
+          },
+          "userInstall": false,
+          "populateStatus": false,
+          "available": false,
+          "parser": false,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "stateGameElement": "active",
+          "id": 361579,
+          "name": "spark",
+          "author": "iucko",
+          "linkProject": "https://www.curseforge.com/minecraft/mc-mods/spark",
+          "favorite": false,
+          "categories": [
+            {
+              "id": 15,
+              "name": "server_utility",
+              "shortName": "plugins",
+              "nesting": 0
+            }
+          ],
+          "picture": 821146,
+          "pictures": [],
+          "lanName": "spark",
+          "version": {
+            "id": 4738952,
+            "name": "1.10.53-forge",
+            "updateDate": 1693890140000,
+            "type": "release",
+            "gameVersionsDTO": [
+              {
+                "id": 46,
+                "name": "1.20.1"
+              },
+              {
+                "id": 45,
+                "name": "1.20"
+              }
+            ],
+            "metadata": {
+              "sha1": "231fb325368c0660954f47bfb03493f5246fa4d1",
+              "size": 3114590,
+              "path": "mods/spark-1.10.53-forge.jar",
+              "url": "/mods/361579/4738952/spark-1.10.53-forge.jar"
+            },
+            "installed": 58812,
+            "available": false,
+            "remove": false,
+            "minecraftVersionTypes": [
+              {
+                "id": 1,
+                "name": "forge"
+              }
+            ]
+          },
+          "popularity": 4,
+          "downloadMonth": 34,
+          "userInstall": false,
+          "populateStatus": false,
+          "dependencies": [],
+          "lastGameVersion": {
+            "id": 74,
+            "name": "26.4.1"
+          },
+          "updated": 1781730000000,
+          "update": 1781730000000,
+          "downloadALL": 314471,
+          "available": true,
+          "parser": true,
+          "notExists": false,
+          "totalComments": 0,
+          "adult": false
+        },
+        {
+          "stateGameElement": "active",
+          "id": 256717,
+          "name": "Clumps",
+          "favorite": false,
+          "version": {
+            "id": 5278538,
+            "updateDate": 1713665042000,
+            "metadata": {
+              "sha1": "97cc669f68dbe812cb77cc3631339334fc28b877",
+              "size": 20299,
+              "path": "mods/Clumps-forge-1.20.1-12.0.0.4.jar",
+              "url": "/mods/256717/5278538/Clumps-forge-1.20.1-12.0.0.4.jar"
+            },
+            "available": false,
+            "remove": false
+          },
+          "userInstall": false,
+          "populateStatus": false,
+          "available": false,
+          "parser": false,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "stateGameElement": "active",
+          "id": 233019,
+          "name": "AI Improvements",
+          "favorite": false,
+          "version": {
+            "id": 4578262,
+            "updateDate": 1686407569000,
+            "metadata": {
+              "sha1": "11ad483d1fd1f7ebd84b4940b1dc0926b3e9daa8",
+              "size": 29553,
+              "path": "mods/AI-Improvements-1.20-0.5.2.jar",
+              "url": "/mods/233019/4578262/AI-Improvements-1.20-0.5.2.jar"
+            },
+            "available": false,
+            "remove": false
+          },
+          "userInstall": false,
+          "populateStatus": false,
+          "available": false,
+          "parser": false,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "stateGameElement": "active",
+          "id": 309927,
+          "name": "Curios API",
+          "favorite": false,
+          "version": {
+            "id": 6418456,
+            "updateDate": 1744549770000,
+            "metadata": {
+              "sha1": "452175b95ad3db6ff58bb8968f6bf7a9d1e0f480",
+              "size": 398066,
+              "path": "mods/curios-forge-5.14.1+1.20.1.jar",
+              "url": "/mods/309927/6418456/curios-forge-5.14.1+1.20.1.jar"
+            },
+            "available": false,
+            "remove": false
+          },
+          "userInstall": false,
+          "populateStatus": false,
+          "available": false,
+          "parser": false,
+          "notExists": false,
+          "totalComments": 0
+        },
+        {
+          "stateGameElement": "active",
+          "id": 351264,
+          "name": "Kotlin for Forge",
+          "author": "thedarkcolour",
+          "linkProject": "https://www.curseforge.com/minecraft/mc-mods/kotlin-for-forge",
+          "favorite": false,
+          "categories": [
+            {
+              "id": 7,
+              "name": "library_api",
+              "shortName": "api",
+              "nesting": 0
+            }
+          ],
+          "picture": 787547,
+          "pictures": [],
+          "lanName": "kotlin-for-forge",
+          "version": {
+            "id": 9695363,
+            "name": "kotlinforforge-4.13.0-all",
+            "updateDate": 1795062376000,
+            "type": "release",
+            "gameVersionsDTO": [
+              {
+                "id": 49,
+                "name": "1.20.4"
+              },
+              {
+                "id": 48,
+                "name": "1.20.3"
+              },
+              {
+                "id": 47,
+                "name": "1.20.2"
+              },
+              {
+                "id": 46,
+                "name": "1.20.1"
+              },
+              {
+                "id": 45,
+                "name": "1.20"
+              },
+              {
+                "id": 44,
+                "name": "1.19.4"
+              },
+              {
+                "id": 43,
+                "name": "1.19.3"
+              }
+            ],
+            "metadata": {
+              "sha1": "f751c96d858698ddf944cdf45badd0065ddf7e8d",
+              "size": 8131545,
+              "path": "mods/kotlinforforge-4.13.0-all.jar",
+              "url": "/mods/351264/9695363/kotlinforforge-4.13.0-all.jar"
+            },
+            "installed": 64033,
+            "available": false,
+            "remove": false,
+            "minecraftVersionTypes": [
+              {
+                "id": 5,
+                "name": "neoForge"
+              },
+              {
+                "id": 1,
+                "name": "forge"
+              }
+            ]
+          },
+          "popularity": 5,
+          "downloadMonth": 153,
+          "userInstall": false,
+          "populateStatus": false,
+          "dependencies": [],
+          "lastGameVersion": {
+            "id": 73,
+            "name": "26.4"
+          },
+          "updated": 1782594000000,
+          "update": 1782594000000,
+          "downloadALL": 3042367,
+          "available": true,
+          "parser": true,
+          "notExists": false,
+          "totalComments": 0,
+          "adult": false
+        },
+        {
+          "stateGameElement": "active",
+          "id": 348521,
+          "name": "Cloth Config API (FabricForgeNeoForge)",
+          "favorite": false,
+          "version": {
+            "id": 5729105,
+            "updateDate": 1726506828000,
+            "metadata": {
+              "sha1": "c65d07748acc57ceb45d53b3964368b84f34d54f",
+              "size": 1181413,
+              "path": "mods/cloth-config-11.1.136-forge.jar",
+              "url": "/mods/348521/5729105/cloth-config-11.1.136-forge.jar"
+            },
+            "available": false,
+            "remove": false
+          },
+          "userInstall": false,
+          "populateStatus": false,
+          "available": false,
+          "parser": false,
+          "notExists": false,
+          "totalComments": 0
+        }
+      ],
+      "resourcePacks": [],
+      "maps": [],
+      "shaderpacks": [],
+      "forgeVersionDTO": {
+        "id": 4181,
+        "name": "47.4.10"
+      },
+      "gameVersionDTO": {
+        "id": 46,
+        "name": "1.20.1"
+      },
+      "minecraftVersionName": {
+        "id": 4181,
+        "name": "47.4.10"
+      },
+      "id": -16288978,
+      "name": "WHITEOUT",
+      "available": false,
+      "remove": false,
+      "minecraftVersionTypes": [
+        {
+          "id": 1,
+          "name": "forge"
+        }
+      ]
+    },
+    "userInstall": true,
+    "populateStatus": false,
+    "available": false,
+    "parser": false,
+    "notExists": false,
+    "totalComments": 0
+  },
+  "source": "local_version_repo",
+  "jar": "1.20.1",
+  "skinVersion": false
+}

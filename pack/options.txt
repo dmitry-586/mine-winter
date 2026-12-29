@@ -1,0 +1,13 @@
+version:3465
+fullscreen:false
+renderDistance:8
+simulationDistance:12
+guiScale:3
+maxFps:120
+lang:ru_ru
+onboardAccessibility:false
+key_key.walkietalkies.ptt:key.keyboard.z
+key_key.map_atlases.place_pin:key.keyboard.j
+key_key.mute_microphone:key.keyboard.comma
+key_key.hide_icons:key.keyboard.period
+key_key.voice_chat_group:key.keyboard.grave.accent

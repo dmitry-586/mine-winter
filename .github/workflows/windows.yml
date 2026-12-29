@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - Update.cmd
+      - tools/windows.cmd
+      - installer.sha256
+      - tools/build.py
       - WHITEOUT-Update.jar
       - tools/Whiteout.java
       - tools/FolderPickerTest.java
@@ -21,6 +24,43 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+      - name: Update from GitHub on a fresh Windows install
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:JAVA_HOME = $env:JAVA_HOME_17_X64
+          $dir = "$env:RUNNER_TEMP\Новый установщик (1)"
+          $env:LOCALAPPDATA = "$dir\Local"
+          $env:APPDATA = "$dir\Roaming"
+          $expected = (Get-Content installer.sha256 -Raw).Trim()
+          if ((Get-FileHash WHITEOUT-Update.jar).Hash -ne $expected) { throw 'Rebuild installer.sha256' }
+          New-Item -ItemType Directory -Force $env:APPDATA | Out-Null
+          Copy-Item Update.cmd -Destination $dir
+          Set-Location $dir
+          $cache = "$env:LOCALAPPDATA\WHITEOUT\installer"
+          $jar = "$cache\$expected\WHITEOUT-Update.jar"
+          function Test-Bootstrap {
+            & cmd.exe /d /c 'Update.cmd --check'
+            if ($LASTEXITCODE) { throw 'Update.cmd failed' }
+            if ((Get-Content "$cache\active.txt" -Raw) -ne $expected -or (Get-FileHash $jar).Hash -ne $expected) {
+              throw 'Wrong installer selected'
+            }
+          }
+          Write-Host 'Only Update.cmd present. No Minecraft folders yet.'
+          Test-Bootstrap
+          if (!(Test-Path "$env:APPDATA\.minecraft\versions")) { throw 'Missing versions' }
+          $lastWrite = (Get-Item $jar).LastWriteTimeUtc
+          Test-Bootstrap
+          if ((Get-Item $jar).LastWriteTimeUtc -ne $lastWrite) { throw 'Unchanged JAR downloaded again' }
+          Write-Host 'Repair a corrupt cached JAR and switch away from an outdated version'
+          Set-Content $jar 'corrupt'
+          Set-Content "$cache\active.txt" ('0' * 64) -NoNewline
+          Test-Bootstrap
+          Write-Host 'Keep the verified version when GitHub is unreachable'
+          $offline = (Get-Content Update.cmd -Raw -Encoding utf8).Replace('https://raw.githubusercontent.com/', 'https://127.0.0.1:1/')
+          Set-Content Update.cmd $offline -Encoding utf8NoBOM
+          Test-Bootstrap
+
       - name: Test Windows launcher and Java fallback
         shell: pwsh
         run: |
@@ -37,11 +77,11 @@ jobs:
           $env:PATH = "$env:SystemRoot\System32"
           $game = "$env:APPDATA\.minecraft"
           New-Item -ItemType Directory -Force "$game\versions", "$env:JAVA_HOME\bin" | Out-Null
-          Copy-Item Update.cmd, WHITEOUT-Update.jar, tools/FolderPickerTest.java -Destination $dir
+          Copy-Item tools/windows.cmd, WHITEOUT-Update.jar, tools/FolderPickerTest.java -Destination $dir
           Set-Location $dir
 
           function Test-Updater([bool]$success) {
-            $lines = & "$env:SystemRoot\System32\cmd.exe" /d /c 'Update.cmd --check' 2>&1
+            $lines = & "$env:SystemRoot\System32\cmd.exe" /d /c 'windows.cmd --check' 2>&1
             $code = $LASTEXITCODE
             $lines | ForEach-Object { Write-Host "$_" }
             if (($code -eq 0) -ne $success -or (($lines -join ' ') -match 'WHITEOUT_CHECK_OK') -ne $success) {
@@ -84,8 +124,13 @@ jobs:
 
           Write-Host 'Use a custom launcher directory even when the standard folder exists'
           $custom = "$dir\test game"
-          New-Item -ItemType Directory -Force "$custom\versions" | Out-Null
+          New-Item -ItemType Directory -Force $custom | Out-Null
+          Rename-Item "$game\versions" 'versions-off'
           Set-Content $config "minecraft.gamedir=$custom" -Encoding utf8
+          Test-Updater $true
+          if (!(Test-Path "$custom\versions")) { throw 'New custom game directory not initialized' }
+          Rename-Item "$game\versions-off" 'versions'
+          Remove-Item "$custom\.whiteout\update.lock"
           Test-Updater $true
           if (!(Test-Path "$custom\.whiteout\update.lock")) { throw 'Custom launcher path ignored' }
 

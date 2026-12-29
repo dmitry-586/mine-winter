@@ -1,104 +1,59 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
 chcp 65001 >nul
-set "APP=WHITEOUT-Update.jar"
-set "IN_APP_DIR="
-set "JAVA_OK="
-set "TRIED="
-set "CHECK_ONLY="
-if /i "%~1"=="--check" set "CHECK_ONLY=1"
-echo [1/3] WHITEOUT - проверяю файлы установщика...
-rem Use a relative JAR name because some Java launchers lose Unicode in arguments.
-pushd "%~dp0"
-if errorlevel 1 (
-    echo Нет доступа к папке "%~dp0". Распакуй ZIP в доступную папку.
+title WHITEOUT
+echo WHITEOUT - проверяю обновления установщика...
+set "PS=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
+set "WROOT=%LOCALAPPDATA%\WHITEOUT\installer"
+set "BUNDLE=%~dp0WHITEOUT-Update.jar"
+if not exist "%PS%" (
+    echo Не найден Windows PowerShell.
     goto failed
 )
-set "IN_APP_DIR=1"
-if not exist "%APP%" (
-    echo Не найден "%~dp0%APP%".
-    echo Распакуй весь ZIP в одну папку. Update.cmd и WHITEOUT-Update.jar должны лежать рядом.
-    goto failed
-)
-type "%APP%" >nul
-if errorlevel 1 (
-    echo Нет доступа к "%~dp0%APP%".
-    echo Распакуй архив в свою папку с правом чтения и повтори запуск.
-    goto failed
-)
-
-echo [2/3] Ищу рабочую Java для обновлятора...
-if defined JAVA_HOME (
-    set "CANDIDATE=%JAVA_HOME%\bin\java.exe"
-    call :probe
-)
-if defined JAVA_OK goto ready
-
-rem The Minecraft runtime is normally outside PATH.
-for /d %%R in ("%APPDATA%\.minecraft\runtime\java-runtime-*" "%APPDATA%\.minecraft\runtime\jre-*") do (
-    for %%A in (windows-x64 windows-arm64 windows-x86) do (
-        set "CANDIDATE=%%~fR\%%A\%%~nxR\bin\java.exe"
-        call :probe
-        if defined JAVA_OK goto ready
-    )
-)
-for /d %%D in ("%APPDATA%\.tlauncher\jvms\*" "%APPDATA%\.tlauncher\jre*" "%APPDATA%\.minecraft\runtime\*") do (
-    set "CANDIDATE=%%~fD\bin\java.exe"
-    call :probe
-    if defined JAVA_OK goto ready
-)
-for /f "delims=" %%J in ('%SystemRoot%\System32\where.exe "$PATH:java.exe" 2^>nul') do (
-    set "CANDIDATE=%%J"
-    call :probe
-    if defined JAVA_OK goto ready
-)
-for /d %%D in ("%ProgramFiles%\Java\*" "%ProgramFiles(x86)%\Java\*" "%ProgramFiles%\Eclipse Adoptium\*" "%ProgramFiles%\Microsoft\jdk-*" "%LOCALAPPDATA%\Programs\Eclipse Adoptium\*") do (
-    set "CANDIDATE=%%~fD\bin\java.exe"
-    call :probe
-    if defined JAVA_OK goto ready
-)
-if defined TRIED (
-    echo Ни одна найденная Java не смогла открыть обновлятор. Причины указаны выше.
-    echo Если видишь java.dll, установи Java 17 в папку без кириллицы и добавь её в PATH.
-    echo Если JAR повреждён, скачай и распакуй свежий ZIP.
-) else (
-    echo Не нашёл java.exe в папках Minecraft, TLauncher, установленных JDK и PATH.
-)
-echo Запусти Minecraft 1.20.1 через TLauncher один раз или установи Java 17.
-echo https://adoptium.net/temurin/releases/?os=windows^&version=17
-goto failed
-
-:probe
-if not exist "%CANDIDATE%" exit /b 1
-set "TRIED=1"
-rem A Windows Java launcher may lose part of its own path when loading java.dll.
-for %%F in ("%CANDIDATE%") do set "CANDIDATE=%%~fsF"
-echo Проверяю "%CANDIDATE%"
-"%CANDIDATE%" -Dfile.encoding=UTF-8 -jar "%APP%" --cli --java
-if errorlevel 1 goto rejected
-if not errorlevel 0 goto rejected
-set "JAVA_OK=%CANDIDATE%"
-exit /b 0
-
-:rejected
-echo Не удалось запустить обновлятор через "%CANDIDATE%". Проверяю следующий вариант.
-exit /b 1
-
-:ready
-echo [3/3] Проверяю Minecraft и права на запись...
-if defined CHECK_ONLY (
-    "%JAVA_OK%" -Dfile.encoding=UTF-8 -jar "%APP%" --cli --check
-) else (
-    "%JAVA_OK%" -Dfile.encoding=UTF-8 -jar "%APP%"
-)
+"%PS%" -NoProfile -NonInteractive -Command ^
+  "$ErrorActionPreference='Stop'; $root=$env:WROOT; $base='https://raw.githubusercontent.com/dmitry-586/mine-winter/main/';" ^
+  "Add-Type -AssemblyName System.IO.Compression.FileSystem; [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12;" ^
+  "$null=[IO.Directory]::CreateDirectory($root); $active=Join-Path $root 'active.txt'; $name='WHITEOUT-Update.jar';" ^
+  "function Valid($file,$id) { (Test-Path -LiteralPath $file -PathType Leaf) -and (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -eq $id }" ^
+  "function Install($id) {" ^
+  " if ($id -cnotmatch '^[a-f0-9]{64}$') { throw 'Invalid installer checksum' };" ^
+  " $dir=Join-Path $root $id; $jar=Join-Path $dir $name;" ^
+  " if (!(Valid $jar $id)) {" ^
+  "   $tmp=Join-Path $root ([guid]::NewGuid().ToString()); $null=[IO.Directory]::CreateDirectory($tmp);" ^
+  "   try { $file=Join-Path $tmp $name;" ^
+  "     if (Valid $env:BUNDLE $id) { [IO.File]::Copy($env:BUNDLE,$file) } else { $web.DownloadFile($base+$name+'?v='+$id,$file) };" ^
+  "     if (!(Valid $file $id)) { throw 'Installer SHA-256 mismatch' };" ^
+  "     $null=[IO.Directory]::CreateDirectory($dir); Move-Item -LiteralPath $file -Destination $jar -Force;" ^
+  "   } finally { Remove-Item -LiteralPath $tmp -Recurse -Force };" ^
+  " };" ^
+  " $zip=[IO.Compression.ZipFile]::OpenRead($jar);" ^
+  " try { $entry=$zip.GetEntry('windows.cmd'); if (!$entry -or !$zip.GetEntry('Whiteout.class')) { throw 'Incomplete installer' };" ^
+  "   $launcher=Join-Path $dir 'windows.cmd'; [IO.Compression.ZipFileExtensions]::ExtractToFile($entry,$launcher,$true);" ^
+  " } finally { $zip.Dispose() };" ^
+  "}" ^
+  "$web=New-Object Net.WebClient; $web.Headers['User-Agent']='WHITEOUT';" ^
+  "try { $id=$web.DownloadString($base+'installer.sha256?t='+[DateTime]::UtcNow.Ticks).Trim(); Install $id;" ^
+  " if (!(Test-Path -LiteralPath $active) -or [IO.File]::ReadAllText($active) -ne $id) {" ^
+  "   $next=Join-Path $root ([guid]::NewGuid().ToString()); [IO.File]::WriteAllText($next,$id);" ^
+  "   if (Test-Path -LiteralPath $active) { [IO.File]::Replace($next,$active,($active+'.bak')) } else { [IO.File]::Move($next,$active) }" ^
+  " }" ^
+  "} catch { Write-Warning $_.Exception.Message; if (!(Test-Path -LiteralPath $active)) { throw }; $id=[IO.File]::ReadAllText($active); Install $id; Write-Warning 'GitHub недоступен или обновление повреждено. Запускаю сохранённую версию.' }"
 if errorlevel 1 goto failed
-if not errorlevel 0 goto failed
+set "VERSION="
+set /p "VERSION="<"%WROOT%\active.txt"
+if not defined VERSION goto failed
+pushd "%WROOT%\%VERSION%"
+if errorlevel 1 goto failed
+if /i "%~1"=="--check" (
+    call .\windows.cmd --check
+) else (
+    call .\windows.cmd
+)
+set "RESULT=%ERRORLEVEL%"
 popd
-exit /b 0
+exit /b %RESULT%
 
 :failed
-if defined IN_APP_DIR popd
-echo.
-echo WHITEOUT - запуск не завершён. Сохрани текст ошибки выше.
-if not defined CHECK_ONLY pause
+echo Не удалось получить установщик. Проверь интернет и доступ к папке "%WROOT%".
+if /i not "%~1"=="--check" pause
 exit /b 1

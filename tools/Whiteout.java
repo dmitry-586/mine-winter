@@ -34,6 +34,19 @@ public class Whiteout {
         return dir.isAbsolute() && isDirectory(dir.resolve("versions"));
     }
 
+    static boolean freshGame(Path dir) {
+        if (!dir.isAbsolute() || dir.getParent() == null || !isDirectory(dir) || isSymbolicLink(dir)
+                || exists(dir.resolve("versions")) || exists(dir.resolve(".whiteout"))) return false;
+        if (dir.endsWith(".minecraft") || dir.endsWith("minecraft")
+                || isRegularFile(dir.resolve("TlauncherProfiles.json"))
+                || isRegularFile(dir.resolve("launcher_profiles.json"))) return true;
+        try (DirectoryStream<Path> files = newDirectoryStream(dir)) {
+            return !files.iterator().hasNext();
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
     static Path locate() {
         if (isRegularFile(SAVED_DIR)) {
             try {
@@ -43,28 +56,47 @@ public class Whiteout {
                 System.err.println("Не удалось прочитать сохранённый путь. " + e);
             }
         }
-        for (String folder : MAC ? new String[]{"tlauncher", ".tlauncher"} : new String[]{".tlauncher", "tlauncher"}) {
-            Path cfg = DATA.resolve(folder).resolve("tlauncher-2.0.properties");
+        Path standard = DATA.resolve(MAC ? "minecraft" : ".minecraft");
+        Path fresh = null;
+        boolean customPath = false;
+        Set<Path> configs = new LinkedHashSet<>();
+        for (Path base : Arrays.asList(DATA, HOME)) {
+            for (String folder : MAC ? new String[]{"tlauncher", ".tlauncher"} : new String[]{".tlauncher", "tlauncher"})
+                configs.add(base.resolve(folder).resolve("tlauncher-2.0.properties"));
+        }
+        for (Path cfg : configs) {
             if (!isRegularFile(cfg)) continue;
             try {
                 String text = new String(readAllBytes(cfg), UTF_8);
                 // Some launchers write a literal drive path instead of escaping backslashes.
+                String value = null;
                 for (String line : text.split("\\r?\\n")) {
                     if (line.matches("minecraft\\.gamedir=[A-Za-z]:\\\\[^\\\\].*")) {
-                        Path raw = Paths.get(line.substring(line.indexOf('=') + 1).trim());
-                        if (gameFolder(raw)) return raw;
+                        value = line.substring(line.indexOf('=') + 1).trim();
+                        break;
                     }
                 }
-                Properties props = new Properties();
-                props.load(new StringReader(text));
-                Path configured = Paths.get(props.getProperty("minecraft.gamedir", "").trim());
+                if (value == null) {
+                    Properties props = new Properties();
+                    props.load(new StringReader(text));
+                    value = props.getProperty("minecraft.gamedir", "").trim();
+                }
+                if (value.isEmpty()) continue;
+                Path configured = Paths.get(value).normalize();
                 if (gameFolder(configured)) return configured;
+                if (!configured.equals(standard)) customPath = true;
+                if (fresh == null && freshGame(configured)) fresh = configured;
             } catch (IOException | IllegalArgumentException e) {
                 System.err.println("Не удалось прочитать путь из " + cfg + ". " + e);
             }
         }
-        Path standard = DATA.resolve(MAC ? "minecraft" : ".minecraft");
-        return gameFolder(standard) ? standard : null;
+        if (gameFolder(standard)) return standard;
+        if (fresh != null) return fresh;
+        if (freshGame(standard)) return standard;
+        // A newly installed Windows launcher may not have created any Minecraft files yet.
+        if (OS.startsWith("Windows") && !customPath && !exists(SAVED_DIR) && notExists(standard))
+            return standard;
+        return null;
     }
 
     static Path chooseGame() throws Exception {
@@ -348,12 +380,18 @@ public class Whiteout {
                 default: throw new IOException("Неизвестный параметр " + args[i]);
             }
         }
-        if (root == null) root = locate();
+        if (root == null) {
+            root = locate();
+            if (root != null && !gameFolder(root) && !locateOnly) {
+                status("Готовлю папку Minecraft для первого запуска");
+                createDirectories(root.resolve("versions"));
+            }
+        }
         boolean manual = root == null;
         if (manual) root = chooseGame();
+        if (locateOnly) return root.toString();
         root = root.toRealPath();
         if (!isDirectory(root.resolve("versions"))) throw new IOException("Нет папки versions в " + root);
-        if (locateOnly) return root.toString();
         Path profile = root.resolve("versions/WHITEOUT"), work = root.resolve(".whiteout");
         for (Path dir : Arrays.asList(root.resolve("versions"),profile,work,work.resolve("backups"))) {
             if (isSymbolicLink(dir) || (exists(dir) && !dir.toRealPath().startsWith(root)))

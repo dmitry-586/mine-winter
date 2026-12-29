@@ -6,6 +6,7 @@ on:
       - Update.cmd
       - WHITEOUT-Update.jar
       - tools/Whiteout.java
+      - tools/FolderPickerTest.java
       - .github/workflows/windows.yml
   workflow_dispatch:
 
@@ -36,7 +37,7 @@ jobs:
           $env:PATH = "$env:SystemRoot\System32"
           $game = "$env:APPDATA\.minecraft"
           New-Item -ItemType Directory -Force "$game\versions", "$env:JAVA_HOME\bin" | Out-Null
-          Copy-Item Update.cmd, WHITEOUT-Update.jar -Destination $dir
+          Copy-Item Update.cmd, WHITEOUT-Update.jar, tools/FolderPickerTest.java -Destination $dir
           Set-Location $dir
 
           function Test-Updater([bool]$success) {
@@ -75,10 +76,35 @@ jobs:
           $lock = [IO.File]::Open("$game\.whiteout\update.lock", 'Open', 'ReadWrite', 'None')
           try { Test-Updater $false } finally { $lock.Dispose() }
 
-          Write-Host 'Missing Minecraft directory'
+          Write-Host 'Stale TLauncher setting must not hide the standard folder'
+          $config = "$env:APPDATA\.tlauncher\tlauncher-2.0.properties"
+          New-Item -ItemType Directory -Force "$env:APPDATA\.tlauncher" | Out-Null
+          Set-Content $config 'minecraft.gamedir=C:/missing-whiteout-test'
+          Test-Updater $true
+
+          Write-Host 'Use a custom launcher directory even when the standard folder exists'
+          $custom = "$dir\test game"
+          New-Item -ItemType Directory -Force "$custom\versions" | Out-Null
+          Set-Content $config "minecraft.gamedir=$custom" -Encoding utf8
+          Test-Updater $true
+          if (!(Test-Path "$custom\.whiteout\update.lock")) { throw 'Custom launcher path ignored' }
+
+          Write-Host 'No valid game directory left, select one in the Swing dialog'
+          Rename-Item "$custom\versions" 'versions-off'
           Rename-Item "$game\versions" 'versions-off'
           Test-Updater $false
+          & "$jdk\bin\javac.exe" -encoding UTF-8 -cp WHITEOUT-Update.jar FolderPickerTest.java
+          if ($LASTEXITCODE) { throw 'Could not compile picker test' }
+          & "$jdk\bin\java.exe" -cp '.;WHITEOUT-Update.jar' FolderPickerTest
+          if ($LASTEXITCODE) { throw 'Folder picker failed' }
+
+          Write-Host 'Restart without the GUI, then move the saved directory'
+          Test-Updater $true
+          Rename-Item 'Моя игра' 'Moved game'
+          Test-Updater $false
           Rename-Item "$game\versions-off" 'versions'
+          Test-Updater $true
+
           Write-Host 'Missing updater JAR'
           Rename-Item WHITEOUT-Update.jar 'saved.jar'
           Test-Updater $false

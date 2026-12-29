@@ -21,36 +21,67 @@ public class Whiteout {
         System.out.println(text);
         if (gui) SwingUtilities.invokeLater(() -> message.setText(text));
     }
-    static Path locate() throws IOException {
-        String os = System.getProperty("os.name");
-        Path home = Paths.get(System.getProperty("user.home"));
-        boolean mac = os.startsWith("Mac");
-        Path data = mac ? home.resolve("Library/Application Support") :
-                os.startsWith("Windows") ? Paths.get(System.getenv("APPDATA")) : home;
-        Path game = data.resolve(mac ? "minecraft" : ".minecraft");
-        for (String folder : mac ? new String[]{"tlauncher", ".tlauncher"} : new String[]{".tlauncher", "tlauncher"}) {
-            Path cfg = data.resolve(folder).resolve("tlauncher-2.0.properties");
-            if (!isRegularFile(cfg)) continue;
-            Properties props = new Properties();
-            try (InputStream in = newInputStream(cfg)) { props.load(in); }
-            String dir = props.getProperty("minecraft.gamedir", "").trim();
-            if (!dir.isEmpty()) {
-                Path configured = Paths.get(dir);
-                if (configured.isAbsolute() && isDirectory(configured.resolve("versions"))) return configured;
-                game = null;
-                break;
+
+    static final Path HOME = Paths.get(System.getProperty("user.home"));
+    static final String OS = System.getProperty("os.name");
+    static final boolean MAC = OS.startsWith("Mac");
+    static final Path DATA = MAC ? HOME.resolve("Library/Application Support") :
+            OS.startsWith("Windows") ? Paths.get(System.getenv("APPDATA")) : HOME;
+    static final Path SAVED_DIR = (DATA.equals(HOME) ? HOME.resolve(".config") : DATA)
+            .resolve("WHITEOUT/game-dir.txt");
+
+    static boolean gameFolder(Path dir) {
+        return dir.isAbsolute() && isDirectory(dir.resolve("versions"));
+    }
+
+    static Path locate() {
+        if (isRegularFile(SAVED_DIR)) {
+            try {
+                Path saved = Paths.get(new String(readAllBytes(SAVED_DIR), UTF_8).trim());
+                if (gameFolder(saved)) return saved;
+            } catch (IOException | InvalidPathException e) {
+                System.err.println("Не удалось прочитать сохранённый путь. " + e);
             }
         }
-        if (game != null && isDirectory(game.resolve("versions"))) return game;
-        if (gui) {
-            JFileChooser chooser = new JFileChooser(home.toFile());
+        for (String folder : MAC ? new String[]{"tlauncher", ".tlauncher"} : new String[]{".tlauncher", "tlauncher"}) {
+            Path cfg = DATA.resolve(folder).resolve("tlauncher-2.0.properties");
+            if (!isRegularFile(cfg)) continue;
+            try {
+                String text = new String(readAllBytes(cfg), UTF_8);
+                // Some launchers write a literal drive path instead of escaping backslashes.
+                for (String line : text.split("\\r?\\n")) {
+                    if (line.matches("minecraft\\.gamedir=[A-Za-z]:\\\\[^\\\\].*")) {
+                        Path raw = Paths.get(line.substring(line.indexOf('=') + 1).trim());
+                        if (gameFolder(raw)) return raw;
+                    }
+                }
+                Properties props = new Properties();
+                props.load(new StringReader(text));
+                Path configured = Paths.get(props.getProperty("minecraft.gamedir", "").trim());
+                if (gameFolder(configured)) return configured;
+            } catch (IOException | IllegalArgumentException e) {
+                System.err.println("Не удалось прочитать путь из " + cfg + ". " + e);
+            }
+        }
+        Path standard = DATA.resolve(MAC ? "minecraft" : ".minecraft");
+        return gameFolder(standard) ? standard : null;
+    }
+
+    static Path chooseGame() throws Exception {
+        if (!gui) throw new IOException("Не нашёл папку Minecraft с versions. Запусти TLauncher один раз и закрой его.\n"
+                + "При повторном запуске выбери папку Minecraft, в которой есть versions.");
+        FutureTask<Path> choice = new FutureTask<>(() -> {
+            JFileChooser chooser = new JFileChooser(HOME.toFile());
             chooser.setDialogTitle("Выбери папку Minecraft, в которой есть versions");
             chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
-            if (chooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION)
-                return chooser.getSelectedFile().toPath();
-        }
-        throw new IOException("Не нашёл папку Minecraft с versions. Запусти TLauncher один раз и закрой его.\n"
-                + "При повторном запуске выбери папку Minecraft, в которой есть versions.");
+            if (chooser.showOpenDialog(window) != JFileChooser.APPROVE_OPTION) return null;
+            Path dir = chooser.getSelectedFile().toPath();
+            return dir.endsWith("versions") ? dir.getParent() : dir;
+        });
+        SwingUtilities.invokeLater(choice);
+        Path dir = choice.get();
+        if (dir == null) throw new IOException("Выбор папки отменён.");
+        return dir;
     }
 
     static InputStream open(String url) throws IOException {
@@ -305,7 +336,7 @@ public class Whiteout {
 
     static String run(String[] args) throws Exception {
         Path root = null, archive = null;
-        boolean checkOnly = false;
+        boolean checkOnly = false, locateOnly = false;
         for (int i=0;i<args.length;i++) {
             switch (args[i]) {
                 case "--game-dir": root = Paths.get(args[++i]); break;
@@ -313,13 +344,16 @@ public class Whiteout {
                 case "--cli": break;
                 case "--java": return "Java " + System.getProperty("java.version") + " • " + System.getProperty("java.home");
                 case "--check": checkOnly = true; break;
-                case "--locate": return locate().toString();
+                case "--locate": locateOnly = true; break;
                 default: throw new IOException("Неизвестный параметр " + args[i]);
             }
         }
         if (root == null) root = locate();
+        boolean manual = root == null;
+        if (manual) root = chooseGame();
         root = root.toRealPath();
         if (!isDirectory(root.resolve("versions"))) throw new IOException("Нет папки versions в " + root);
+        if (locateOnly) return root.toString();
         Path profile = root.resolve("versions/WHITEOUT"), work = root.resolve(".whiteout");
         for (Path dir : Arrays.asList(root.resolve("versions"),profile,work,work.resolve("backups"))) {
             if (isSymbolicLink(dir) || (exists(dir) && !dir.toRealPath().startsWith(root)))
@@ -338,6 +372,15 @@ public class Whiteout {
         try (FileChannel channel = FileChannel.open(work.resolve("update.lock"),StandardOpenOption.CREATE,StandardOpenOption.WRITE);
              FileLock lock = channel.tryLock()) {
             if (lock == null) throw new IOException("Уже идёт обновление WHITEOUT");
+            if (manual) {
+                try {
+                    createDirectories(SAVED_DIR.getParent());
+                    write(SAVED_DIR, root.toString().getBytes(UTF_8), StandardOpenOption.CREATE,
+                            StandardOpenOption.TRUNCATE_EXISTING, LinkOption.NOFOLLOW_LINKS);
+                } catch (IOException e) {
+                    status("Не удалось запомнить папку. " + e.getMessage());
+                }
+            }
             if (checkOnly) {
                 checkWrite(work);
                 return "WHITEOUT_CHECK_OK • Java запускается, папка Minecraft доступна для записи.";

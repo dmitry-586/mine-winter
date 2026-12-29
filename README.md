@@ -6,7 +6,7 @@
 
 1. [Скачай ZIP-архив](https://github.com/dmitry-586/mine-winter/archive/refs/heads/main.zip) и распакуй его целиком на рабочий стол.
 2. Закрой Minecraft и TLauncher. Если ещё не запускал TLauncher, открой его один раз и закрой.
-3. В распакованной папке `mine-winter-main` дважды щёлкни по **`Update.cmd`**.
+3. В распакованной папке `mine-winter-main` дважды щёлкни по **`Update.cmd`**. Если откроется окно выбора, укажи папку Minecraft, в которой лежит `versions`. Обновлятор запомнит её.
 4. Дождись завершения установки.
 5. Открой TLauncher, выбери **WHITEOUT** и нажми «Играть».
 
@@ -32,7 +32,8 @@
 <details>
 <summary>Какие файлы меняет обновлятор</summary>
 
-- Обновлятор читает путь из настроек TLauncher. Стандартные папки — `%APPDATA%\.minecraft` на Windows, `~/Library/Application Support/minecraft` на macOS и `~/.minecraft` на Linux. Если автопоиск не сработал, выбери папку, содержащую `versions`.
+- Обновлятор сначала проверяет папку, выбранную вручную, затем настройки TLauncher и стандартную папку Minecraft. Если путь устарел, поиск продолжается. Стандартные папки — `%APPDATA%\.minecraft` на Windows, `~/Library/Application Support/minecraft` на macOS и `~/.minecraft` на Linux.
+- Чтобы сбросить ручной выбор на Windows, удали файл `%APPDATA%\WHITEOUT\game-dir.txt` и снова запусти `Update.cmd`.
 - Сборка ставится в `versions/WHITEOUT`. Общая папка модов, другие профили, миры, серверы и скриншоты остаются на месте. Существующие `options.txt` и клиентские `client.toml` сохраняются.
 - При запуске скачивается небольшой архив ветки `main`. Обновлятор сверяет размер и SHA-256 загруженных JAR. Моды приходят с CurseForge и Modrinth, клиент игры — с серверов Mojang. Файлы с совпадающими хешами не нужно скачивать заново.
 - Игровые конфиги и скрипты синхронизируются со сборкой. Заменяемые и исключённые файлы переезжают в `.whiteout/backups` в папке Minecraft. В профиле хранится список файлов сборки `.whiteout-files`.

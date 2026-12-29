@@ -35,7 +35,7 @@
 		comfortThresholdSit = 40
 		#The required comfort for players to be able to sleep
 		#Range: 0 ~ 100000
-		comfortThresholdSleep = 75
+		comfortThresholdSleep = 55
 
 		#Change the comfort amount you get from the different factors
 		[General-Settings.Comfort."Comfort Bonus per Condition"]
@@ -93,7 +93,7 @@
 			#Considers all blocks with internal storage as comfort blocks (chests, furnaces, etc.)
 			allowStorageBlocks = true
 			#Each Dimension also has one boost block that provides additional comfort. Here you can change the boost block for the corresponding dimension
-			dimensionBoostBlocks = ["minecraft:overworld=minecraft:campfire", "minecraft:overworld=minecraft:beacon", "minecraft:the_end=minecraft:campfire", "minecraft:the_end=minecraft:beacon", "minecraft:the_nether=minecraft:water_cauldron", "minecraft:the_nether=minecraft:soul_campfire"]
+			dimensionBoostBlocks = ["minecraft:overworld=hardcore_torches:hardcore_campfire", "minecraft:overworld=minecraft:beacon", "minecraft:the_end=minecraft:campfire", "minecraft:the_end=minecraft:beacon", "minecraft:the_nether=minecraft:water_cauldron", "minecraft:the_nether=minecraft:soul_campfire"]
 			#The amount of air blocks required between your feet and the ceiling to get the High Ceiling comfort bonus
 			#Range: 0 ~ 100
 			ceilingHeightRequirement = 2

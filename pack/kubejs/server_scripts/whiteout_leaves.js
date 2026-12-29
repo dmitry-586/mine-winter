@@ -1,0 +1,25 @@
+// Меняем только шансы в исходных таблицах. Ножницы, шёлковое касание,
+// количество палок и выпадение яблок продолжают работать по правилам Minecraft.
+ServerEvents.blockLootTables(event => {
+  function adjust(entry) {
+    if (entry.children) entry.children.forEach(adjust)
+    if (!entry.name || !entry.conditions) return
+    const stick = entry.name === 'minecraft:stick'
+    if (!stick && !entry.name.endsWith('_sapling') && !entry.name.endsWith('azalea')) return
+    entry.conditions.forEach(condition => {
+      if (condition.condition === 'minecraft:table_bonus' && condition.enchantment === 'minecraft:fortune') {
+        condition.chances = stick ? [0.10, 0.12, 0.15, 0.18, 0.20] : [0.10, 0.12, 0.15, 0.18]
+      }
+    })
+  }
+
+  const trees = ['oak', 'spruce', 'birch', 'jungle', 'acacia', 'dark_oak', 'cherry',
+    'mangrove', 'azalea', 'flowering_azalea']
+  trees.forEach(tree => {
+    event.modify('minecraft:' + tree + '_leaves', table => {
+      const pools = JSON.parse(table.pools.toString())
+      pools.forEach(pool => pool.entries.forEach(adjust))
+      table.pools = JsonIO.of(pools)
+    })
+  })
+})

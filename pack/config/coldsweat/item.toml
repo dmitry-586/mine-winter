@@ -121,10 +121,10 @@
 	# i.e. if an item has 5 insulation slots and gives one slot of cold insulation by default, it will only have 4 free slots left
 	# ⌄
 	"Insulating Armor" = [
-	    ["minecraft:leather_helmet", 5, 5],
-	    ["minecraft:leather_chestplate", 7, 7],
-	    ["minecraft:leather_leggings", 6, 6],
-	    ["minecraft:leather_boots", 5, 5],
+	    ["minecraft:leather_helmet", 1, 5],
+	    ["minecraft:leather_chestplate", 3, 7],
+	    ["minecraft:leather_leggings", 2, 6],
+	    ["minecraft:leather_boots", 2, 5],
 	    ["cold_sweat:hoglin_helmet", 0, 10],
 	    ["cold_sweat:hoglin_chestplate", 0, 14],
 	    ["cold_sweat:hoglin_leggings", 0, 12],
@@ -169,7 +169,7 @@
 	# Defines the effectiveness of insulating items in protecting against temperature
 	# ⌄
 	#Range: 0.0 ~ Infinity
-	"Insulation Strength" = 1.0
+	"Insulation Strength" = 0.4
 	#─────────────────────────────────────────────────────────────────────────//v
 	# Defines wearable items that cannot be insulated
 	# └── Format: ["item_id", "item_id", ...etc]

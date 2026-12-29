@@ -128,7 +128,7 @@
 	    ["cold_sweat:icebox", -15, 7, "f", 36, "frosted=true", "", 32],
 	    ["minecraft:lava", 30, 7, "f", 200, "", "", 1000, true],
 	    ["#minecraft:fire", 25, 7, "f", 50, "", "", 400],
-	    ["#minecraft:campfires", 25, 7, "f", 50, "lit=true", " ", 400],
+	    ["#minecraft:campfires", 80, 6, "f", 90, "lit=true", "", 80],
 	    ["minecraft:magma_block", 20, 3, "f", 48],
 	    ["minecraft:lava_cauldron", 30, 7, "f", 200, "", "", 1000, true],
 	    ["minecraft:ice", -10, 4, "f", 24, "", "", 33],

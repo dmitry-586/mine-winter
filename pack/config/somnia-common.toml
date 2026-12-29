@@ -38,7 +38,7 @@
 	#Allows you to sleep with armor equipped
 	sleepWithArmor = false
 	#The item used to select wake time. Use an empty string to disable, or an asterisk ('*') to enable at all times.
-	wakeTimeSelectItem = "minecraft:clock"
+	wakeTimeSelectItem = "*"
 	#Force the player to wake up when fatigue reaches 0
 	forceWakeUp = false
 

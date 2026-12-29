@@ -42,10 +42,10 @@
 [torch]
 	#How long a torch lasts when crafted. There are 20 ticks per second so 48000 ticks = 40 minutes.
 	#Range: > 1
-	defaultTorchFuel = 48000
+	defaultTorchFuel = 30000
 	#How long a soul torch can last without being refilled, in ticks.
 	#Range: > 1
-	defaultSoulTorchFuel = 48000
+	defaultSoulTorchFuel = 30000
 	#Torches will become unlit when broken.
 	torchesExtinguishWhenBroken = true
 	#Overrides torchesExtinguishWhenBroken. Torches will be fully expended when broken (burnt torch or stick).
@@ -119,7 +119,7 @@
 	canLightLanterns = false
 	#Percentage chance that the fire starter works
 	#Range: 0.0 ~ 1.0
-	starterSuccessChance = 0.33
+	starterSuccessChance = 1.0
 
 #Campfire Settings
 [campfire]
@@ -127,10 +127,10 @@
 	craftHardcoreCampfire = true
 	#Max fuel that can be added to a campfire
 	#Range: > 0
-	campfireMaxFuel = 24000
+	campfireMaxFuel = 19200
 	#Burn time for campfire fuel items is calculated by this value times its furnace duration
 	#Range: 1.0 ~ 1.7976931348623157E308
-	campfireFuelFactor = 8.0
+	campfireFuelFactor = 6.0
 
 #Compatibility Settings
 [compat]

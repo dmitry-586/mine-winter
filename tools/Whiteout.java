@@ -174,7 +174,7 @@ public class Whiteout {
     // Only pack files can become installation targets. Never extract arbitrary ZIP paths.
     static void checkName(String name) throws IOException {
         boolean allowed = name.matches("mods/[^/]+\\.jar|WHITEOUT\\.(json|jar)|TLauncherAdditional\\.json|options\\.txt")
-                || name.matches("config/.+\\.(toml|json|yaml|properties|txt)|kubejs/(data/.+\\.json|startup_scripts/.+\\.js)");
+                || name.matches("config/.+\\.(toml|json|yaml|properties|txt)|kubejs/(data/.+\\.json|(?:startup_scripts|server_scripts|client_scripts)/.+\\.js)");
         if (!allowed || name.matches(".*[\\\\:*?\"<>|\\p{Cntrl}].*")) throw new IOException("Недопустимый путь " + name);
         for (String part : name.split("/")) {
             if (part.isEmpty() || part.endsWith(".") || part.endsWith(" ") ||

@@ -1,20 +1,28 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
 chcp 65001 >nul
-set "APP=%~dp0WHITEOUT-Update.jar"
+set "APP=WHITEOUT-Update.jar"
+set "IN_APP_DIR="
 set "JAVA_OK="
 set "TRIED="
 set "CHECK_ONLY="
 if /i "%~1"=="--check" set "CHECK_ONLY=1"
 echo [1/3] WHITEOUT - проверяю файлы установщика...
+rem Use a relative JAR name because some Java launchers lose Unicode in arguments.
+pushd "%~dp0"
+if errorlevel 1 (
+    echo Нет доступа к папке "%~dp0". Распакуй ZIP в доступную папку.
+    goto failed
+)
+set "IN_APP_DIR=1"
 if not exist "%APP%" (
-    echo Не найден "%APP%".
+    echo Не найден "%~dp0%APP%".
     echo Распакуй весь ZIP в одну папку. Update.cmd и WHITEOUT-Update.jar должны лежать рядом.
     goto failed
 )
 type "%APP%" >nul
 if errorlevel 1 (
-    echo Нет доступа к "%APP%".
+    echo Нет доступа к "%~dp0%APP%".
     echo Распакуй архив в свою папку с правом чтения и повтори запуск.
     goto failed
 )
@@ -82,9 +90,11 @@ if defined CHECK_ONLY (
 )
 if errorlevel 1 goto failed
 if not errorlevel 0 goto failed
+popd
 exit /b 0
 
 :failed
+if defined IN_APP_DIR popd
 echo.
 echo WHITEOUT - запуск не завершён. Сохрани текст ошибки выше.
 if not defined CHECK_ONLY pause

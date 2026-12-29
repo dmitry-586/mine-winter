@@ -2,17 +2,32 @@
 
 Зимнее выживание для Minecraft Java 1.20.1 • Forge 47.4.10 • TLauncher
 
-## Как установить или обновить
+## Установка на Windows
 
-1. Один раз открой TLauncher, чтобы он создал папку Minecraft. Перед обновлением закрой игру и лаунчер.
-2. [Скачай WHITEOUT-Update.jar](https://raw.githubusercontent.com/dmitry-586/mine-winter/main/WHITEOUT-Update.jar) и открой двойным кликом. Подожди сообщения о завершении.
-3. Открой TLauncher, выбери **WHITEOUT** и нажми «Играть». Для игры нужна Java 17. При первом запуске лаунчер может докачать библиотеки Forge.
+1. [Скачай ZIP-архив](https://github.com/dmitry-586/mine-winter/archive/refs/heads/main.zip) и распакуй его целиком на рабочий стол.
+2. Закрой Minecraft и TLauncher. Если ещё не запускал TLauncher, открой его один раз и закрой.
+3. В распакованной папке `mine-winter-main` дважды щёлкни по **`Update.cmd`**.
+4. Дождись завершения установки.
+5. Открой TLauncher, выбери **WHITEOUT** и нажми «Играть».
 
-Когда выйдет обновление, снова открой тот же файл. Git и Python игрокам не нужны.
+**Как обновить сборку** — закрой игру и лаунчер, затем снова запусти **`Update.cmd`** из той же папки. Скачивать архив заново не нужно.
 
-**Если JAR не открывается** — [скачай ZIP](https://github.com/dmitry-586/mine-winter/archive/refs/heads/main.zip), распакуй целиком и запусти `Update.cmd` на Windows или `Update.command` на macOS. Оба файла ищут установленную Java. Если Java нет, установи Java 17. При ручном запуске из папки с файлом используй `java -jar WHITEOUT-Update.jar`.
+<details>
+<summary>Если установка не запускается</summary>
 
-## Что меняется
+Проверь, что `Update.cmd` и `WHITEOUT-Update.jar` лежат рядом в распакованной папке. Если скрипт не нашёл Java, установи Java 17 и снова запусти `Update.cmd`.
+
+</details>
+
+<details>
+<summary>Установка на macOS и Linux</summary>
+
+Закрой игру и TLauncher. На macOS запусти `Update.command` из распакованного архива. На обеих системах можно открыть [WHITEOUT-Update.jar](https://raw.githubusercontent.com/dmitry-586/mine-winter/main/WHITEOUT-Update.jar) с помощью Java 17 или выполнить `java -jar WHITEOUT-Update.jar` в папке с файлом. После установки выбери WHITEOUT в TLauncher.
+
+</details>
+
+<details>
+<summary>Какие файлы меняет обновлятор</summary>
 
 - Обновлятор читает путь из настроек TLauncher. Стандартные папки — `%APPDATA%\.minecraft` на Windows, `~/Library/Application Support/minecraft` на macOS и `~/.minecraft` на Linux. Если автопоиск не сработал, выбери папку, содержащую `versions`.
 - Сборка ставится в `versions/WHITEOUT`. Общая папка модов, другие профили, миры, серверы и скриншоты остаются на месте. Существующие `options.txt` и клиентские `client.toml` сохраняются.
@@ -23,7 +38,10 @@
 
 Перед игрой на новой версии делай копию ценных миров. Резервные копии обновлятора содержат только заменяемые файлы сборки.
 
-## Как менять сборку
+</details>
+
+<details>
+<summary>Как менять сборку</summary>
 
 Общие конфиги и KubeJS лежат в [pack](pack/). Список файлов, размеров, SHA-256 и источников хранится в [downloads.tsv](pack/downloads.tsv). Клиент Minecraft и моды в Git не загружаются.
 
@@ -41,3 +59,5 @@ java -jar WHITEOUT-Update.jar --cli --game-dir "$test_game" --archive "$test_gam
 ```
 
 После публикации изменений в `main` игрокам достаточно открыть прежний обновлятор. Если изменился сам код обновлятора, скачай новый JAR. Устанавливай его только из доверенного репозитория. Сборка содержит исполняемые моды и скрипты.
+
+</details>

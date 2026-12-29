@@ -140,8 +140,12 @@ jobs:
           Test-Updater $false
           & "$jdk\bin\javac.exe" -encoding UTF-8 -cp WHITEOUT-Update.jar FolderPickerTest.java
           if ($LASTEXITCODE) { throw 'Could not compile picker test' }
-          & "$jdk\bin\java.exe" -cp '.;WHITEOUT-Update.jar' FolderPickerTest
+          $output = & "$jdk\bin\java.exe" '-Dfile.encoding=US-ASCII' '-Dsun.stdout.encoding=US-ASCII' -cp '.;WHITEOUT-Update.jar' FolderPickerTest
           if ($LASTEXITCODE) { throw 'Folder picker failed' }
+          $output | Write-Host
+          if ($output -notcontains 'Проверяю доступ к Minecraft' -or ($output -join ' ') -notmatch 'Моя игра') {
+            throw 'Cyrillic status or folder name lost in console output'
+          }
 
           Write-Host 'Restart without the GUI, then move the saved directory'
           Test-Updater $true

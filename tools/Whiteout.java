@@ -14,11 +14,14 @@ import static java.nio.file.Files.*;
 public class Whiteout {
     static final String SOURCE = "https://codeload.github.com/dmitry-586/mine-winter/zip/refs/heads/main";
     static final String STATE = ".whiteout-files";
+    // windows.cmd uses UTF-8, but the JVM may choose a different console charset.
+    static final PrintWriter OUT = new PrintWriter(new OutputStreamWriter(System.out, UTF_8), true);
+    static final PrintWriter ERR = new PrintWriter(new OutputStreamWriter(System.err, UTF_8), true);
     static boolean gui;
     static JFrame window;
     static JLabel message;
     static void status(String text) {
-        System.out.println(text);
+        OUT.println(text);
         if (gui) SwingUtilities.invokeLater(() -> message.setText(text));
     }
 
@@ -53,7 +56,7 @@ public class Whiteout {
                 Path saved = Paths.get(new String(readAllBytes(SAVED_DIR), UTF_8).trim());
                 if (gameFolder(saved)) return saved;
             } catch (IOException | InvalidPathException e) {
-                System.err.println("Не удалось прочитать сохранённый путь. " + e);
+                ERR.println("Не удалось прочитать сохранённый путь. " + e);
             }
         }
         Path standard = DATA.resolve(MAC ? "minecraft" : ".minecraft");
@@ -87,7 +90,7 @@ public class Whiteout {
                 if (!configured.equals(standard)) customPath = true;
                 if (fresh == null && freshGame(configured)) fresh = configured;
             } catch (IOException | IllegalArgumentException e) {
-                System.err.println("Не удалось прочитать путь из " + cfg + ". " + e);
+                ERR.println("Не удалось прочитать путь из " + cfg + ". " + e);
             }
         }
         if (gameFolder(standard)) return standard;
@@ -292,7 +295,7 @@ public class Whiteout {
             });
             for (int i=0; i<queue.size(); i++) {
                 status("Загрузка файлов  " + i + " / " + queue.size());
-                System.out.println(results.take().get());
+                OUT.println(results.take().get());
             }
         } catch (ExecutionException e) {
             throw new IOException("Загрузка прервана. " + e.getCause().getMessage(),e);
@@ -398,7 +401,7 @@ public class Whiteout {
                 throw new IOException("Проверь путь " + dir);
         }
         status("Проверяю доступ к Minecraft");
-        System.out.println(root);
+        OUT.println(root);
         checkWrite(exists(profile) ? profile : root.resolve("versions"));
         for (String name : Arrays.asList("mods","config","kubejs")) {
             Path dir = profile.resolve(name);
@@ -439,7 +442,7 @@ public class Whiteout {
                 Path temp = createTempDirectory(work, "update-");
                 try {
                     status("Проверяю файлы WHITEOUT");
-                    System.out.println(profile);
+                    OUT.println(profile);
                     String result = sync(profile,temp,work,input);
                     return result + "\nОткрой TLauncher и выбери WHITEOUT.\n" + profile;
                 } finally { clean(temp); }
@@ -461,8 +464,8 @@ public class Whiteout {
         String text;
         int code = 0;
         try { text = run(args); }
-        catch (Exception e) { code = 1; text = explain(e); e.printStackTrace(); }
-        System.out.println(text);
+        catch (Exception e) { code = 1; text = explain(e); e.printStackTrace(ERR); }
+        OUT.println(text);
         if (gui) JOptionPane.showMessageDialog(window,text,"WHITEOUT",
                 code == 0 ? JOptionPane.INFORMATION_MESSAGE : JOptionPane.ERROR_MESSAGE);
         System.exit(code);

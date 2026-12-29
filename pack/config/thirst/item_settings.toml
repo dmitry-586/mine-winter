@@ -7,7 +7,20 @@
 [Foods]
 	#Defines items that will recover thirst when eaten
 	#Format: [["item-id-1", hydration-amount, quenching-amount], ["item-id-2", hydration-amount, quenching-amount], ...etc]
-	foods = []
+	foods = [
+        ["minecraft:mushroom_stew", 4, 1],
+        ["minecraft:beetroot_soup", 4, 1],
+        ["minecraft:rabbit_stew", 4, 1],
+        ["farmersdelight:bone_broth", 4, 1],
+        ["farmersdelight:chicken_soup", 4, 1],
+        ["farmersdelight:vegetable_soup", 4, 1],
+        ["farmersdelight:noodle_soup", 4, 1],
+        ["farmersdelight:pumpkin_soup", 4, 1],
+        ["farmersdelight:beef_stew", 4, 1],
+        ["farmersdelight:fish_stew", 4, 1],
+        ["farmersdelight:baked_cod_stew", 4, 1],
+        ["farmersdelight:hot_cocoa", 4, 1]
+    ]
 
 [Blacklist]
 	#A mod may have added thirst compatibility to an item via code. If you want to edit the thirst values

@@ -254,7 +254,18 @@ public class Whiteout {
         List<String[]> queue = new ArrayList<>();
         for (String name : wanted.keySet()) {
             Path installed = target(profile, name);
-            if (!personal(name)) next.add(name + "\t" + wanted.get(name));
+            // Migrate only the unit once. Preserve all other client preferences and later user choices.
+            boolean units = name.equals("config/coldsweat/client.toml");
+            if (!personal(name) || units) next.add(name + "\t" + wanted.get(name));
+            if (units && !old.containsKey(name) && exists(installed)) {
+                String settings = new String(readAllBytes(installed), UTF_8);
+                String migrated = settings.replaceFirst("(?m)^([ \\t]*Celsius[ \\t]*=[ \\t]*)false\\b", "$1true");
+                if (!settings.equals(migrated)) {
+                    write(stage.resolve(name), migrated.getBytes(UTF_8));
+                    replace.add(name);
+                }
+                continue;
+            }
             if (exists(installed) && (personal(name) || sha(installed).equals(wanted.get(name)))) continue;
             replace.add(name);
             if (downloads.containsKey(name)) queue.add(downloads.get(name));

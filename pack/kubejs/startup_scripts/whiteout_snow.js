@@ -23,3 +23,20 @@ StartupEvents.registry('item', event => {
       return player.isCreative() ? stack : Item.of('minecraft:bowl')
     })
 })
+
+StartupEvents.registry('item', event => {
+  event.create('broth_base').displayName('Основа для бульона')
+    .texture('minecraft:item/bowl').tooltip('Готовь на костре 30 секунд.')
+  event.create('berry_mix').displayName('Ягоды со снегом')
+    .texture('minecraft:item/sweet_berries').tooltip('Нагрей на костре за 15 секунд.')
+  event.create('berry_tea').displayName('Горячий ягодный настой')
+    .texture('farmersdelight:item/bone_broth').maxStackSize(1)
+    .useAnimation('drink').useDuration(() => 32).use(() => true)
+    .finishUsing((stack, level, player) => {
+      if (!level.isClientSide()) {
+        const water = player.getCapability(SnowWaterCaps.PLAYER_THIRST).orElse(null)
+        if (water) water.drink(player, 4, 1)
+      }
+      return player.isCreative() ? stack : Item.of('minecraft:bowl')
+    })
+})

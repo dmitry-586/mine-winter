@@ -248,6 +248,8 @@ public class Whiteout {
     // Change previous defaults once, keeping custom key bindings, tuner presets and later edits.
     static String migrateSettings(String name, String settings) {
         switch (name) {
+            case "config/firstaid-client.toml":
+                return settings.replaceFirst("(?m)^(\\h*vanillaHealthBarMode\\h*=\\h*)\"HIDE\"", "$1\"NORMAL\"");
             case "config/coldsweat/client.toml":
                 return settings.replaceFirst("(?m)^([ \\t]*Celsius[ \\t]*=[ \\t]*)false\\b", "$1true");
             case "config/walkietalkies-client.properties":

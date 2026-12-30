@@ -17,6 +17,7 @@ StartupEvents.registry('item', event => {
         const water = player.getCapability(SnowWaterCaps.PLAYER_THIRST).orElse(null)
         if (!water || water.getThirst() >= 20) return stack
         water.drink(player, 5, 1)
+        global.winterGoal(player, 'drink')
       }
       return player.isCreative() ? stack : Item.of('minecraft:bowl')
     })
@@ -33,7 +34,10 @@ StartupEvents.registry('item', event => {
     .finishUsing((stack, level, player) => {
       if (!level.isClientSide()) {
         const water = player.getCapability(SnowWaterCaps.PLAYER_THIRST).orElse(null)
-        if (water) water.drink(player, 4, 1)
+        if (water) {
+          water.drink(player, 4, 1)
+          global.winterGoal(player, 'tea')
+        }
       }
       return player.isCreative() ? stack : Item.of('minecraft:bowl')
     })

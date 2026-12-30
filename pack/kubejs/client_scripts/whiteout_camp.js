@@ -3,8 +3,7 @@ JEIEvents.hideItems(event => {
   event.hide('minecraft:campfire')
   event.hide('tinyinv:fake_item')
   event.hide('firstaid:defibrillator')
-  event.hide(/^decorative_blocks:(soul_)?(chandelier|brazier)$/)
-  event.hide(/^mcwbridges:bridge_(torch|lantern)$/)
+  global.winterDecor.forEach(pattern => event.hide(pattern))
 })
 
 ItemEvents.tooltip(event => {

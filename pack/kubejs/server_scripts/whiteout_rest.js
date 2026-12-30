@@ -38,6 +38,7 @@ PlayerEvents.tick(event => {
   }
   const ticks = (player.data.whiteoutSleepTicks || 0) + 1
   player.data.whiteoutSleepTicks = ticks
+  if (ticks === 100) global.winterGoal(player, 'rest')
   if (ticks % 100 !== 0) return
 
   const stamina = player.getCapability(RestStamina.PLAYER_STAMINA).orElse(null)

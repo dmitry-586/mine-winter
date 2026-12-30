@@ -23,16 +23,8 @@ function registerWinterMenu() {
     if (e.toast instanceof recipe) e.setCanceled(true)
   })
 
-  const roles = [
-    ['forester', 'Лесник', 'minecraft:iron_axe', 'Рубка и охота',
-      ['Рубит на 25% быстрее', 'Стрелы по дичи +20%', 'Медленнее мёрзнет'], ['Кирка медленнее на 15%']],
-    ['porter', 'Силач', 'sophisticatedbackpacks:backpack', 'Груз и защита',
-      ['24 места вместо 18', 'Урон вблизи +15%'], ['Еда +25%', 'Вода +15%']],
-    ['ascetic', 'Аскет', 'firstaid:bandage', 'Еда и лечение',
-      ['Еда −25%, вода −15%', 'Пластырь за 4 бинта'], ['Урон вблизи −10%', 'Топор и кирка −15%']],
-    ['keeper', 'Завхоз', 'minecraft:iron_pickaxe', 'Добыча руды',
-      ['Кирка быстрее на 25%', 'Шанс сберечь кирку 20%'], ['Урон вблизи −10%', 'Вода +10%']]
-  ]
+  const roleIds = Object.keys(global.winterRoles)
+  const roles = roleIds.map(id => global.winterRoles[id])
   let selected = -1
   const screenEvent = 'net.minecraftforge.client.event.ScreenEvent$'
   ForgeEvents.onEvent(screenEvent + 'Init$Post', e => {
@@ -40,18 +32,17 @@ function registerWinterMenu() {
   })
   function choose(screen) {
     if (selected < 0) return
-    channel.CHANNEL.sendToServer(new packet('whiteout:' + roles[selected][0], []))
+    channel.CHANNEL.sendToServer(new packet(roleIds[selected], []))
     screen.onClose()
   }
-  function scale(screen) {
-    return Math.max(1, Math.floor(Math.min(screen.width / 334, screen.height / 226) * 2) / 2)
-  }
+  // Координаты экрана уже учитывают масштаб интерфейса Minecraft.
+  const width = 288
+  const height = 184
   function hit(screen, mouseX, mouseY) {
-    const k = scale(screen)
-    const x = (mouseX - screen.width / 2) / k + 155
-    const y = (mouseY - screen.height / 2) / k + 104
-    if (x >= 9 && x < 139 && y >= 35 && y < 167 && (y - 35) % 33 < 31) return Math.floor((y - 35) / 33)
-    if (x >= 149 && x < 301 && y >= 177 && y < 199) return 4
+    const x = mouseX - Math.floor((screen.width - width) / 2)
+    const y = mouseY - Math.floor((screen.height - height) / 2)
+    if (x >= 8 && x < 128 && y >= 26 && y < 150 && (y - 26) % 31 < 29) return Math.floor((y - 26) / 31)
+    if (x >= 136 && x < 280 && y >= 156 && y < 176) return 4
     return -1
   }
   ForgeEvents.onEvent(screenEvent + 'MouseButtonPressed$Pre', e => {
@@ -75,50 +66,47 @@ function registerWinterMenu() {
     if (!(screen instanceof menu)) return
     const g = e.guiGraphics
     const font = mc.getInstance().font
-    const k = scale(screen)
     const hover = hit(screen, e.mouseX, e.mouseY)
     const pose = g.pose()
     g.fill(0, 0, screen.width, screen.height, 0xa0071018 | 0)
     pose.pushPose()
     try {
-      pose.translate(screen.width / 2, screen.height / 2, 0)
-      pose.scale(k, k, 1)
-      pose.translate(-155, -104, 0)
-      var draw = (s, x, y, color) => g.drawWordWrap(font, Text.of(s), x, y, 300, color)
-      g.fill(0, 0, 310, 208, 0xff101c26 | 0)
-      g.fill(0, 0, 310, 2, 0xff94c6d6 | 0)
-      draw('§lWHITEOUT', 10, 13, 0x9bd1e8)
-      draw('Кем пойдёшь на зимовку?', 150, 13, 0xffffff)
+      pose.translate(Math.floor((screen.width - width) / 2), Math.floor((screen.height - height) / 2), 0)
+      var draw = (s, x, y, color) => g.drawWordWrap(font, Text.of(s), x, y, width, color)
+      g.fill(0, 0, width, height, 0xff101c26 | 0)
+      g.fill(0, 0, width, 2, 0xff94c6d6 | 0)
+      draw('§lWHITEOUT', 9, 10, 0x9bd1e8)
+      draw('Роль на весь мир', 137, 10, 0xffce95)
       roles.forEach((role, i) => {
-        var y = 35 + 33 * i
-        g.fill(9, y, 139, y + 31, (selected === i ? 0xff34586b : hover === i ? 0xff294456 : 0xff1d303e) | 0)
-        if (selected === i) g.fill(9, y, 11, y + 31, 0xfff9cd89 | 0)
-        g.renderItem(Item.of(role[2]), 17, y + 7)
-        draw('§l' + role[1], 40, y + 5, 0xffffff)
-        draw(role[3], 40, y + 17, 0xbed8e6)
-        draw(String(i + 1), 127, y + 5, 0x9ebdce)
+        var y = 26 + 31 * i
+        g.fill(8, y, 128, y + 29, (selected === i ? 0xff34586b : hover === i ? 0xff294456 : 0xff1d303e) | 0)
+        if (selected === i) g.fill(8, y, 10, y + 29, 0xfff9cd89 | 0)
+        g.renderItem(Item.of(role.icon), 15, y + 6)
+        draw('§l' + role.name, 36, y + 5, 0xffffff)
+        draw(role.job, 36, y + 16, 0xbed8e6)
+        draw(String(i + 1), 116, y + 5, 0x9ebdce)
       })
-      g.fill(149, 35, 301, 165, 0xff162734 | 0)
+      g.fill(136, 26, 280, 148, 0xff162734 | 0)
       if (selected >= 0) {
         var row = roles[selected]
-        draw('§l' + row[1], 158, 44, 0xffffff)
-        row[4].forEach((line, i) => draw(line, 158, 63 + i * 13, 0xade5c7))
-        g.fill(158, 106, 291, 107, 0xff385060 | 0)
-        draw('Цена выбора', 158, 115, 0xffce95)
-        row[5].forEach((line, i) => draw(line, 158, 131 + i * 13, 0xffd9ba))
+        row.pros.forEach((line, i) => draw(line, 144, 34 + i * 12, 0xade5c7))
+        row.cons.forEach((line, i) => draw(line, 144, 77 + i * 12, 0xffc7ad))
+        g.fill(144, 106, 272, 107, 0xff385060 | 0)
+        draw('II   ' + row.second, 144, 114, 0xffce95)
+        draw('III  ' + row.third, 144, 129, 0xf8e4bf)
       } else {
-        draw('§lВместе или один', 158, 45, 0xffffff)
-        draw('Любой выживший может', 158, 66, 0xc3dfeb)
-        draw('разжечь костёр, строить', 158, 79, 0xc3dfeb)
-        draw('и лечить товарищей.', 158, 92, 0xc3dfeb)
-        draw('Можно взять ту же роль,', 158, 119, 0xc3dfeb)
-        draw('что и у друга.', 158, 132, 0xc3dfeb)
+        draw('§lВыбери роль', 144, 36, 0xffffff)
+        draw('Можно играть одному', 144, 54, 0xc3dfeb)
+        draw('или взять ту же роль,', 144, 66, 0xc3dfeb)
+        draw('что и у друга.', 144, 78, 0xc3dfeb)
+        draw('За разные дела', 144, 101, 0xffce95)
+        draw('растёт мастерство.', 144, 113, 0xffce95)
+        draw('/role  Мои навыки', 144, 130, 0x9bd1e8)
       }
-      draw('Роль на весь мир', 10, 177, 0xffce95)
-      draw('1–4  Выбор   Enter  ОК', 10, 191, 0xb9d3e2)
-      g.fill(149, 177, 301, 199, (selected < 0 ? 0xff263947 : hover === 4 ? 0xffffdda4 : 0xffefbf7b) | 0)
-      var label = selected < 0 ? 'Выбери персонажа' : 'Выбрать  •  ' + roles[selected][1]
-      draw(label, 225 - Math.floor(font.width(label) / 2), 184, selected < 0 ? 0xacc2cf : 0x16232c)
+      draw('1–4  Выбор   Enter  ОК', 9, 162, 0xb9d3e2)
+      g.fill(136, 156, 280, 176, (selected < 0 ? 0xff263947 : hover === 4 ? 0xffffdda4 : 0xffefbf7b) | 0)
+      var label = selected < 0 ? 'Выбери персонажа' : 'Выбрать  •  ' + roles[selected].name
+      draw(label, 208 - Math.floor(font.width(label) / 2), 162, selected < 0 ? 0xacc2cf : 0x16232c)
       e.setCanceled(true)
     } finally { pose.popPose() }
   })

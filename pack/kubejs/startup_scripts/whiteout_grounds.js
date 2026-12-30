@@ -53,7 +53,10 @@ ForgeEvents.onEvent('net.minecraftforge.event.entity.living.LivingDeathEvent', e
   const fish = mob instanceof winterFish
   if (!fish && !global.winterGame.includes(mob.type)) return
   const killer = event.source.actual
-  if (killer && killer.isPlayer() && !killer.isCreative() && !mob.isBaby()) grounds(mob, fish, true)
+  if (killer && killer.isPlayer() && !killer.isCreative() && !mob.isBaby()) {
+    grounds(mob, fish, true)
+    if (!fish) global.winterGoal(killer, 'game')
+  }
 })
 
 // И у обычной удочки, и у Aquaculture учитывается поплавок. Мусор и сокровища остаются.
@@ -73,4 +76,5 @@ ForgeEvents.onEvent('net.minecraftforge.event.entity.player.ItemFishedEvent', ev
     return
   }
   grounds(hook, true, true)
+  global.winterGoal(player, 'fish')
 })

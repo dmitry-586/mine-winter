@@ -65,11 +65,8 @@ ServerEvents.tags('block', event => {
 
 // Старт в снежном лесу. Все рецепты помещаются в личную сетку.
 ServerEvents.recipes(event => {
-  // Decorative Blocks занимал все четыре клетки земли и забирал результат.
-  event.remove({ id: 'decorative_blocks:rocky_dirt' })
-  event.shapeless('decorative_blocks:rocky_dirt', [
-    'minecraft:dirt', 'minecraft:dirt', 'minecraft:dirt', 'minecraft:gravel'
-  ]).id('decorative_blocks:rocky_dirt')
+  // В том числе rocky_dirt, занимавший все четыре клетки земли.
+  global.winterDecor.forEach(pattern => event.remove({ output: pattern }))
   event.shapeless('2x notreepunching:flint_shard', Array(4).fill(Ingredient.of(['minecraft:dirt', 'minecraft:coarse_dirt']))).id('whiteout:sift_dirt')
   event.shapeless('2x notreepunching:flint_shard', ['minecraft:flint']).id('whiteout:split_flint')
   event.custom({

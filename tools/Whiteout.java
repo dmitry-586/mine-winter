@@ -14,6 +14,10 @@ import static java.nio.file.Files.*;
 public class Whiteout {
     static final String SOURCE = "https://codeload.github.com/dmitry-586/mine-winter/zip/refs/heads/main";
     static final String STATE = ".whiteout-files";
+    static final String OCULUS = "config/oculus.properties";
+    static final String LIGHT = "config/whiteout-lite.txt";
+    static final String SHADER = "shaderpacks/ComplementaryReimagined_r5.10.1.zip";
+    static final String PRESET = "shaderpacks/ComplementaryReimagined_r5.10.1 + EuphoriaPatches_1.11.8.txt";
     // windows.cmd uses UTF-8, but the JVM may choose a different console charset.
     static final PrintWriter OUT = new PrintWriter(new OutputStreamWriter(System.out, UTF_8), true);
     static final PrintWriter ERR = new PrintWriter(new OutputStreamWriter(System.err, UTF_8), true);
@@ -173,7 +177,8 @@ public class Whiteout {
 
     // Only pack files can become installation targets. Never extract arbitrary ZIP paths.
     static void checkName(String name) throws IOException {
-        boolean allowed = name.matches("mods/[^/]+\\.jar|WHITEOUT\\.(json|jar)|TLauncherAdditional\\.json|options\\.txt")
+        boolean allowed = name.matches("shaderpacks/ComplementaryReimagined_r[0-9.]+(?:\\.zip| \\+ EuphoriaPatches_[0-9.]+\\.txt)")
+                || name.matches("mods/[^/]+\\.jar|WHITEOUT\\.(json|jar)|TLauncherAdditional\\.json|options\\.txt")
                 || name.matches("defaultconfigs/(tinyinv|restrictedpickup|roomclimate|sophisticatedbackpacks)-server\\.toml")
                 || name.matches("config/.+\\.(toml|json|yaml|properties|txt)|kubejs/(data/.+\\.json|(?:startup_scripts|server_scripts|client_scripts)/.+\\.js)");
         if (!allowed || name.matches(".*[\\\\:*?\"<>|\\p{Cntrl}].*")) throw new IOException("Недопустимый путь " + name);
@@ -202,10 +207,11 @@ public class Whiteout {
                 String filename = entry.getName();
                 if (entry.isDirectory() || !filename.matches("[^/]+/pack/.+")) continue;
                 String name = filename.substring(filename.indexOf('/')+6);
-                boolean list = name.equals("downloads.tsv") || name.equals("legacy.tsv");
+                boolean list = name.equals("downloads.tsv") || name.equals("legacy.tsv") || name.equals("graphics.tsv");
                 if (!list) {
                     checkName(name);
-                    if (name.endsWith(".jar")) throw new IOException("JAR внутри архива " + name);
+                    if (name.endsWith(".jar") || name.endsWith(".zip") || name.equals(LIGHT))
+                        throw new IOException("Недопустимый файл в архиве " + name);
                 }
                 Path file = stage.resolve(name);
                 createDirectories(file.getParent());
@@ -232,7 +238,9 @@ public class Whiteout {
     }
 
     static boolean personal(String name) {
-        return name.equals("options.txt") || name.equals("config/walkietalkies-client.properties")
+        return name.equals(OCULUS) || (name.startsWith("shaderpacks/") && name.endsWith(".txt"))
+                || name.equals("options.txt") || name.equals("config/jade/jade.json")
+                || name.equals("config/walkietalkies-client.properties")
                 || name.endsWith("/client.toml") || name.endsWith("-client.toml");
     }
 
@@ -264,27 +272,73 @@ public class Whiteout {
         }
     }
 
-    static String sync(Path profile, Path temp, Path work, InputStream source) throws Exception {
-        Path stage = createDirectory(temp.resolve("new"));
-        Map<String,String> wanted = unpack(source, stage);
-        Map<String,String[]> downloads = new LinkedHashMap<>();
-        for (String line : readAllLines(stage.resolve("downloads.tsv"), UTF_8)) {
+    static void readDownloads(Path list, Map<String,String[]> downloads) throws IOException {
+        for (String line : readAllLines(list, UTF_8)) {
             String[] r = line.split("\t");
             checkName(r[0]);
-            if (r.length != 4 || !r[0].endsWith(".jar") || !r[2].matches("[0-9a-f]{64}")
-                    || wanted.put(r[0],r[2]) != null) throw new IOException("Ошибка downloads.tsv в " + r[0]);
-            downloads.put(r[0],r);
+            if (r.length != 4 || !(r[0].endsWith(".jar") || r[0].equals(SHADER))
+                    || !r[2].matches("[0-9a-f]{64}") || downloads.put(r[0],r) != null)
+                throw new IOException("Ошибка " + list.getFileName() + " в " + r[0]);
         }
-        if (!wanted.keySet().containsAll(Arrays.asList("WHITEOUT.jar","WHITEOUT.json","TLauncherAdditional.json"))
-                || downloads.size() < 2) throw new IOException("Неполная сборка");
+    }
+
+    static String sync(Path profile, Path temp, Path work, InputStream source, Boolean shaders) throws Exception {
+        Path stage = createDirectory(temp.resolve("new"));
+        Map<String,String> wanted = unpack(source, stage);
         Path state = target(profile, STATE);
         Map<String,String> old = previous(state);
         if (!exists(state)) old.putAll(previous(stage.resolve("legacy.tsv")));
+
+        Map<String,String[]> downloads = new LinkedHashMap<>();
+        readDownloads(stage.resolve("downloads.tsv"), downloads);
+        if (!downloads.containsKey("WHITEOUT.jar") || downloads.containsKey(SHADER) || downloads.size() < 2
+                || !wanted.keySet().containsAll(Arrays.asList("WHITEOUT.json","TLauncherAdditional.json")))
+            throw new IOException("Неполная сборка");
+
+        Map<String,String[]> graphics = new LinkedHashMap<>();
+        readDownloads(stage.resolve("graphics.tsv"), graphics);
+        if (graphics.size() != 3 || !graphics.containsKey(SHADER)
+                || graphics.keySet().stream().noneMatch(n -> n.startsWith("mods/oculus-"))
+                || graphics.keySet().stream().noneMatch(n -> n.startsWith("mods/EuphoriaPatcher-"))
+                || !Collections.disjoint(graphics.keySet(), downloads.keySet())
+                || !wanted.containsKey(OCULUS) || !wanted.containsKey(PRESET))
+            throw new IOException("Неполный комплект графики WHITEOUT");
+        boolean light = shaders == null ? old.containsKey(LIGHT) : !shaders;
+        if (light) {
+            // The marker is committed and rolled back together with the managed files.
+            wanted.put(LIGHT, sha(write(stage.resolve(LIGHT), "no-shaders\n".getBytes(UTF_8))));
+            wanted.remove(OCULUS);
+            wanted.remove(PRESET);
+            for (String[] row : graphics.values()) {
+                Path p = target(profile, row[0]);
+                if (!exists(p)) continue;
+                if (!sha(p).equals(row[2]))
+                    throw new IOException("Файл графики изменён. Перенеси его из профиля и повтори запуск. " + p);
+                old.put(row[0], row[2]);
+            }
+        } else {
+            downloads.putAll(graphics);
+        }
+        for (String[] row : downloads.values()) {
+            if (wanted.put(row[0],row[2]) != null) throw new IOException("Дубликат " + row[0]);
+        }
         List<String> replace = new ArrayList<>(), remove = new ArrayList<>(), next = new ArrayList<>();
         List<String[]> queue = new ArrayList<>();
         for (String name : wanted.keySet()) {
             Path installed = target(profile, name);
             next.add(name + "\t" + wanted.get(name));
+            if (name.equals(OCULUS) && Boolean.TRUE.equals(shaders) && exists(installed)) {
+                // Only an explicit switch back to Mist may change the selected shader.
+                Properties current = new Properties(), defaults = new Properties();
+                try (InputStream in = newInputStream(installed)) { current.load(in); }
+                try (InputStream in = newInputStream(stage.resolve(name))) { defaults.load(in); }
+                if (!current.entrySet().containsAll(defaults.entrySet())) {
+                    current.putAll(defaults);
+                    try (OutputStream out = newOutputStream(stage.resolve(name))) { current.store(out, null); }
+                    replace.add(name);
+                }
+                continue;
+            }
             if (personal(name) && !old.containsKey(name) && exists(installed)) {
                 String settings = new String(readAllBytes(installed), UTF_8);
                 String migrated = migrateSettings(name, settings);
@@ -325,6 +379,7 @@ public class Whiteout {
 
         // All workers must finish before modifying the profile or cleaning up staging.
         createDirectories(stage.resolve("mods"));
+        if (!light) createDirectories(stage.resolve("shaderpacks"));
         ExecutorService pool = Executors.newFixedThreadPool(5);
         try {
             CompletionService<String> results = new ExecutorCompletionService<>(pool);
@@ -337,12 +392,17 @@ public class Whiteout {
                 OUT.println(results.take().get());
             }
         } catch (ExecutionException e) {
-            throw new IOException("Загрузка прервана. " + e.getCause().getMessage(),e);
+            String cause = e.getCause().getMessage();
+            boolean optional = graphics.keySet().stream().anyMatch(n -> cause != null && cause.startsWith(n));
+            throw new IOException("Загрузка прервана. " + cause + (optional
+                    ? "\nДля установки без шейдеров запусти Update.cmd --no-shaders." : ""),e);
         } finally {
             pool.shutdownNow();
             pool.awaitTermination(5, TimeUnit.MINUTES);
         }
-        String result = "WHITEOUT • " + (downloads.size()-1) + " модов";
+        long mods = downloads.keySet().stream().filter(n -> n.startsWith("mods/")).count();
+        String result = "WHITEOUT • Модов в сборке — " + mods
+                + (light ? "\nБез шейдеров." : "\nГрафика «Дымка» установлена. Выбор шейдера сохраняется в игре.");
         if (replace.isEmpty() && remove.isEmpty()) return result + "\nОбновлений нет." + extra;
         status("Установка WHITEOUT");
         Path backup = work.resolve("backups").resolve(temp.getFileName());
@@ -410,12 +470,15 @@ public class Whiteout {
 
     static String run(String[] args) throws Exception {
         Path root = null, archive = null;
+        Boolean shaders = null;
         boolean checkOnly = false, locateOnly = false;
         for (int i=0;i<args.length;i++) {
             switch (args[i]) {
                 case "--game-dir": root = Paths.get(args[++i]); break;
                 case "--archive": archive = Paths.get(args[++i]); break;
                 case "--cli": break;
+                case "--no-shaders": shaders = false; break;
+                case "--shaders": shaders = true; break;
                 case "--java": return "Java " + System.getProperty("java.version") + " • " + System.getProperty("java.home");
                 case "--check": checkOnly = true; break;
                 case "--locate": locateOnly = true; break;
@@ -442,7 +505,7 @@ public class Whiteout {
         status("Проверяю доступ к Minecraft");
         OUT.println(root);
         checkWrite(exists(profile) ? profile : root.resolve("versions"));
-        for (String name : Arrays.asList("mods","config","defaultconfigs","kubejs")) {
+        for (String name : Arrays.asList("mods","config","defaultconfigs","kubejs","shaderpacks")) {
             Path dir = profile.resolve(name);
             if (isSymbolicLink(dir) || (exists(dir) && !dir.toRealPath().startsWith(profile)))
                 throw new IOException("Проверь путь " + dir);
@@ -482,7 +545,7 @@ public class Whiteout {
                 try {
                     status("Проверяю файлы WHITEOUT");
                     OUT.println(profile);
-                    String result = sync(profile,temp,work,input);
+                    String result = sync(profile,temp,work,input,shaders);
                     return result + "\nОткрой TLauncher и выбери WHITEOUT.\n" + profile;
                 } finally { clean(temp); }
             }

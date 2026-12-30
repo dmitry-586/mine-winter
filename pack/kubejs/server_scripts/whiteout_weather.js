@@ -140,30 +140,43 @@ ServerEvents.tick(event => {
   const direction = winterWinds[state.getInt('Direction')]
   const wind = state.getInt('FromWind') * (1 - blend) + sky.wind * blend
   level.players.forEach(player => {
-    if (player.data.winterPhase !== phase || (phase === 'blizzard' && left === 30 && state.getBoolean('Gale'))) {
-      player.data.winterPhase = phase
-      if (phase === 'warning') player.tell('§eМетель через ' + left + ' с. Найди укрытие и запасись топливом.')
-      else if (phase === 'blizzard' && state.getBoolean('Gale')) player.tell('§cWHITEOUT через ' + left + ' с. Видимость упадёт до нескольких блоков.')
-      else player.setStatusMessage(sky.name + (storm ? '  •  Рация до ' + WinterRadio.range + ' м' : ''))
-    }
     let exposure = wind > 0 ? winterExposure(player, direction) : 1
     let forecast = phase + '/' + exposure
     if (player.data.winterForecast !== forecast || now % 200 === 0) {
       player.sendData('whiteout_weather', { phase: phase, exposure: exposure })
       player.data.winterForecast = forecast
     }
-    if (!player.isCreative() && !player.isSpectator()) {
-      let extra = Math.round(wind * exposure * 10) / 10
-      if (wind >= 3 && (player.data.windCover !== exposure || elapsed % 600 === 0)) {
-        player.setStatusMessage(exposure === 0 ? 'Укрытие защищает от ветра' :
-          'Ветер ' + direction.from + '  −' + extra + ' °C')
-      }
-      player.data.windCover = wind >= 3 ? exposure : -1
-      applyFront(player, cold + extra + seasonal - houseHeat(player, now))
+    const survival = !player.isCreative() && !player.isSpectator()
+    const extra = Math.round(wind * exposure * 10) / 10
+    if (survival) applyFront(player, cold + extra + seasonal - houseHeat(player, now))
+
+    // Не тратим предупреждение во сне. После пробуждения показываем текущую погоду.
+    if (player.isSleeping()) return
+    const changed = player.data.winterPhase !== phase
+    const newDay = player.data.winterDay !== day
+    const gale = phase === 'blizzard' && state.getBoolean('Gale')
+    if (changed && phase === 'warning') {
+      player.tell('§eВетер крепчает. Скоро метель, ищи укрытие.')
+    } else if (gale && (changed || left === 30)) {
+      player.tell(left <= 30 ? '§cБелая мгла близко. Держитесь вместе.' :
+        '§6Метель усилится до белой мглы. Проверьте связь.')
     }
-    if (player.data.winterDay !== day && !player.isSleeping()) {
-      player.data.winterDay = day
-      player.setStatusMessage('День ' + day + '  •  ' + stage.name + '  ·  ' + sky.name)
+
+    // Одна строка над панелью. Стволы и короткие перебежки между стенами
+    // не должны вытеснять подсказки костра и лечения.
+    const sheltered = exposure === 0
+    const strong = wind >= 3 && survival
+    if (newDay || changed) {
+      const prefix = newDay ? 'День ' + day + '  •  ' + stage.name + '  ·  ' : ''
+      const radio = storm ? '  •  Рация до ' + WinterRadio.range + ' м' : ''
+      player.setStatusMessage(prefix + sky.name + radio)
+    } else if (strong && player.data.windCover !== sheltered && player.data.windCandidate === sheltered) {
+      player.setStatusMessage(sheltered ? 'Здесь нет ветра' : 'Ветер ' + direction.from + '  −' + extra + ' °C')
+      player.data.windCover = sheltered
     }
+    if (changed || !strong || newDay) player.data.windCover = sheltered
+    player.data.windCandidate = sheltered
+    player.data.winterDay = day
+    player.data.winterPhase = phase
   })
 })

@@ -1,0 +1,10 @@
+{
+  "general": {
+    "displayMode": "LITE",
+    "hintOverlayToggle": false
+  },
+  "overlay": {
+    "overlayScale": 0.85,
+    "alpha": 0.52
+  }
+}

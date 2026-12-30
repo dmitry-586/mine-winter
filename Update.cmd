@@ -1,6 +1,9 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
 chcp 65001 >nul
+set "MODE="
+if /i "%~1"=="--no-shaders" set "MODE=--no-shaders"
+if /i "%~1"=="--shaders" set "MODE=--shaders"
 title WHITEOUT
 echo WHITEOUT - проверяю обновления установщика...
 set "PS=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
@@ -51,7 +54,7 @@ if errorlevel 1 goto failed
 if /i "%~1"=="--check" (
     call .\windows.cmd --check
 ) else (
-    call .\windows.cmd
+    call .\windows.cmd %MODE%
 )
 set "RESULT=%ERRORLEVEL%"
 popd

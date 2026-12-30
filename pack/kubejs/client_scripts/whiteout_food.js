@@ -21,8 +21,9 @@ ItemEvents.tooltip(event => {
     event.add(id, 'Восстанавливает 4 ед. воды и согревает ' + global.mealHeat[id] + ' с.')
   })
   hint(global.rawGame, 'Риск получить голод на 30 с при употреблении сырым — 25%.')
-  hint(['minecraft:wheat_seeds', 'minecraft:carrot', 'minecraft:potato', 'minecraft:beetroot_seeds',
+  hint(['minecraft:sweet_berries', 'minecraft:wheat_seeds', 'minecraft:carrot', 'minecraft:potato', 'minecraft:beetroot_seeds',
     'minecraft:melon_seeds', 'minecraft:pumpkin_seeds', 'farmersdelight:cabbage_seeds',
     'farmersdelight:onion', 'farmersdelight:tomato_seeds', 'farmersdelight:rice'],
-    'Стекло на 2–6 блоков выше. Подведи отопление или поставь огонь на уровне грядки в пределах 3 блоков без перегородки.')
+    ['Стекло на 2–6 блоков выше. Подведи отопление или поставь огонь',
+      'на уровне грядки в пределах 3 блоков без перегородки.'])
 })

@@ -43,10 +43,10 @@
     windSounds = true
 
     # This is the fog color during the day. It must be an RGB hex string.
-    fogColorDay = "bfbfd8"
+    fogColorDay = "b8cbd4"
 
     # This is the fog color during the night. It must be an RGB hex string.
-    fogColorNight = "0c0c19"
+    fogColorNight = "142432"
 
     # Changes the weather renderer to one which renders faster, denser snow.
     weatherRenderChanges = true

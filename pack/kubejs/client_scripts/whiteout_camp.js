@@ -1,6 +1,8 @@
 JEIEvents.hideItems(event => {
   event.hide('notreepunching:fire_starter')
   event.hide('minecraft:campfire')
+  event.hide(/^decorative_blocks:(soul_)?(chandelier|brazier)$/)
+  event.hide(/^mcwbridges:bridge_(torch|lantern)$/)
 })
 
 ItemEvents.tooltip(event => {

@@ -18,4 +18,9 @@ ServerEvents.recipes(event => {
     event.replaceOutput({}, vanilla, timed)
     event.replaceInput({}, vanilla, timed)
   })
+
+  // У этих светильников уровень света 15 без расхода топлива.
+  // Обратные рецепты оставляем для находок и старых миров.
+  event.remove({ output: /^decorative_blocks:(soul_)?(chandelier|brazier)$/ })
+  event.remove({ output: /^mcwbridges:bridge_(torch|lantern)$/ })
 })

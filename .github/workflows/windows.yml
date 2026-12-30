@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - Update.cmd
+      - Light.cmd
+      - Mist.cmd
+      - pack/graphics.tsv
       - tools/windows.cmd
       - installer.sha256
       - tools/build.py
@@ -19,7 +22,7 @@ permissions:
 jobs:
   check:
     runs-on: windows-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -158,3 +161,47 @@ jobs:
           Rename-Item WHITEOUT-Update.jar 'saved.jar'
           Test-Updater $false
           exit 0
+
+      - name: Install WHITEOUT and switch graphics with the three Windows launchers
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:JAVA_HOME = $env:JAVA_HOME_17_X64
+          $env:JAVA_TOOL_OPTIONS = '-Djava.awt.headless=true'
+          $dir = "$env:RUNNER_TEMP\Графика (тест)"
+          $env:APPDATA = "$dir\Roaming"
+          $env:LOCALAPPDATA = "$dir\Local"
+          $game = "$env:APPDATA\.minecraft\versions\WHITEOUT"
+          New-Item -ItemType Directory -Force $env:APPDATA | Out-Null
+          Copy-Item Update.cmd, Light.cmd, Mist.cmd -Destination $dir
+          $base = @(Get-Content pack/downloads.tsv | Where-Object { $_ -like 'mods/*' }).Count
+          $graphics = Get-Content pack/graphics.tsv | ConvertFrom-Csv -Delimiter "`t" -Header name,size,sha,url
+          Set-Location $dir
+          function Test-Mode([string]$launcher, [bool]$mist) {
+            & cmd.exe /d /c "$launcher <nul"
+            if ($LASTEXITCODE) { throw "$launcher failed" }
+            $expected = if ($mist) { $base + 2 } else { $base }
+            if (@(Get-ChildItem "$game\mods\*.jar").Count -ne $expected) { throw 'Wrong mod count' }
+            foreach ($file in $graphics) {
+              $path = Join-Path $game $file.name
+              if ((Test-Path -LiteralPath $path) -ne $mist) { throw "Unexpected state of $path" }
+              if ($mist -and (Get-FileHash -LiteralPath $path).Hash -ne $file.sha) { throw "Wrong hash of $path" }
+            }
+          }
+          Test-Mode Update.cmd $true
+          $preset = (Get-Item "$game\shaderpacks\*.txt").FullName
+          $config = "$game\config\oculus.properties"
+          $pack = [IO.Path]::GetFileNameWithoutExtension($preset)
+          if ((Get-Content $config) -notcontains "shaderPack=$pack" -or
+              (Get-Content $config) -notcontains 'enableShaders=true' -or
+              (Get-Content $preset) -notcontains 'ATM_FOG_DISTANCE=60') { throw 'Missing Mist preset' }
+          Add-Content $preset '# personal'
+          Add-Content "$game\options.txt" 'key_key.jump:key.keyboard.j'
+          New-Item -ItemType Directory -Force "$game\saves\Test" | Out-Null
+          Set-Content "$game\saves\Test\level.dat" 'test'
+          Test-Mode Light.cmd $false
+          Test-Mode Update.cmd $false
+          Test-Mode Mist.cmd $true
+          if ((Get-Content $preset) -notcontains '# personal' -or
+              (Get-Content "$game\options.txt") -notcontains 'key_key.jump:key.keyboard.j' -or
+              (Get-Content "$game\saves\Test\level.dat") -ne 'test') { throw 'Personal data lost' }

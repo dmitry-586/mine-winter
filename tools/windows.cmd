@@ -1,6 +1,9 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
 chcp 65001 >nul
+set "MODE="
+if /i "%~1"=="--no-shaders" set "MODE=--no-shaders"
+if /i "%~1"=="--shaders" set "MODE=--shaders"
 set "APP=WHITEOUT-Update.jar"
 set "IN_APP_DIR="
 set "JAVA_OK="
@@ -89,7 +92,7 @@ echo [3/3] Проверяю Minecraft и права на запись...
 if defined CHECK_ONLY (
     "%JAVA_OK%" -Dfile.encoding=UTF-8 -jar "%APP%" --cli --check
 ) else (
-    "%JAVA_OK%" -Dfile.encoding=UTF-8 -jar "%APP%"
+    "%JAVA_OK%" -Dfile.encoding=UTF-8 -jar "%APP%" %MODE%
 )
 if errorlevel 1 goto failed
 if not errorlevel 0 goto failed

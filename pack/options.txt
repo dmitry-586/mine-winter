@@ -14,3 +14,4 @@ key_key.voice_chat_group:key.keyboard.grave.accent
 key_key.push_to_talk:key.keyboard.left.alt
 key_key.sophisticatedbackpacks.toggle_upgrade_1:key.keyboard.unknown
 key_key.curios.open.desc:key.keyboard.k
+tutorialStep:none

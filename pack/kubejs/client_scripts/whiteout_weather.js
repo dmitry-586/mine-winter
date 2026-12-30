@@ -4,11 +4,11 @@ const snowScene = {
   clear:    [0, 3, 0],
   frost:    [0, 3, 0],
   light:    [110, 4, 0],
-  snow:     [68, 7, 0.18],
-  warning:  [46, 9, 0.35],
-  blizzard: [24, 12, 0.55],
-  whiteout: [8, 15, 0.8],
-  easing:   [76, 6, 0.15]
+  snow:     [68, 7, 0.12],
+  warning:  [46, 9, 0.24],
+  blizzard: [24, 12, 0.38],
+  whiteout: [8, 15, 0.52],
+  easing:   [76, 6, 0.09]
 }
 const winterConfig = Java.loadClass('com.alcatrazescapee.primalwinter.util.Config').INSTANCE
 const weatherChannel = Java.loadClass('net.minecraft.sounds.SoundSource').WEATHER
@@ -45,7 +45,8 @@ NetworkEvents.dataReceived('whiteout_weather', event => {
     winterConfig.windSounds.set(false)
   }
   scene = snowScene[phase]
-  volume = scene[2] * (0.12 + 0.88 * event.data.getDouble('exposure'))
+  // Закрытый дом оставляет только отдалённые порывы. Настройки звука игрока не меняем.
+  volume = scene[2] * (0.08 + 0.92 * event.data.getDouble('exposure'))
   visualAge = 0
 })
 
@@ -68,6 +69,6 @@ ClientEvents.tick(() => {
   if (volume > 0 && originalWinter.wind && gustDelay === 0 && Client.player) {
     let pos = Client.player
     Client.level.playLocalSound(pos.x, pos.y, pos.z, windSample.get(), weatherChannel, volume, 1, false)
-    gustDelay = 180 + Math.floor(200 * (1 - scene[2]))
+    gustDelay = 190 + Math.round(300 * (0.52 - scene[2])) + Math.floor(Math.random() * 45)
   }
 })

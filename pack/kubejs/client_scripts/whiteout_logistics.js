@@ -6,7 +6,7 @@ JEIEvents.hideItems(event => {
 
 ItemEvents.tooltip(event => {
   event.add('walkietalkies:walkie_talkie', [
-    'Выберите одну частоту (Y). Передача голоса — Z, текста — /radio.',
+    'Выберите одну частоту. Для текста — /radio.',
     'Дальность в блоках — 1500 в ясную погоду, 800 в метель, 350 в WHITEOUT.'
   ])
   event.add(/^snowyspirit:sled_/, [

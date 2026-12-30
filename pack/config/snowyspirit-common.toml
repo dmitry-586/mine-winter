@@ -29,15 +29,15 @@
 	mod_creative_tab = false
 
 [blocks_and_items]
-	gumdrop = true
-	glow_lights = true
-	candy_cane = true
-	ginger = true
-	eggnog = true
-	wreath = true
-	snow_globe = true
+	gumdrop = false
+	glow_lights = false
+	candy_cane = false
+	ginger = false
+	eggnog = false
+	wreath = false
+	snow_globe = false
 	#Only make sense to turn off with both ginger and gumdrops off
-	gingerbread_golem = true
+	gingerbread_golem = false
 
 [sled]
 	enabled = true
@@ -71,7 +71,7 @@
 			#Controls the forces applied each tick when moving a sledAlso effectively indirectly alters the sled max speed
 			#Intensity of velocity increase applied when pressing forward
 			#Range: 0.0 ~ 1.0
-			forward_acceleration = 0.015
+			forward_acceleration = 0.012
 			#Same as above but only when sled has a wolf
 			#Range: 0.0 ~ 1.0
 			forward_acceleration_with_wolf = 0.017

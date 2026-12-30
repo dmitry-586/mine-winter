@@ -1,0 +1,22 @@
+JEIEvents.hideItems(event => {
+  event.hide(/^sophisticatedbackpacks:(?!backpack$|copper_backpack$|iron_backpack$).+/)
+  event.hide(/^simplytents:(?!tent$).+/)
+  event.hide(/^comforts:(?!sleeping_bag_).+/)
+})
+
+ItemEvents.tooltip(event => {
+  event.add('walkietalkies:walkie_talkie', [
+    'Выберите одну частоту (Y). Передача голоса — Z, текста — /radio.',
+    'Дальность в блоках — 1500 в ясную погоду, 800 в метель, 350 в WHITEOUT.'
+  ])
+  event.add(/^snowyspirit:sled_/, [
+    'Сундук занимает место пассажира. Волка подведи на поводке.',
+    'Для эвакуации нажми ПКМ с бинтом по пустым саням рядом с раненым.'
+  ])
+  event.add('simplytents:tent', 'Ставь на ровном месте. Под крышей меньше ветра, но нужен огонь.')
+  event.add(/^comforts:sleeping_bag_/, 'Отдых до 70 выносливости. Точка возрождения остаётся прежней.')
+  event.add('map_atlases:atlas', [
+    'Держи на панели. M — открыть, J — личная метка.',
+    'ПКМ по флагу — общая метка. Для расширения добавляй пустые карты.'
+  ])
+})

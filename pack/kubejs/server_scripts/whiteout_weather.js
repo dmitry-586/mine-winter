@@ -23,6 +23,7 @@ function nextSky(phase, gale) {
   }
 }
 
+const WinterRadio = Java.loadClass('net.tonicarter.walkietalkies.core.ServerConfig')
 const FrontTemp = Java.loadClass('com.momosoftworks.coldsweat.api.util.Temperature')
 const FrontWorld = Java.loadClass('com.momosoftworks.coldsweat.api.util.Temperature$Trait').WORLD
 const FrontModifier = Java.loadClass('com.momosoftworks.coldsweat.api.temperature.modifier.SimpleTempModifier')
@@ -64,6 +65,11 @@ function blocksWind(block) {
 
 function winterExposure(player, direction) {
   const feet = player.level.getBlock(player.blockPosition())
+  // Полотно пропускает часть ветра даже при закрытой крыше.
+  for (let height = 1; height <= 3; height++) {
+    let id = player.level.getBlock(player.blockPosition().above(height)).id
+    if (id === 'simplytents:tent' || id === 'simplytents:tent_roof_block') return 0.4
+  }
   const roof = !feet.up.canSeeSky
   for (let i = 1; i <= 5; i++) {
     let wall = feet.offset(direction.x * i, 0, direction.z * i)
@@ -97,6 +103,8 @@ ServerEvents.tick(event => {
   const sky = winterSky[phase]
   const snow = phase !== 'clear' && phase !== 'frost'
   const storm = phase === 'blizzard' || phase === 'whiteout'
+  // Один радиус для голоса по рации и /radio. Затухание считает сам мод.
+  WinterRadio.range = phase === 'whiteout' ? 350 : storm ? 800 : 1500
   if (level.isRaining() !== snow || level.isThundering() !== storm) {
     level.setWeatherParameters(0, 24000, snow, storm)
   }
@@ -111,7 +119,7 @@ ServerEvents.tick(event => {
       player.data.winterPhase = phase
       if (phase === 'warning') player.tell('§eМетель через ' + left + ' с. Найди укрытие и запасись топливом.')
       else if (phase === 'blizzard' && state.getBoolean('Gale')) player.tell('§cWHITEOUT через ' + left + ' с. Видимость упадёт до нескольких блоков.')
-      else player.setStatusMessage(sky.name)
+      else player.setStatusMessage(sky.name + (storm ? '  •  Рация до ' + WinterRadio.range + ' м' : ''))
     }
     let exposure = wind > 0 ? winterExposure(player, direction) : 1
     let forecast = phase + '/' + exposure

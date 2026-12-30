@@ -11,8 +11,9 @@ ServerEvents.highPriorityData(event => {
   function towerLoot(table) {
     const choices = [
       { type: 'minecraft:empty', weight: 60 },
-      entry('minecraft:stick', 5), entry('minecraft:charcoal', 4),
-      entry('minecraft:string', 3), entry('minecraft:flint', 3),
+      entry('minecraft:stick', 4), entry('minecraft:charcoal', 4),
+      entry('minecraft:string', 3), entry('minecraft:flint', 2),
+      entry('minecraft:redstone', 1), entry('minecraft:copper_ingot', 1),
       entry('hardcore_torches:unlit_torch', 3), entry('firstaid:plaster', 3),
       entry('minecraft:potato', 2), entry('minecraft:leather', 2),
       entry('kubejs:heater_coil', 4), entry('kubejs:heater_relay', 4),

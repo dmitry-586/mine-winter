@@ -11,3 +11,6 @@ key_key.map_atlases.place_pin:key.keyboard.j
 key_key.mute_microphone:key.keyboard.comma
 key_key.hide_icons:key.keyboard.period
 key_key.voice_chat_group:key.keyboard.grave.accent
+key_key.push_to_talk:key.keyboard.left.alt
+key_key.sophisticatedbackpacks.toggle_upgrade_1:key.keyboard.unknown
+key_key.curios.open.desc:key.keyboard.k

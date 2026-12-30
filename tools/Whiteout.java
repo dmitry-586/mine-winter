@@ -174,6 +174,7 @@ public class Whiteout {
     // Only pack files can become installation targets. Never extract arbitrary ZIP paths.
     static void checkName(String name) throws IOException {
         boolean allowed = name.matches("mods/[^/]+\\.jar|WHITEOUT\\.(json|jar)|TLauncherAdditional\\.json|options\\.txt")
+                || name.matches("defaultconfigs/(tinyinv|restrictedpickup|sophisticatedbackpacks)-server\\.toml")
                 || name.matches("config/.+\\.(toml|json|yaml|properties|txt)|kubejs/(data/.+\\.json|(?:startup_scripts|server_scripts|client_scripts)/.+\\.js)");
         if (!allowed || name.matches(".*[\\\\:*?\"<>|\\p{Cntrl}].*")) throw new IOException("Недопустимый путь " + name);
         for (String part : name.split("/")) {
@@ -231,7 +232,36 @@ public class Whiteout {
     }
 
     static boolean personal(String name) {
-        return name.equals("options.txt") || name.endsWith("/client.toml") || name.endsWith("-client.toml");
+        return name.equals("options.txt") || name.equals("config/walkietalkies-client.properties")
+                || name.endsWith("/client.toml") || name.endsWith("-client.toml");
+    }
+
+    // Change previous defaults once, keeping custom key bindings, tuner presets and later edits.
+    static String migrateSettings(String name, String settings) {
+        switch (name) {
+            case "config/coldsweat/client.toml":
+                return settings.replaceFirst("(?m)^([ \\t]*Celsius[ \\t]*=[ \\t]*)false\\b", "$1true");
+            case "config/walkietalkies-client.properties":
+                return settings.replaceFirst("(?m)^hud=top_left$", "hud=top_right")
+                        .replaceFirst("(?m)^microphone=hand$", "microphone=key");
+            case "config/map_atlases-client.toml":
+                return settings.replaceFirst("(?m)(^\\[minimap\\][^\\[]*?\\benabled *= *)true\\b", "$1false")
+                        .replaceAll("(?m)^(\\h*(coordinate_text|biome_text|draw_coordinates|draw_coordinates_pin) *= *)true\\b", "$1false");
+            case "options.txt":
+                String result = settings;
+                for (String[] row : new String[][] {
+                        {"push_to_talk", "unknown", "left.alt"},
+                        {"sophisticatedbackpacks.toggle_upgrade_1", "z", "unknown"},
+                        {"curios.open.desc", "g", "k"}}) {
+                    String prefix = "key_key." + row[0] + ":";
+                    String binding = prefix + "key.keyboard." + row[2];
+                    if (!result.contains(prefix)) result += (result.endsWith("\n") ? "" : "\n") + binding + "\n";
+                    else result = result.replaceFirst("(?m)^" + java.util.regex.Pattern.quote(prefix + "key.keyboard." + row[1]) + "$", binding);
+                }
+                return result;
+            default:
+                return settings;
+        }
     }
 
     static String sync(Path profile, Path temp, Path work, InputStream source) throws Exception {
@@ -254,12 +284,10 @@ public class Whiteout {
         List<String[]> queue = new ArrayList<>();
         for (String name : wanted.keySet()) {
             Path installed = target(profile, name);
-            // Migrate only the unit once. Preserve all other client preferences and later user choices.
-            boolean units = name.equals("config/coldsweat/client.toml");
-            if (!personal(name) || units) next.add(name + "\t" + wanted.get(name));
-            if (units && !old.containsKey(name) && exists(installed)) {
+            next.add(name + "\t" + wanted.get(name));
+            if (personal(name) && !old.containsKey(name) && exists(installed)) {
                 String settings = new String(readAllBytes(installed), UTF_8);
-                String migrated = settings.replaceFirst("(?m)^([ \\t]*Celsius[ \\t]*=[ \\t]*)false\\b", "$1true");
+                String migrated = migrateSettings(name, settings);
                 if (!settings.equals(migrated)) {
                     write(stage.resolve(name), migrated.getBytes(UTF_8));
                     replace.add(name);
@@ -414,7 +442,7 @@ public class Whiteout {
         status("Проверяю доступ к Minecraft");
         OUT.println(root);
         checkWrite(exists(profile) ? profile : root.resolve("versions"));
-        for (String name : Arrays.asList("mods","config","kubejs")) {
+        for (String name : Arrays.asList("mods","config","defaultconfigs","kubejs")) {
             Path dir = profile.resolve(name);
             if (isSymbolicLink(dir) || (exists(dir) && !dir.toRealPath().startsWith(profile)))
                 throw new IOException("Проверь путь " + dir);

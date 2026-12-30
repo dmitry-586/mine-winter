@@ -1,0 +1,19 @@
+{
+  "structures": [
+    { "structure": "forsaken:homes/turf", "weight": 1 },
+    { "structure": "forsaken:homes/snowy", "weight": 1 },
+    { "structure": "forsaken:homes/spruce", "weight": 1 },
+    { "structure": "forsaken:homes/oak", "weight": 1 }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 36,
+    "separation": 18,
+    "spread_type": "triangular",
+    "salt": 1325748965,
+    "exclusion_zone": {
+      "other_set": "watchtower_building:abandoned_watchtower",
+      "chunk_count": 10
+    }
+  }
+}

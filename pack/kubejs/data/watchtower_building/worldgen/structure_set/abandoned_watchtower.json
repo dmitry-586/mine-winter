@@ -1,0 +1,19 @@
+{
+  "structures": [
+    {
+      "structure": "watchtower_building:abandoned_watchtower",
+      "weight": 2
+    },
+    {
+      "structure": "watchtower_building:fresh_watchtower",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 56,
+    "separation": 24,
+    "spread_type": "triangular",
+    "salt": 1416445091
+  }
+}

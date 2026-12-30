@@ -1343,30 +1343,6 @@
         },
         {
           "stateGameElement": "active",
-          "id": 1107833,
-          "name": "Snowy Tents",
-          "favorite": false,
-          "version": {
-            "id": 5748263,
-            "updateDate": 1727045862000,
-            "metadata": {
-              "sha1": "0e83d7d904589c856a03c6da1c7a90aa77035f38",
-              "size": 11457,
-              "path": "mods/snowy_tents-1.0.0 forge 1.20.1.jar",
-              "url": "/mods/1107833/5748263/snowy_tents-1.0.0%20forge%201.20.1.jar"
-            },
-            "available": false,
-            "remove": false
-          },
-          "userInstall": false,
-          "populateStatus": false,
-          "available": false,
-          "parser": false,
-          "notExists": false,
-          "totalComments": 0
-        },
-        {
-          "stateGameElement": "active",
           "id": 416089,
           "name": "Simple Voice Chat",
           "author": "henkelmax",
@@ -1706,151 +1682,6 @@
           "notExists": false,
           "totalComments": 0,
           "adult": false
-        },
-        {
-          "stateGameElement": "active",
-          "id": 1320614,
-          "name": "Abandoned Cabins (Regular Cabins too)",
-          "author": "MasterOWS",
-          "linkProject": "https://www.curseforge.com/minecraft/mc-mods/abandoned-cabins-regular-cabins-too",
-          "favorite": false,
-          "categories": [
-            {
-              "id": 27,
-              "name": "world_structures",
-              "shortName": "structures",
-              "nesting": 0
-            },
-            {
-              "id": 29,
-              "name": "world_gen",
-              "shortName": "world",
-              "nesting": 0
-            }
-          ],
-          "picture": 1182356,
-          "pictures": [
-            1581244,
-            1581245
-          ],
-          "lanName": "abandoned-cabins-regular-cabins-too",
-          "version": {
-            "id": 9242764,
-            "name": "abandoned_cabins-1.3-forge-1.20.1",
-            "updateDate": 1792337577000,
-            "type": "release",
-            "gameVersionsDTO": [
-              {
-                "id": 46,
-                "name": "1.20.1"
-              }
-            ],
-            "metadata": {
-              "sha1": "af76fb90fabd3ae4939832a12a6338245ded563c",
-              "size": 1222526,
-              "path": "mods/abandoned_cabins-1.3-forge-1.20.1.jar",
-              "url": "/mods/1320614/9242764/abandoned_cabins-1.3-forge-1.20.1.jar"
-            },
-            "installed": 394,
-            "available": false,
-            "remove": false,
-            "minecraftVersionTypes": [
-              {
-                "id": 1,
-                "name": "forge"
-              }
-            ]
-          },
-          "popularity": 1,
-          "downloadMonth": 0,
-          "userInstall": false,
-          "populateStatus": false,
-          "dependencies": [],
-          "lastGameVersion": {
-            "id": 57,
-            "name": "1.21.4"
-          },
-          "updated": 1792270800000,
-          "update": 1792270800000,
-          "downloadALL": 4741,
-          "available": true,
-          "parser": true,
-          "notExists": false,
-          "totalComments": 0
-        },
-        {
-          "stateGameElement": "active",
-          "id": 1279039,
-          "name": "Cozy Cabins and Cottages",
-          "author": "mooredesign13",
-          "linkProject": "https://www.curseforge.com/minecraft/mc-mods/cozy-cabins-and-cottages",
-          "favorite": false,
-          "categories": [
-            {
-              "id": 27,
-              "name": "world_structures",
-              "shortName": "structures",
-              "nesting": 0
-            }
-          ],
-          "picture": 1138314,
-          "pictures": [
-            1142784,
-            1142776,
-            1142779,
-            1142783,
-            1142778,
-            1142777,
-            1142775,
-            1142781,
-            1142782,
-            1142780,
-            1142785
-          ],
-          "lanName": "cozy-cabins-and-cottages",
-          "version": {
-            "id": 6609316,
-            "name": "cozy_cabins_and_cottages-1.0.0-forge-1.20.1",
-            "updateDate": 1748904666000,
-            "type": "release",
-            "gameVersionsDTO": [
-              {
-                "id": 46,
-                "name": "1.20.1"
-              }
-            ],
-            "metadata": {
-              "sha1": "cef2907ca71509af8300e9936b92a96af56799be",
-              "size": 1687186,
-              "path": "mods/cozy_cabins_and_cottages-1.0.0-forge-1.20.1.jar",
-              "url": "/mods/1279039/6609316/cozy_cabins_and_cottages-1.0.0-forge-1.20.1.jar"
-            },
-            "installed": 1285,
-            "available": false,
-            "remove": false,
-            "minecraftVersionTypes": [
-              {
-                "id": 1,
-                "name": "forge"
-              }
-            ]
-          },
-          "popularity": 1,
-          "downloadMonth": 0,
-          "userInstall": false,
-          "populateStatus": false,
-          "dependencies": [],
-          "lastGameVersion": {
-            "id": 53,
-            "name": "1.21.1"
-          },
-          "updated": 1748811600000,
-          "update": 1748811600000,
-          "downloadALL": 1747,
-          "available": true,
-          "parser": true,
-          "notExists": false,
-          "totalComments": 0
         },
         {
           "stateGameElement": "active",
@@ -2997,6 +2828,42 @@
           "parser": false,
           "notExists": false,
           "totalComments": 0
+        },
+        {
+          "id": -10117721,
+          "name": "Abandoned Watchtowers",
+          "userInstall": true,
+          "stateGameElement": "active",
+          "favorite": false,
+          "linkProject": "https://modrinth.com/datapack/abandoned-watchtowers",
+          "version": {
+            "id": -10117722,
+            "name": "7.2",
+            "metadata": {
+              "path": "mods/watchtower_building-7.2-forge-1.20.1.jar",
+              "sha1": "c5841ac4e3828ea5c357e924032769a560734f51",
+              "size": 805306,
+              "url": "https://cdn.modrinth.com/data/XaDXUYLc/versions/QXgAkPGj/watchtower_building-7.2-forge-1.20.1.jar"
+            }
+          }
+        },
+        {
+          "id": -10117723,
+          "name": "STRAYED FATES: Forsaken",
+          "userInstall": true,
+          "stateGameElement": "active",
+          "favorite": false,
+          "linkProject": "https://modrinth.com/mod/strayed-fates-forsaken",
+          "version": {
+            "id": -10117724,
+            "name": "1.1.3.2",
+            "metadata": {
+              "path": "mods/strayed-fates-forsaken-v1.1.3.2.jar",
+              "sha1": "87d40513a2b39ceb0a8654f9ff1a2d7d305f3eee",
+              "size": 2455372,
+              "url": "https://cdn.modrinth.com/data/3GGOgUqD/versions/XScJRlAB/strayed-fates-forsaken-v1.1.3.2.jar"
+            }
+          }
         }
       ],
       "resourcePacks": [],

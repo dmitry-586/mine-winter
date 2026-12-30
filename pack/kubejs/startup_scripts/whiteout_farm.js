@@ -18,7 +18,7 @@ ItemEvents.modification(event => {
 })
 
 const winterCrops = [
-  'minecraft:wheat', 'minecraft:carrots', 'minecraft:potatoes', 'minecraft:beetroots',
+  'minecraft:wheat', 'minecraft:carrots', 'minecraft:potatoes', 'minecraft:beetroots', 'minecraft:sweet_berry_bush',
   'minecraft:pumpkin_stem', 'minecraft:melon_stem', 'farmersdelight:cabbages',
   'farmersdelight:onions', 'farmersdelight:budding_tomatoes', 'farmersdelight:tomatoes',
   'farmersdelight:rice', 'farmersdelight:rice_panicles'

@@ -24,3 +24,11 @@ ServerEvents.recipes(event => {
   pot('duck_soup', ['naturalist:duck', 'minecraft:carrot', '#forge:salad_ingredients', '#forge:vegetables'], 'chicken_soup')
   pot('fillet_stew', ['aquaculture:fish_fillet_raw', 'farmersdelight:tomato_sauce', '#forge:crops/onion'], 'fish_stew')
 })
+
+// 1200 игровых секунд в сутках. Каждые 4 единицы истощения расходуют 1 очко сытости.
+// Штатный расход сначала тратит насыщение. Вышедшие из игры ничего не теряют.
+PlayerEvents.tick(event => {
+  const player = event.player
+  if (player.age % 20 !== 0 || !player.isAlive() || player.isCreative() || player.isSpectator()) return
+  if (player.level.getDifficulty().getId() !== 0) player.causeFoodExhaustion(4 * 8 / 1200)
+})

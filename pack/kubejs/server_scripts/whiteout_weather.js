@@ -10,12 +10,28 @@ const winterSky = {
   easing:   { min: 90, max: 150, cold: 2, wind: 1, name: 'Буря стихает' }
 }
 
-function nextSky(phase, gale) {
+// Один календарь на сохранение. В старом мире отсчёт начинается с установки.
+// Игровые тики идут и во сне Somnia, перевод часов командой их не меняет.
+const winterStages = [
+  { name: 'Первые морозы', clear: 1, storm: 1, risk: 0.58, gale: 0.32 },
+  { name: 'Затяжные метели', clear: 0.7, storm: 2, risk: 0.82, gale: 0.55 },
+  { name: 'Скудная охота', clear: 0.85, storm: 1.35, risk: 0.62, gale: 0.4 },
+  { name: 'Глубокий мороз', clear: 0.75, storm: 1.7, risk: 0.75, gale: 0.5 }
+]
+
+global.winterDay = server => {
+  const root = server.persistentData
+  const now = server.overworld().time
+  if (!root.contains('WhiteoutWinterStart')) root.putLong('WhiteoutWinterStart', now)
+  return 1 + Math.floor(Math.max(0, now - root.getLong('WhiteoutWinterStart')) / 24000)
+}
+
+function nextSky(phase, gale, stage) {
   switch (phase) {
     case 'clear': return Math.random() < 0.22 ? 'frost' : 'light'
     case 'frost': return 'light'
     case 'light': return Math.random() < 0.8 ? 'snow' : 'clear'
-    case 'snow': return Math.random() < 0.58 ? 'warning' : 'easing'
+    case 'snow': return Math.random() < stage.risk ? 'warning' : 'easing'
     case 'warning': return 'blizzard'
     case 'blizzard': return gale ? 'whiteout' : 'easing'
     case 'whiteout': return 'easing'
@@ -86,15 +102,22 @@ ServerEvents.tick(event => {
   const now = level.time
   if (now % 20 !== 0) return
   const root = server.persistentData
+  const day = global.winterDay(server)
+  const stage = winterStages[Math.min(3, Math.floor((day - 1) / 7))]
+  // К концу третьей недели до −9 °C даже под землёй. Затем ещё до −3 °C к полуночи.
+  const midnight = Math.max(0, 1 - Math.abs(level.getDayTime() % 24000 - 18000) / 6000)
+  const seasonal = Math.round(Math.min(9, (day - 1) * 0.45) * 10) / 10 + (day >= 22 ? 3 * midnight : 0)
   const state = root.getCompound('WhiteoutWeather')
   let phase = state.getString('Phase')
   if (!winterSky[phase] || now >= state.getLong('End')) {
     let previous = winterSky[phase] || winterSky.clear
-    phase = nextSky(phase, state.getBoolean('Gale'))
+    phase = nextSky(phase, state.getBoolean('Gale'), stage)
     if (phase === 'light') state.putInt('Direction', Math.floor(Math.random() * 4))
-    if (phase === 'warning') state.putBoolean('Gale', Math.random() < 0.32)
+    if (phase === 'warning') state.putBoolean('Gale', Math.random() < stage.gale)
     let sky = winterSky[phase]
     let duration = sky.min + Math.floor(Math.random() * (sky.max - sky.min + 1))
+    if (phase === 'clear') duration = Math.round(duration * stage.clear)
+    if (phase === 'blizzard' || phase === 'whiteout') duration = Math.round(duration * stage.storm)
     state.putString('Phase', phase)
     state.putLong('Start', now)
     state.putLong('End', now + duration * 20)
@@ -136,7 +159,11 @@ ServerEvents.tick(event => {
           'Ветер ' + direction.from + '  −' + extra + ' °C')
       }
       player.data.windCover = wind >= 3 ? exposure : -1
-      applyFront(player, cold + extra - houseHeat(player, now))
+      applyFront(player, cold + extra + seasonal - houseHeat(player, now))
+    }
+    if (player.data.winterDay !== day && !player.isSleeping()) {
+      player.data.winterDay = day
+      player.setStatusMessage('День ' + day + '  •  ' + stage.name + '  ·  ' + sky.name)
     }
   })
 })

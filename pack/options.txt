@@ -1,7 +1,7 @@
 version:3465
 fullscreen:false
 renderDistance:8
-simulationDistance:12
+simulationDistance:6
 guiScale:3
 maxFps:120
 lang:ru_ru

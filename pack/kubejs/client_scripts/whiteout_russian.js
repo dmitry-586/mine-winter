@@ -17,11 +17,15 @@ ClientEvents.lang('ru_ru', event => {
   })
 
   names('firstaid.gui.', {
+    left_arm: 'Л. рука', right_arm: 'П. рука', left_leg: 'Л. нога', right_leg: 'П. нога',
+    left_foot: 'Л. стопа', right_foot: 'П. стопа',
     crawl_hint: 'Можно медленно ползти', prompt_action_execute: 'добить', prompt_action_rescue: 'спасти',
     execute_progress: 'Добивание %s из %s с', execute_other: 'Ты добил игрока %s.', execute_received: 'Тебя добил %s.',
     healing_progress: 'Лечение %s из %s с', healing_prompt_title: 'Обработать рану',
     healing_prompt_detail: 'Удерживай %1$s в течение %3$s с. Место травмы — %2$s.',
-    healing_selection_cleared: 'Выбери часть тела ещё раз.', healthscreen: 'Травмы и лечение',
+    healing_selection_cleared: 'Выбери часть тела ещё раз.',
+    // Заголовок попадает на голову модели. Пустую строку KubeJS не принимает.
+    healthscreen: '\u200b',
     medicine_progress: '%1$s · %2$s из %3$s с', medicine_prompt_title: 'Применить лекарство',
     medicine_prompt_detail: '%2$s · удерживай %1$s в течение %3$s с.',
     tutorial: 'Первая помощь', unconscious_hint: 'Пока ты без сознания, осмотреть травмы нельзя.',

@@ -4,7 +4,7 @@ JEIEvents.hideItems(event => {
 })
 
 ItemEvents.tooltip(event => {
-  event.add('notreepunching:flint_knife', 'Режет волокна, разделывает туши и рыбу. Подходит для разделочной доски.')
+  event.add('notreepunching:flint_knife', 'Разделывает рыбу и туши в сетке и на доске.')
   event.add('farmersdelight:cooking_pot', 'Поставь над горящим костром. Добавь ингредиенты и пустую миску.')
 })
 
@@ -12,11 +12,11 @@ ItemEvents.tooltip(event => {
   function hint(items, text) {
     items.forEach(item => event.add(item, text))
   }
-  hint(['kubejs:deer_carcass', 'kubejs:boar_carcass'], 'Нож в сетке крафта даёт 1 мясо. На доске получишь 2 мяса и кость.')
-  event.add('kubejs:duck_carcass', 'Разделай ножом. На доске дополнительно получишь кость.')
+  hint(['kubejs:deer_carcass', 'kubejs:boar_carcass'], 'Нож → 1 мясо. Доска → 2 мяса и кость.')
+  event.add('kubejs:duck_carcass', 'Разделай ножом. На доске получишь и кость.')
   hint(['butchersdelight:dead_cow', 'butchersdelight:deadpig', 'butchersdelight:deadsheep', 'butchersdelight:deadgoat'],
     'Туша и нож в сетке крафта дают 2 мяса. Для полной разделки подвесь на крюк.')
-  event.add('kubejs:snow_bowl', 'До нагрева добавь кость для бульона или сладкие ягоды для настоя.')
+  event.add('kubejs:snow_bowl', 'Добавь кость для бульона или ягоды для настоя.')
   Object.keys(global.mealHeat).forEach(id => {
     event.add(id, 'Восстанавливает 4 ед. воды и согревает ' + global.mealHeat[id] + ' с.')
   })

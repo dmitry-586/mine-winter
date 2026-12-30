@@ -39,7 +39,7 @@ function syncRole(player) {
 PlayerEvents.loggedIn(event => syncRole(event.player))
 PlayerEvents.respawned(event => syncRole(event.player))
 PlayerEvents.tick(event => {
-  if (event.player.age % 10 === 0) syncRole(event.player)
+  if (!event.player.data.whiteoutRole && event.player.age % 10 === 0) syncRole(event.player)
 })
 
 ItemEvents.crafted('firstaid:bandage', event => {

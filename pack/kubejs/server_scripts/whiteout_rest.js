@@ -61,6 +61,7 @@ function releaseObserver(id) {
 
 ServerEvents.tick(event => {
   const players = event.server.overworld().players
+  if (players.size() < 2 && !winterObservers.size) return
   let sleeping = false
   players.forEach(player => {
     if (player.isAlive() && !player.isSpectator() && player.isSleeping()) sleeping = true

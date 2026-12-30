@@ -53,6 +53,12 @@ ForgeEvents.onEvent('net.minecraftforge.event.entity.living.MobSpawnEvent$Finali
   if (event.isSpawnCancelled() || String(event.spawnType) !== 'NATURAL') return
   const mob = event.entity
   if (!winterThreats.includes(mob.type)) return
+  // В первые сумерки у лагеря встречаются одиночки. Глубокие пещеры остаются опасны.
+  const firstNight = mob.y >= 60 && global.winterDay(mob.level.server) === 1
+  if (firstNight && mob.type === 'minecraft:stray') {
+    event.setSpawnCancelled(true)
+    return
+  }
   const nearby = mob.level.getEntitiesOfClass(winterMonster, mob.boundingBox.inflate(10, 4, 10))
-  if (nearby.size() >= 3) event.setSpawnCancelled(true)
+  if (nearby.size() >= (firstNight ? 1 : 3)) event.setSpawnCancelled(true)
 })

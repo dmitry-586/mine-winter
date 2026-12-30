@@ -12,6 +12,7 @@ backups/
 runtime/
 libraries/
 assets/
+!pack/kubejs/assets/
 crash-reports/
 servers.dat*
 launcher_profiles.json

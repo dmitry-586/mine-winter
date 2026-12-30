@@ -1,7 +1,6 @@
 ItemEvents.tooltip(event => {
-  event.add('kubejs:heater_coil', 'Деталь грелки. Ищи в бочках наверху лесных вышек.')
-  event.add('kubejs:heater_relay', 'Деталь грелки. Ищи в бочках наверху лесных вышек.')
-  event.add('kubejs:heater_case', 'Деталь грелки. Ищи в бочках наверху лесных вышек.')
-  event.add('kubejs:field_heater', 'Соедини с углём или древесным углём в сетке крафта.')
-  event.add('kubejs:charged_heater', 'ПКМ в воздухе даёт тепло на 90 секунд. После использования заправь заново.')
+  event.add(['kubejs:heater_coil', 'kubejs:heater_relay', 'kubejs:heater_case'],
+    'Деталь грелки из бочек на лесных вышках.')
+  event.add('kubejs:field_heater', 'Для заправки добавь любой уголь в сетке.')
+  event.add('kubejs:charged_heater', ['ПКМ в воздухе — тепло на 90 секунд.', 'Потом заправь углём.'])
 })

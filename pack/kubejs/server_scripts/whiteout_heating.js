@@ -69,8 +69,13 @@ global.ductHeat = (level, pos) => {
 function houseHeat(player, now) {
   const level = player.level
   const pos = player.blockPosition()
-  const room = WinterRooms.analyze(level, pos)
   const heated = player.hasEffect('cold_sweat:warmth')
+  // Под открытым небом нет закрытой комнаты. При Warmth всё ещё нужен расчёт потерь из трубы.
+  if (!heated && level.canSeeSky(pos)) {
+    heatLoss(player, 0)
+    return 0
+  }
+  const room = WinterRooms.analyze(level, pos)
   const central = heated ? global.ductHeat(level, pos) : 0
   const sealed = room.enclosed() && room.openingCount() === 0
   // Room Climate принимает свет через стекло за отверстия в крыше.

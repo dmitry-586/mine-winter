@@ -10,6 +10,8 @@ on:
       - tools/windows.cmd
       - installer.sha256
       - tools/build.py
+      - tools/slots/**
+      - pack/kubejs/assets/**
       - WHITEOUT-Update.jar
       - tools/Whiteout.java
       - tools/FolderPickerTest.java
@@ -185,7 +187,12 @@ jobs:
             if ($LASTEXITCODE) { throw "$launcher failed" }
             if (!(Test-Path "$game\kubejs\server_scripts\whiteout_guide.js") -or
                 !(Test-Path "$game\kubejs\startup_scripts\whiteout_menu.js")) { throw 'Missing guide or role menu' }
-            $expected = if ($mist) { $base + 2 } else { $base }
+            $expected = if ($mist) { $base + 3 } else { $base + 1 }
+            if (!(Test-Path "$game\mods\whiteout-slots.jar")) { throw 'Missing JEI integration' }
+            Get-ChildItem "$env:GITHUB_WORKSPACE/pack/kubejs/assets/kubejs/textures/item/*.png" | ForEach-Object {
+              $installed = Join-Path "$game\kubejs\assets\kubejs\textures\item" $_.Name
+              if ((Get-FileHash $installed).Hash -ne (Get-FileHash $_).Hash) { throw "Missing or damaged icon $installed" }
+            }
             if (@(Get-ChildItem "$game\mods\*.jar").Count -ne $expected) { throw 'Wrong mod count' }
             foreach ($file in $graphics) {
               $path = Join-Path $game $file.name
@@ -210,3 +217,50 @@ jobs:
           if ((Get-Content $preset) -notcontains '# personal' -or
               (Get-Content "$game\options.txt") -notcontains 'key_key.jump:key.keyboard.j' -or
               (Get-Content "$game\saves\Test\level.dat") -ne 'test') { throw 'Personal data lost' }
+
+  upgrade:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: 5563e415a8eb1984cb52ca075bd5fa4f47f37159
+          persist-credentials: false
+      - name: Upgrade an existing Light profile with the previous Update.cmd
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:JAVA_HOME = $env:JAVA_HOME_17_X64
+          $env:JAVA_TOOL_OPTIONS = '-Djava.awt.headless=true'
+          $env:APPDATA = "$env:RUNNER_TEMP\Старая сборка\Roaming"
+          $env:LOCALAPPDATA = "$env:RUNNER_TEMP\Старая сборка\Local"
+          $root = "$env:APPDATA\.minecraft"
+          $game = "$root\versions\WHITEOUT"
+          New-Item -ItemType Directory -Force "$root\versions" | Out-Null
+          & "$env:JAVA_HOME\bin\jar.exe" xf WHITEOUT-Update.jar bootstrap.zip
+          if ($LASTEXITCODE) { throw 'Cannot extract previous pack' }
+          & "$env:JAVA_HOME\bin\java.exe" -jar WHITEOUT-Update.jar --cli --archive bootstrap.zip --no-shaders
+          if ($LASTEXITCODE -or @(Get-ChildItem "$game\mods\*.jar").Count -ne 73) { throw 'Previous Light install failed' }
+
+          New-Item -ItemType Directory -Force "$game\saves\Мир друзей\region" | Out-Null
+          Set-Content "$game\saves\Мир друзей\level.dat" 'level'
+          Set-Content "$game\saves\Мир друзей\region\r.0.0.mca" 'region'
+          Set-Content "$game\servers.dat" 'friends'
+          Add-Content "$game\options.txt" 'key_key.jump:key.keyboard.j'
+          Set-Content "$game\config\somnia-client.toml" '[fatigue]', 'displayETASleep = "RIGHT"'
+          $personal = Get-FileHash "$game\saves\Мир друзей\level.dat", "$game\saves\Мир друзей\region\r.0.0.mca", "$game\servers.dat", "$game\options.txt", "$game\config\somnia-client.toml"
+          $old = Get-ChildItem "$game\mods\*.jar" | Get-FileHash
+          & cmd.exe /d /c 'Update.cmd <nul'
+          if ($LASTEXITCODE) { throw 'Upgrade failed' }
+          if (!(Test-Path "$game\config\whiteout-lite.txt") -or
+              !(Test-Path "$game\mods\whiteout-slots.jar") -or
+              @(Get-ChildItem "$game\mods\*.jar").Count -ne 70) { throw 'Unexpected Light profile' }
+          $removed = @($old | Where-Object { !(Test-Path -LiteralPath $_.Path) })
+          $backups = Get-ChildItem "$root\.whiteout\backups\*\mods\*.jar" | Get-FileHash
+          if ($removed.Count -ne 4) { throw 'Wrong number of retired mods' }
+          foreach ($item in $removed) {
+            if ($item.Hash -notin $backups.Hash) { throw "Missing backup of $($item.Path)" }
+          }
+          foreach ($item in $personal) {
+            if ((Get-FileHash -LiteralPath $item.Path).Hash -ne $item.Hash) { throw "Changed $($item.Path)" }
+          }

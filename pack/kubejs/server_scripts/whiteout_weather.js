@@ -19,11 +19,36 @@ const winterStages = [
   { name: 'Глубокий мороз', clear: 0.75, storm: 1.7, risk: 0.75, gale: 0.5 }
 ]
 
-global.winterDay = server => {
+function winterAge(server) {
   const root = server.persistentData
   const now = server.overworld().time
   if (!root.contains('WhiteoutWinterStart')) root.putLong('WhiteoutWinterStart', now)
-  return 1 + Math.floor(Math.max(0, now - root.getLong('WhiteoutWinterStart')) / 24000)
+  return Math.max(0, now - root.getLong('WhiteoutWinterStart'))
+}
+
+global.winterDay = server => 1 + Math.floor(winterAge(server) / 24000)
+
+// Общие первые двое суток. Замедляем набор температуры, не подменяя
+// показания термометра, тепло одежды и восстановление у огня.
+const FrontRate = Java.loadClass('com.momosoftworks.coldsweat.api.util.Temperature$Trait').RATE
+const FrontMultiply = Java.loadClass('com.momosoftworks.coldsweat.api.temperature.modifier.SimpleTempModifier$Operation').MULTIPLY
+
+function easeStart(player, age) {
+  if (age >= 48000) return
+  const factor = age < 7200 ? 0.1 : 0.1 + 0.9 * (age - 7200) / 40800
+  let current = null
+  FrontTemp.getModifiers(player, FrontRate).forEach(mod => {
+    if (mod.getNBT().getBoolean('WhiteoutStart')) current = mod
+  })
+  if (!current) {
+    current = new FrontModifier(factor, FrontMultiply)
+    current.getNBT().putBoolean('WhiteoutStart', true)
+    current.expires(80)
+    FrontTemp.addModifier(player, current, FrontRate, FrontLast)
+  } else {
+    current.setTicksExisted(0)
+    if (current.getTemperature() !== factor) current.setTemperature(factor)
+  }
 }
 
 function nextSky(phase, gale, stage) {
@@ -102,7 +127,8 @@ ServerEvents.tick(event => {
   const now = level.time
   if (now % 20 !== 0) return
   const root = server.persistentData
-  const day = global.winterDay(server)
+  const age = winterAge(server)
+  const day = 1 + Math.floor(age / 24000)
   const stage = winterStages[Math.min(3, Math.floor((day - 1) / 7))]
   // К концу третьей недели до −9 °C даже под землёй. Затем ещё до −3 °C к полуночи.
   const midnight = Math.max(0, 1 - Math.abs(level.getDayTime() % 24000 - 18000) / 6000)
@@ -112,6 +138,7 @@ ServerEvents.tick(event => {
   if (!winterSky[phase] || now >= state.getLong('End')) {
     let previous = winterSky[phase] || winterSky.clear
     phase = nextSky(phase, state.getBoolean('Gale'), stage)
+    if (day === 1 && (phase === 'frost' || phase === 'warning')) phase = phase === 'frost' ? 'light' : 'easing'
     if (phase === 'light') state.putInt('Direction', Math.floor(Math.random() * 4))
     if (phase === 'warning') state.putBoolean('Gale', Math.random() < stage.gale)
     let sky = winterSky[phase]
@@ -148,10 +175,16 @@ ServerEvents.tick(event => {
     }
     const survival = !player.isCreative() && !player.isSpectator()
     const extra = Math.round(wind * exposure * 10) / 10
-    if (survival) applyFront(player, cold + extra + seasonal - houseHeat(player, now))
+    if (survival) {
+      easeStart(player, age)
+      applyFront(player, cold + extra + seasonal - houseHeat(player, now))
+    }
 
     // Не тратим предупреждение во сне. После пробуждения показываем текущую погоду.
     if (player.isSleeping()) return
+    if (survival && day === 1 && age >= 7200 && age < 7220) {
+      player.tell('§eК вечеру холодает. Разожги костёр и запасись дровами.')
+    }
     const changed = player.data.winterPhase !== phase
     const newDay = player.data.winterDay !== day
     const gale = phase === 'blizzard' && state.getBoolean('Gale')

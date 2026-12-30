@@ -1,0 +1,9 @@
+modLoader="lowcodefml"
+loaderVersion="[47,)"
+license="All rights reserved"
+
+[[mods]]
+modId="whiteout_slots"
+version="1.0"
+displayName="WHITEOUT • JEI + TinyInv"
+displayTest="IGNORE_ALL_VERSION"

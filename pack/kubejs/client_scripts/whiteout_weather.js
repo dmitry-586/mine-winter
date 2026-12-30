@@ -60,10 +60,12 @@ ClientEvents.tick(() => {
   const target = scene[0] ? Math.min(1, scene[0] / range) : 1
   const fog = winterConfig.fogDensity.getAsFloat()
   const step = Math.min(0.012, 1 / range)
-  winterConfig.fogDensity.set(fog + Math.max(-step, Math.min(step, target - fog)))
+  if (Math.abs(target - fog) > 0.00001) {
+    winterConfig.fogDensity.set(fog + Math.max(-step, Math.min(step, target - fog)))
+  }
   if (visualAge % 10 === 0) {
     let flakes = winterConfig.snowDensity.getAsInt()
-    winterConfig.snowDensity.set(flakes + Math.sign(scene[1] - flakes))
+    if (flakes !== scene[1]) winterConfig.snowDensity.set(flakes + Math.sign(scene[1] - flakes))
   }
   if (gustDelay > 0) gustDelay--
   if (volume > 0 && originalWinter.wind && gustDelay === 0 && Client.player) {

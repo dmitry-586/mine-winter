@@ -11,6 +11,20 @@ ServerEvents.recipes(event => {
   event.replaceInput({ id: 'hardcore_torches:fire_starter' }, 'minecraft:string', '#notreepunching:string')
   event.replaceInput({ id: 'firstaid:bandage' }, 'minecraft:string', '#notreepunching:string')
 
+  event.shapeless('firstaid:plaster', [
+    'minecraft:paper', 'notreepunching:plant_string', 'notreepunching:plant_string'
+  ]).id('whiteout:field_plaster')
+
+  // Одинарная миска для первого привала. На верстаке выгоднее делать сразу четыре.
+  event.custom({
+    type: 'notreepunching:tool_damaging_shapeless',
+    recipe: {
+      type: 'minecraft:crafting_shapeless',
+      ingredients: [{ tag: 'minecraft:planks' }, { tag: 'notreepunching:knives' }],
+      result: { item: 'minecraft:bowl' }
+    }
+  }).id('whiteout:carve_bowl')
+
   event.shapeless('kubejs:snow_bowl', ['minecraft:bowl', 'minecraft:snowball'])
   event.campfireCooking('kubejs:boiled_water', 'kubejs:snow_bowl').cookingTime(300)
   event.smelting('kubejs:boiled_water', 'kubejs:snow_bowl').cookingTime(300)
@@ -44,8 +58,8 @@ BlockEvents.rightClicked('hardcore_torches:hardcore_campfire', event => {
 
 // У заснеженных вариантов Primal Winter нет разрешений обычной земли и гравия.
 ServerEvents.tags('block', event => {
-  const ground = ['primalwinter:snowy_dirt', 'primalwinter:snowy_coarse_dirt', 'primalwinter:snowy_gravel']
-  event.add('notreepunching:always_breakable', ground)
+  const ground = ['primalwinter:snowy_dirt', 'primalwinter:snowy_coarse_dirt', 'primalwinter:snowy_gravel', 'primalwinter:snowy_sand']
+  event.add('notreepunching:always_breakable', ground.concat(['minecraft:ice']))
   event.add('notreepunching:always_drops', ground)
 })
 

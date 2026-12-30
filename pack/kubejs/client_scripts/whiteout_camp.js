@@ -1,6 +1,8 @@
 JEIEvents.hideItems(event => {
   event.hide('notreepunching:fire_starter')
   event.hide('minecraft:campfire')
+  event.hide('tinyinv:fake_item')
+  event.hide('firstaid:defibrillator')
   event.hide(/^decorative_blocks:(soul_)?(chandelier|brazier)$/)
   event.hide(/^mcwbridges:bridge_(torch|lantern)$/)
 })
@@ -8,14 +10,18 @@ JEIEvents.hideItems(event => {
 ItemEvents.tooltip(event => {
   event.addAdvanced('hardcore_torches:fire_starter', (stack, advanced, lines) => {
     lines.removeIf(line => line.getString() === 'Has a chance to fail')
-    lines.add(1, Text.gray('Сначала подложи топливо. Зажми ПКМ на костре для розжига.'))
+    lines.add(1, Text.gray('Добавь топливо и зажми ПКМ на костре.'))
   })
   event.add('hardcore_torches:unlit_campfire', [
     'ПКМ с бревном, палкой или углём добавляет топливо.',
     'ПКМ пустой рукой показывает, на сколько его хватит.',
     'Миска + снежок → миска со снегом. Нагрей её на огне.'
   ])
-  event.add('firstaid:bandage', 'Для спасения напарника держи бинт в руке и зажми Shift рядом с ним на 8 секунд.')
+  event.add(['firstaid:bandage', 'firstaid:plaster'], [
+    'ПКМ — выбрать рану.',
+    'Для спасения держи в руке и зажми',
+    'Shift рядом с другом на 8 секунд.'
+  ])
 })
 
 // Штатная памятка First Aid обещает мгновенную смерть и спасение тотемом.
@@ -51,7 +57,7 @@ ClientEvents.lang('ru_ru', event => {
 })
 
 ItemEvents.tooltip(event => {
-  event.add(['minecraft:dirt', 'minecraft:coarse_dirt'], 'Четыре блока земли в сетке 2×2 дают два осколка кремня.')
-  event.add('notreepunching:flint_knife', 'Положи рядом с палкой в сетке. Получишь 3 волокна, нож останется.')
-  event.add('notreepunching:plant_fiber', 'Сложи 3 волокна в отдельные ячейки, чтобы сплести нить.')
+  event.add(['minecraft:dirt', 'minecraft:coarse_dirt'], '4 земли в сетке 2×2 → 2 осколка кремня.')
+  event.add('notreepunching:flint_knife', 'Нож + палка → 3 волокна. Нож останется.')
+  event.add('notreepunching:plant_fiber', '3 волокна в разных клетках → нить.')
 })

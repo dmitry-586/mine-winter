@@ -35,7 +35,7 @@
 		comfortThresholdSit = 40
 		#The required comfort for players to be able to sleep
 		#Range: 0 ~ 100000
-		comfortThresholdSleep = 55
+		comfortThresholdSleep = 40
 
 		#Change the comfort amount you get from the different factors
 		[General-Settings.Comfort."Comfort Bonus per Condition"]

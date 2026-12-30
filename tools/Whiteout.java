@@ -180,6 +180,7 @@ public class Whiteout {
         boolean allowed = name.matches("shaderpacks/ComplementaryReimagined_r[0-9.]+(?:\\.zip| \\+ EuphoriaPatches_[0-9.]+\\.txt)")
                 || name.matches("mods/[^/]+\\.jar|WHITEOUT\\.(json|jar)|TLauncherAdditional\\.json|options\\.txt")
                 || name.matches("defaultconfigs/(dynamictrees|tinyinv|restrictedpickup|roomclimate|sophisticatedbackpacks)-server\\.toml")
+                || name.matches("kubejs/assets/kubejs/textures/item/[a-z0-9_]+\\.png")
                 || name.matches("config/.+\\.(toml|json|yaml|properties|txt)|kubejs/(data/.+\\.json|(?:startup_scripts|server_scripts|client_scripts)/.+\\.js)");
         if (!allowed || name.matches(".*[\\\\:*?\"<>|\\p{Cntrl}].*")) throw new IOException("Invalid path " + name);
         for (String part : name.split("/")) {
@@ -285,6 +286,12 @@ public class Whiteout {
     static String sync(Path profile, Path temp, Path work, InputStream source, Boolean shaders) throws Exception {
         Path stage = createDirectory(temp.resolve("new"));
         Map<String,String> wanted = unpack(source, stage);
+        String slots = "mods/whiteout-slots.jar";
+        createDirectories(stage.resolve("mods"));
+        try (InputStream bundled = Whiteout.class.getResourceAsStream("/whiteout-slots.jar")) {
+            Files.copy(bundled, stage.resolve(slots));
+        }
+        wanted.put(slots, sha(stage.resolve(slots)));
         Path state = target(profile, STATE);
         Map<String,String> old = previous(state);
         if (!exists(state)) old.putAll(previous(stage.resolve("legacy.tsv")));
@@ -355,7 +362,7 @@ public class Whiteout {
         for (String name : old.keySet()) {
             if (personal(name) || wanted.containsKey(name)) continue;
             Path p = target(profile,name);
-            if (exists(p) && (exists(state) || sha(p).equals(old.get(name)))) remove.add(name);
+            if (exists(p) && sha(p).equals(old.get(name))) remove.add(name);
         }
         if (!exists(state) || !readAllLines(state,UTF_8).equals(next)) {
             write(stage.resolve(STATE),next,UTF_8);
@@ -378,7 +385,6 @@ public class Whiteout {
         }
 
         // All workers must finish before modifying the profile or cleaning up staging.
-        createDirectories(stage.resolve("mods"));
         if (!light) createDirectories(stage.resolve("shaderpacks"));
         ExecutorService pool = Executors.newFixedThreadPool(5);
         try {
@@ -400,7 +406,7 @@ public class Whiteout {
             pool.shutdownNow();
             pool.awaitTermination(5, TimeUnit.MINUTES);
         }
-        long mods = downloads.keySet().stream().filter(n -> n.startsWith("mods/")).count();
+        long mods = wanted.keySet().stream().filter(n -> n.startsWith("mods/")).count();
         String result = "WHITEOUT - Mods in pack - " + mods
                 + (light ? "\nShaders disabled." : "\nMist graphics installed. Your shader choice is saved in game.");
         if (replace.isEmpty() && remove.isEmpty()) return result + "\nAlready up to date." + extra;

@@ -1,6 +1,5 @@
 WHITEOUT.jar	23028853	56b71336d2b4fdffd197f56595b0da93e32a946f78f382a299b8f4b92758bb0f	https://piston-data.mojang.com/v1/objects/0c3ec587af28e5a785c0b4a7b8a30f9a8f78f838/client.jar
 mods/AI-Improvements-1.20-0.5.2.jar	29553	575a4a8e00f982c064d54bb3e73e5cda2d14414de054a471a3daf3f58bdf560a	https://mediafilez.forgecdn.net/files/4578/262/AI-Improvements-1.20-0.5.2.jar
-mods/AmbientEnvironment-forge-1.20.1-11.0.0.1.jar	7336	4889e05ade9095a40886db99e33abbbc50ccd931ae5052db6180da896c68d75d	https://mediafilez.forgecdn.net/files/4598/390/AmbientEnvironment-forge-1.20.1-11.0.0.1.jar
 mods/AmbientSounds_FORGE_v6.3.8_mc1.20.1.jar	53429226	41688a2ba90e5b07beb0e1844cfd0b21a4294b1073de144ae0a7f519b336a18b	https://cdn.modrinth.com/data/fM515JnW/versions/AuLdtrBY/AmbientSounds_FORGE_v6.3.8_mc1.20.1.jar
 mods/Aquaculture-1.20.1-2.5.7.jar	601839	4c96cf0dd3363a8e15f9ef6b6bfc00ac7d4791e8e9eeebe19b8092c59e800f8f	https://mediafilez.forgecdn.net/files/7331/172/Aquaculture-1.20.1-2.5.7.jar
 mods/Butchersdelight beta 1.20.1 2.1.0.jar	3942918	7086e03c670252c65e0a36d0127c4a9569fec0c1d3d2191ad5c1184d62cc0b6d	https://mediafilez.forgecdn.net/files/5228/909/Butchersdelight%20beta%201.20.1%202.1.0.jar
@@ -10,7 +9,6 @@ mods/Controlling-forge-1.20.1-12.0.2.jar	115280	516308a93824119f6a1ebc75425aa21e
 mods/CreativeCore_FORGE_v2.12.39_mc1.20.1.jar	1144128	3565ddea132785a044ddfca670610a870c976e52d47a957d0a5f1db78563d046	https://mediafilez.forgecdn.net/files/8304/882/CreativeCore_FORGE_v2.12.39_mc1.20.1.jar
 mods/DynamicTrees-1.20.1-1.4.12.jar	3762012	7a243be844b4dba1e3fdcadbf06cb64159349079397ffc7d3f94d31aaf70ffba	https://cdn.modrinth.com/data/vdjF5PL5/versions/EfG1HBXA/DynamicTrees-1.20.1-1.4.12.jar
 mods/FarmersDelight-1.20.1-1.2.4.jar	2915349	c20d7c8d1e123df73df951fd91f57c0879734260f5c7c33214060375b4cef1cb	https://mediafilez.forgecdn.net/files/5051/242/FarmersDelight-1.20.1-1.2.4.jar
-mods/InventoryProfilesNext-forge-1.20-1.10.20.jar	1457354	2f664f23ed031f6cfacce01b0461c450e2248435936cb6b7e2e0463c6ec56343	https://mediafilez.forgecdn.net/files/7565/992/InventoryProfilesNext-forge-1.20-1.10.20.jar
 mods/Jade-1.20.1-Forge-11.13.3.jar	553487	a632c77975e5aedff6322b0072f8b0db3f5d4bf914df6bdcc87d1aea4d5f55f4	https://mediafilez.forgecdn.net/files/8479/276/Jade-1.20.1-Forge-11.13.3.jar
 mods/Kiwi-1.20.1-Forge-11.10.3.jar	1677733	803753d53e22124713e66c01559eb0a502e0ccba996ce7e89a9169e48a2660e2	https://mediafilez.forgecdn.net/files/8322/142/Kiwi-1.20.1-Forge-11.10.3.jar
 mods/MouseTweaks-forge-mc1.20.1-2.25.1.jar	76237	6c27d16aa715ac6613a55fc463739e2c7b78279e4e4c4cede299e4a2d4a70f08	https://mediafilez.forgecdn.net/files/5338/457/MouseTweaks-forge-mc1.20.1-2.25.1.jar
@@ -36,9 +34,7 @@ mods/hardcore_torches-1.20.1-v.jar	237301	215406055fe0905e64af8c0a357d33520a8792
 mods/incontrol-1.20-9.7.0.jar	459591	992306f0ad0ca746a2788e1f4677be9fb81eb5a801c9a773b52e0610037d0915	https://mediafilez.forgecdn.net/files/10471/847/incontrol-1.20-9.7.0.jar
 mods/jei-1.20.1-forge-15.20.0.112.jar	1385600	2d3a86f503dbde51afa5142951525c37e227016ce8d9e7dfd10bbdd9233f0204	https://mediafilez.forgecdn.net/files/6600/311/jei-1.20.1-forge-15.20.0.112.jar
 mods/koremods-modlauncher-1.0.0.jar	5889330	cb41fcecf664a3330849a81308a7c9930767133086f8fce8fadbc90b575eb261	https://mediafilez.forgecdn.net/files/4647/419/koremods-modlauncher-1.0.0.jar
-mods/kotlinforforge-4.13.0-all.jar	8131545	519df112f1341b6d715c53a86700ce9ae448b6ce48ca9f5b67c470344d9d3e5e	https://cdn.modrinth.com/data/ordsPcFz/versions/mgARHmaN/kotlinforforge-4.13.0-all.jar
 mods/kubejs-forge-2001.6.5-build.26.jar	1658792	1769312192fbf9d72f45054ba61130523bfb471b5f480a4bff8c210ec09400bb	https://mediafilez.forgecdn.net/files/8020/595/kubejs-forge-2001.6.5-build.26.jar
-mods/libIPN-forge-1.20-4.0.2.jar	693301	cb96fa15eddc74c243677f7f5b6e3ecaa87bb33f4854ae0353646f304058add6	https://mediafilez.forgecdn.net/files/5208/511/libIPN-forge-1.20-4.0.2.jar
 mods/map_atlases-1.20-6.0.20.jar	746226	f9eebab3db00ab39a9b8134fba3c2c6b6868f5786c68bba59b2b32d166b42169	https://mediafilez.forgecdn.net/files/8146/282/map_atlases-1.20-6.0.20.jar
 mods/mcw-bridges-3.1.2-mc1.20.1forge.jar	693579	95c5aae4e82758d5c0ca2ba61c4cf72e9240e53f68befe8104c68fa9f9b19eed	https://mediafilez.forgecdn.net/files/7627/954/mcw-bridges-3.1.2-mc1.20.1forge.jar
 mods/mcw-doors-1.1.5-mc1.20.1forge.jar	1246753	e975bdd5ed1d680e37fb2a6cda4f4eb5c42a837fa24b0cddabe7688df42c10af	https://mediafilez.forgecdn.net/files/7618/714/mcw-doors-1.1.5-mc1.20.1forge.jar

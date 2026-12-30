@@ -16,7 +16,7 @@ if incoming["name"] != "WHITEOUT" or version["gameVersionDTO"]["name"] != "1.20.
 # Oculus and the patcher are optional client files, never part of the shared mod list.
 graphics = {line.split("\t")[0] for line in (pack / "graphics.tsv").read_text(encoding="utf-8").splitlines()}
 mods = [m for m in version["mods"] if m["version"]["metadata"]["path"] not in graphics]
-actual = {"mods/" + p.name for p in (profile / "mods").glob("*.jar")} - graphics
+actual = {"mods/" + p.name for p in (profile / "mods").glob("*.jar")} - graphics - {"mods/whiteout-slots.jar"}
 expected = {m["version"]["metadata"]["path"] for m in mods}
 if not actual or expected != actual or len(expected) != len(mods):
     sys.exit(f"Проверь список модов TLauncher и папку mods. Расхождение {actual ^ expected}")

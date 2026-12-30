@@ -14,6 +14,11 @@ ServerEvents.recipes(event => {
     S: '#notreepunching:string', W: '#minecraft:wool'
   }).id('whiteout:sleeping_bag')
 
+  // В безлюдном лесу не нужны овцы. Не открываем обратный крафт шерсти в паутину.
+  event.shaped('comforts:sleeping_bag_white', ['SSS', 'FFF', 'SSS'], {
+    S: 'notreepunching:plant_string', F: 'notreepunching:plant_fiber'
+  }).id('whiteout:field_bag')
+
   event.shapeless('minecraft:paper', ['notreepunching:plant_fiber', 'notreepunching:plant_fiber',
     'notreepunching:plant_fiber', 'minecraft:snowball']).id('whiteout:fiber_paper')
 

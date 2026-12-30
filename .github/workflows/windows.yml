@@ -31,6 +31,9 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
+          foreach ($script in 'Update.cmd','Light.cmd','Mist.cmd','tools/windows.cmd','tools/Whiteout.java') {
+            if ([IO.File]::ReadAllText((Resolve-Path $script).Path) -match '[^\x00-\x7F]') { throw "Non-ASCII installer message in $script" }
+          }
           $env:JAVA_HOME = $env:JAVA_HOME_17_X64
           $dir = "$env:RUNNER_TEMP\Новый установщик (1)"
           $env:LOCALAPPDATA = "$dir\Local"
@@ -146,8 +149,8 @@ jobs:
           $output = & "$jdk\bin\java.exe" '-Dfile.encoding=US-ASCII' '-Dsun.stdout.encoding=US-ASCII' -cp '.;WHITEOUT-Update.jar' FolderPickerTest
           if ($LASTEXITCODE) { throw 'Folder picker failed' }
           $output | Write-Host
-          if ($output -notcontains 'Проверяю доступ к Minecraft' -or ($output -join ' ') -notmatch 'Моя игра') {
-            throw 'Cyrillic status or folder name lost in console output'
+          if ($output -notcontains 'Checking Minecraft folder access' -or ($output -join ' ') -notmatch 'Моя игра') {
+            throw 'English status or Cyrillic folder name lost in console output'
           }
 
           Write-Host 'Restart without the GUI, then move the saved directory'
@@ -180,6 +183,8 @@ jobs:
           function Test-Mode([string]$launcher, [bool]$mist) {
             & cmd.exe /d /c "$launcher <nul"
             if ($LASTEXITCODE) { throw "$launcher failed" }
+            if (!(Test-Path "$game\kubejs\server_scripts\whiteout_guide.js") -or
+                !(Test-Path "$game\kubejs\startup_scripts\whiteout_menu.js")) { throw 'Missing guide or role menu' }
             $expected = if ($mist) { $base + 2 } else { $base }
             if (@(Get-ChildItem "$game\mods\*.jar").Count -ne $expected) { throw 'Wrong mod count' }
             foreach ($file in $graphics) {

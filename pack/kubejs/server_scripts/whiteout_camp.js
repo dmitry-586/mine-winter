@@ -16,10 +16,6 @@ ServerEvents.recipes(event => {
   event.smelting('kubejs:boiled_water', 'kubejs:snow_bowl').cookingTime(300)
 })
 
-ItemEvents.crafted('hardcore_torches:unlit_campfire', event => {
-  event.player.tell('Поставь костёр. Нажми ПКМ с бревном, затем зажми ПКМ с инструментом для розжига. Чтобы получить воду, нагрей миску со снегом.')
-})
-
 // Обычный ПКМ подкладывает ровно один предмет. Shift + ПКМ оставляет возможность строить.
 BlockEvents.rightClicked('hardcore_torches:hardcore_campfire', event => {
   const { player, item, block } = event
@@ -44,4 +40,30 @@ BlockEvents.rightClicked('hardcore_torches:hardcore_campfire', event => {
     player.setStatusMessage('Запас топлива на ' + Math.floor((fuel + amount) / 20) + ' с')
   }
   event.cancel()
+})
+
+// У заснеженных вариантов Primal Winter нет разрешений обычной земли и гравия.
+ServerEvents.tags('block', event => {
+  const ground = ['primalwinter:snowy_dirt', 'primalwinter:snowy_coarse_dirt', 'primalwinter:snowy_gravel']
+  event.add('notreepunching:always_breakable', ground)
+  event.add('notreepunching:always_drops', ground)
+})
+
+// Старт в снежном лесу. Все рецепты помещаются в личную сетку.
+ServerEvents.recipes(event => {
+  // Decorative Blocks занимал все четыре клетки земли и забирал результат.
+  event.remove({ id: 'decorative_blocks:rocky_dirt' })
+  event.shapeless('decorative_blocks:rocky_dirt', [
+    'minecraft:dirt', 'minecraft:dirt', 'minecraft:dirt', 'minecraft:gravel'
+  ]).id('decorative_blocks:rocky_dirt')
+  event.shapeless('2x notreepunching:flint_shard', Array(4).fill(Ingredient.of(['minecraft:dirt', 'minecraft:coarse_dirt']))).id('whiteout:sift_dirt')
+  event.shapeless('2x notreepunching:flint_shard', ['minecraft:flint']).id('whiteout:split_flint')
+  event.custom({
+    type: 'notreepunching:tool_damaging_shapeless',
+    recipe: {
+      type: 'minecraft:crafting_shapeless',
+      ingredients: [{ item: 'minecraft:stick' }, { tag: 'notreepunching:knives' }],
+      result: { item: 'notreepunching:plant_fiber', count: 3 }
+    }
+  }).id('whiteout:strip_bark')
 })

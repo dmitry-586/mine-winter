@@ -30,3 +30,10 @@ ForgeEvents.onEvent('net.minecraftforge.event.entity.living.LivingAttackEvent', 
   if (model && model.isCriticalDowned() && !event.source.is(winterFatal.GENERIC_KILL) &&
       !event.source.is(winterFatal.FELL_OUT_OF_WORLD)) event.setCanceled(true)
 })
+
+// Лечение описано в дневнике. Сразу открываем экран ран по H.
+const aidLogin = Java.loadClass('net.minecraftforge.event.entity.player.PlayerEvent$PlayerLoggedInEvent')
+aidBus.addListener(aidPriority.HIGHEST, false, aidLogin, event => {
+  const injury = winterInjury.getDamageModel(event.entity)
+  if (injury) injury.hasTutorial = true
+})

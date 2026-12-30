@@ -5,12 +5,12 @@ set "MODE="
 if /i "%~1"=="--no-shaders" set "MODE=--no-shaders"
 if /i "%~1"=="--shaders" set "MODE=--shaders"
 title WHITEOUT
-echo WHITEOUT - проверяю обновления установщика...
+echo WHITEOUT - Checking for installer updates...
 set "PS=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
 set "WROOT=%LOCALAPPDATA%\WHITEOUT\installer"
 set "BUNDLE=%~dp0WHITEOUT-Update.jar"
 if not exist "%PS%" (
-    echo Не найден Windows PowerShell.
+    echo Windows PowerShell not found.
     goto failed
 )
 "%PS%" -NoProfile -NonInteractive -Command ^
@@ -44,7 +44,7 @@ if not exist "%PS%" (
   "   $next=Join-Path $root ([guid]::NewGuid().ToString()); [IO.File]::WriteAllText($next,$id);" ^
   "   if (Test-Path -LiteralPath $active) { [IO.File]::Replace($next,$active,($active+'.bak')) } else { [IO.File]::Move($next,$active) }" ^
   " }" ^
-  "} catch { Write-Warning $_.Exception.Message; if (!(Test-Path -LiteralPath $active)) { throw }; $id=[IO.File]::ReadAllText($active); Install $id; Write-Warning 'GitHub недоступен или обновление повреждено. Запускаю сохранённую версию.' }"
+  "} catch { Write-Warning $_.Exception.Message; if (!(Test-Path -LiteralPath $active)) { throw }; $id=[IO.File]::ReadAllText($active); Install $id; Write-Warning 'GitHub unavailable or update damaged. Using cached installer.' }"
 if errorlevel 1 goto failed
 set "VERSION="
 set /p "VERSION="<"%WROOT%\active.txt"
@@ -61,6 +61,6 @@ popd
 exit /b %RESULT%
 
 :failed
-echo Не удалось получить установщик. Проверь интернет и доступ к папке "%WROOT%".
+echo Could not download the installer. Check internet and folder permissions for "%WROOT%".
 if /i not "%~1"=="--check" pause
 exit /b 1

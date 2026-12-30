@@ -49,3 +49,9 @@ ClientEvents.lang('ru_ru', event => {
   event.add('firstaid.gui.stabilizing', 'ПРИХОДИШЬ В СЕБЯ')
   event.add('firstaid.gui.unconscious_left', 'До пробуждения %s')
 })
+
+ItemEvents.tooltip(event => {
+  event.add(['minecraft:dirt', 'minecraft:coarse_dirt'], 'Четыре блока земли в сетке 2×2 дают два осколка кремня.')
+  event.add('notreepunching:flint_knife', 'Положи рядом с палкой в сетке. Получишь 3 волокна, нож останется.')
+  event.add('notreepunching:plant_fiber', 'Сложи 3 волокна в отдельные ячейки, чтобы сплести нить.')
+})

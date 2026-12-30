@@ -5,5 +5,5 @@ for j in "$HOME/Library/Application Support/minecraft/runtime/"java-runtime-*/os
          "/Library/Java/JavaVirtualMachines/"*/Contents/Home/bin/java /usr/bin/java; do
     if [ -x "$j" ]; then exec "$j" -jar "$app" "$@"; fi
 done
-echo "Установи Java 17 и повтори запуск."
+echo "Install Java 17 and try again."
 exit 1

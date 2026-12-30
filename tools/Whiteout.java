@@ -60,7 +60,7 @@ public class Whiteout {
                 Path saved = Paths.get(new String(readAllBytes(SAVED_DIR), UTF_8).trim());
                 if (gameFolder(saved)) return saved;
             } catch (IOException | InvalidPathException e) {
-                ERR.println("Не удалось прочитать сохранённый путь. " + e);
+                ERR.println("Could not read the saved path. " + e);
             }
         }
         Path standard = DATA.resolve(MAC ? "minecraft" : ".minecraft");
@@ -94,7 +94,7 @@ public class Whiteout {
                 if (!configured.equals(standard)) customPath = true;
                 if (fresh == null && freshGame(configured)) fresh = configured;
             } catch (IOException | IllegalArgumentException e) {
-                ERR.println("Не удалось прочитать путь из " + cfg + ". " + e);
+                ERR.println("Could not read the path from " + cfg + ". " + e);
             }
         }
         if (gameFolder(standard)) return standard;
@@ -107,11 +107,11 @@ public class Whiteout {
     }
 
     static Path chooseGame() throws Exception {
-        if (!gui) throw new IOException("Не нашёл папку Minecraft с versions. Запусти TLauncher один раз и закрой его.\n"
-                + "При повторном запуске выбери папку Minecraft, в которой есть versions.");
+        if (!gui) throw new IOException("Minecraft folder with versions not found. Start TLauncher once and close it.\n"
+                + "Run again and select the Minecraft folder containing versions.");
         FutureTask<Path> choice = new FutureTask<>(() -> {
             JFileChooser chooser = new JFileChooser(HOME.toFile());
-            chooser.setDialogTitle("Выбери папку Minecraft, в которой есть versions");
+            chooser.setDialogTitle("Select the Minecraft folder containing versions");
             chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
             if (chooser.showOpenDialog(window) != JFileChooser.APPROVE_OPTION) return null;
             Path dir = chooser.getSelectedFile().toPath();
@@ -119,7 +119,7 @@ public class Whiteout {
         });
         SwingUtilities.invokeLater(choice);
         Path dir = choice.get();
-        if (dir == null) throw new IOException("Выбор папки отменён.");
+        if (dir == null) throw new IOException("Folder selection cancelled.");
         return dir;
     }
 
@@ -137,7 +137,7 @@ public class Whiteout {
         byte[] buf = new byte[65536];
         int n;
         while ((n = in.read(buf)) != -1) {
-            if ((limit -= n) < 0) throw new IOException("Файл больше ожидаемого размера");
+            if ((limit -= n) < 0) throw new IOException("File exceeds expected size");
             out.write(buf, 0, n);
         }
     }
@@ -158,19 +158,19 @@ public class Whiteout {
     static void download(Path to, String[] row) throws IOException {
         String url = row[3];
         if (!url.matches("https://(mediafilez\\.forgecdn\\.net/files|cdn\\.modrinth\\.com/data|piston-data\\.mojang\\.com/v1/objects)/.+"))
-            throw new IOException("Неизвестный источник " + url);
+            throw new IOException("Unknown source " + url);
         long bytes = Long.parseLong(row[1]);
-        if (bytes <= 0 || bytes > 512L*1024*1024) throw new IOException("Размер вне лимита " + row[0]);
+        if (bytes <= 0 || bytes > 512L*1024*1024) throw new IOException("Invalid size for " + row[0]);
         for (int attempt = 1; ; attempt++) {
             try {
                 try (InputStream in = open(url); OutputStream out = newOutputStream(to)) {
                     copyLimited(in, out, bytes);
                 }
-                if (size(to) != bytes || !sha(to).equals(row[2])) throw new IOException("Ошибка SHA-256");
+                if (size(to) != bytes || !sha(to).equals(row[2])) throw new IOException("SHA-256 mismatch");
                 return;
             } catch (IOException e) {
                 if (attempt == 2 || Thread.currentThread().isInterrupted())
-                    throw new IOException(row[0] + " — " + e.getMessage(), e);
+                    throw new IOException(row[0] + " - " + e.getMessage(), e);
             }
         }
     }
@@ -181,11 +181,11 @@ public class Whiteout {
                 || name.matches("mods/[^/]+\\.jar|WHITEOUT\\.(json|jar)|TLauncherAdditional\\.json|options\\.txt")
                 || name.matches("defaultconfigs/(dynamictrees|tinyinv|restrictedpickup|roomclimate|sophisticatedbackpacks)-server\\.toml")
                 || name.matches("config/.+\\.(toml|json|yaml|properties|txt)|kubejs/(data/.+\\.json|(?:startup_scripts|server_scripts|client_scripts)/.+\\.js)");
-        if (!allowed || name.matches(".*[\\\\:*?\"<>|\\p{Cntrl}].*")) throw new IOException("Недопустимый путь " + name);
+        if (!allowed || name.matches(".*[\\\\:*?\"<>|\\p{Cntrl}].*")) throw new IOException("Invalid path " + name);
         for (String part : name.split("/")) {
             if (part.isEmpty() || part.endsWith(".") || part.endsWith(" ") ||
                     part.matches("(?i)(con|prn|aux|nul|com[0-9]|lpt[0-9])(\\..*)?"))
-                throw new IOException("Недопустимое имя " + name);
+                throw new IOException("Invalid name " + name);
         }
     }
     static Path target(Path base, String name) throws IOException {
@@ -193,9 +193,9 @@ public class Whiteout {
         for (String part : name.split("/")) {
             path = path.resolve(part);
             if (isSymbolicLink(path) || (exists(path) && !path.toRealPath().startsWith(base)))
-                throw new IOException("Ссылка за пределы профиля " + path);
+                throw new IOException("Link outside the profile " + path);
         }
-        if (exists(path) && !isRegularFile(path)) throw new IOException("Ожидался файл " + path);
+        if (exists(path) && !isRegularFile(path)) throw new IOException("Expected a file at " + path);
         return path;
     }
     static Map<String,String> unpack(InputStream source, Path stage) throws IOException {
@@ -211,7 +211,7 @@ public class Whiteout {
                 if (!list) {
                     checkName(name);
                     if (name.endsWith(".jar") || name.endsWith(".zip") || name.equals(LIGHT))
-                        throw new IOException("Недопустимый файл в архиве " + name);
+                        throw new IOException("Invalid archive entry " + name);
                 }
                 Path file = stage.resolve(name);
                 createDirectories(file.getParent());
@@ -219,7 +219,7 @@ public class Whiteout {
                     copyLimited(zip, out, remaining);
                 }
                 remaining -= size(file);
-                if (!list && wanted.put(name, sha(file)) != null) throw new IOException("Дубликат " + name);
+                if (!list && wanted.put(name, sha(file)) != null) throw new IOException("Duplicate entry " + name);
             }
         }
         return wanted;
@@ -230,7 +230,7 @@ public class Whiteout {
         if (exists(file)) for (String line : readAllLines(file, UTF_8)) {
             String[] fields = line.split("\t");
             if (fields.length != 2 || !fields[1].matches("[0-9a-f]{64}"))
-                throw new IOException("Повреждён список " + file);
+                throw new IOException("Corrupt list " + file);
             checkName(fields[0]);
             result.put(fields[0], fields[1]);
         }
@@ -278,7 +278,7 @@ public class Whiteout {
             checkName(r[0]);
             if (r.length != 4 || !(r[0].endsWith(".jar") || r[0].equals(SHADER))
                     || !r[2].matches("[0-9a-f]{64}") || downloads.put(r[0],r) != null)
-                throw new IOException("Ошибка " + list.getFileName() + " в " + r[0]);
+                throw new IOException("Error in " + list.getFileName() + " at " + r[0]);
         }
     }
 
@@ -293,7 +293,7 @@ public class Whiteout {
         readDownloads(stage.resolve("downloads.tsv"), downloads);
         if (!downloads.containsKey("WHITEOUT.jar") || downloads.containsKey(SHADER) || downloads.size() < 2
                 || !wanted.keySet().containsAll(Arrays.asList("WHITEOUT.json","TLauncherAdditional.json")))
-            throw new IOException("Неполная сборка");
+            throw new IOException("Incomplete modpack");
 
         Map<String,String[]> graphics = new LinkedHashMap<>();
         readDownloads(stage.resolve("graphics.tsv"), graphics);
@@ -302,7 +302,7 @@ public class Whiteout {
                 || graphics.keySet().stream().noneMatch(n -> n.startsWith("mods/EuphoriaPatcher-"))
                 || !Collections.disjoint(graphics.keySet(), downloads.keySet())
                 || !wanted.containsKey(OCULUS) || !wanted.containsKey(PRESET))
-            throw new IOException("Неполный комплект графики WHITEOUT");
+            throw new IOException("Incomplete WHITEOUT graphics package");
         boolean light = shaders == null ? old.containsKey(LIGHT) : !shaders;
         if (light) {
             // The marker is committed and rolled back together with the managed files.
@@ -313,14 +313,14 @@ public class Whiteout {
                 Path p = target(profile, row[0]);
                 if (!exists(p)) continue;
                 if (!sha(p).equals(row[2]))
-                    throw new IOException("Файл графики изменён. Перенеси его из профиля и повтори запуск. " + p);
+                    throw new IOException("Modified graphics file. Move it out of the profile and try again. " + p);
                 old.put(row[0], row[2]);
             }
         } else {
             downloads.putAll(graphics);
         }
         for (String[] row : downloads.values()) {
-            if (wanted.put(row[0],row[2]) != null) throw new IOException("Дубликат " + row[0]);
+            if (wanted.put(row[0],row[2]) != null) throw new IOException("Duplicate entry " + row[0]);
         }
         List<String> replace = new ArrayList<>(), remove = new ArrayList<>(), next = new ArrayList<>();
         List<String[]> queue = new ArrayList<>();
@@ -364,15 +364,15 @@ public class Whiteout {
         long bytes = 0;
         for (String[] row : queue) bytes = Math.addExact(bytes, Long.parseLong(row[1]));
         long free = getFileStore(stage).getUsableSpace();
-        if (free < bytes) throw new IOException("Недостаточно места для загрузки. Нужно " +
-                ((bytes+1048575)/1048576) + " МБ, свободно " + (free/1048576) + " МБ.");
+        if (free < bytes) throw new IOException("Not enough disk space. Required " +
+                ((bytes+1048575)/1048576) + " MB, available " + (free/1048576) + " MB.");
         String extra = "";
         if (isDirectory(profile.resolve("mods"))) {
             try (DirectoryStream<Path> mods = newDirectoryStream(profile.resolve("mods"),"*.jar")) {
                 for (Path jar : mods) {
                     String name = "mods/" + jar.getFileName();
                     if (!wanted.containsKey(name) && !remove.contains(name))
-                        extra += "\nЛичный мод оставлен в игре — " + jar.getFileName();
+                        extra += "\nKept personal mod - " + jar.getFileName();
                 }
             }
         }
@@ -388,23 +388,23 @@ public class Whiteout {
                 return r[0];
             });
             for (int i=0; i<queue.size(); i++) {
-                status("Загрузка файлов  " + i + " / " + queue.size());
+                status("Downloading files  " + i + " / " + queue.size());
                 OUT.println(results.take().get());
             }
         } catch (ExecutionException e) {
             String cause = e.getCause().getMessage();
             boolean optional = graphics.keySet().stream().anyMatch(n -> cause != null && cause.startsWith(n));
-            throw new IOException("Загрузка прервана. " + cause + (optional
-                    ? "\nДля установки без шейдеров запусти Update.cmd --no-shaders." : ""),e);
+            throw new IOException("Download interrupted. " + cause + (optional
+                    ? "\nTo install without shaders, run Update.cmd --no-shaders." : ""),e);
         } finally {
             pool.shutdownNow();
             pool.awaitTermination(5, TimeUnit.MINUTES);
         }
         long mods = downloads.keySet().stream().filter(n -> n.startsWith("mods/")).count();
-        String result = "WHITEOUT • Модов в сборке — " + mods
-                + (light ? "\nБез шейдеров." : "\nГрафика «Дымка» установлена. Выбор шейдера сохраняется в игре.");
-        if (replace.isEmpty() && remove.isEmpty()) return result + "\nОбновлений нет." + extra;
-        status("Установка WHITEOUT");
+        String result = "WHITEOUT - Mods in pack - " + mods
+                + (light ? "\nShaders disabled." : "\nMist graphics installed. Your shader choice is saved in game.");
+        if (replace.isEmpty() && remove.isEmpty()) return result + "\nAlready up to date." + extra;
+        status("Installing WHITEOUT");
         Path backup = work.resolve("backups").resolve(temp.getFileName());
         List<String> saved = new ArrayList<>(), added = new ArrayList<>();
         try {
@@ -429,12 +429,12 @@ public class Whiteout {
                 for (String name : added) delete(profile.resolve(name));
                 for (String name : saved) move(backup.resolve(name),profile.resolve(name));
             } catch (IOException restore) {
-                throw new IOException("Ошибка восстановления. Копии файлов в " + backup + "\n" + restore, e);
+                throw new IOException("Restore failed. Backups in " + backup + "\n" + restore, e);
             }
-            throw new IOException("Установка отменена. " + e.getMessage(),e);
+            throw new IOException("Installation cancelled. " + e.getMessage(),e);
         }
-        return result + "\nСкачано файлов — " + queue.size() + ". Убрано старых — " + remove.size()
-                + (saved.isEmpty() ? "" : "\nРезервная копия в " + backup) + extra;
+        return result + "\nDownloaded files - " + queue.size() + ". Removed old files - " + remove.size()
+                + (saved.isEmpty() ? "" : "\nBackup in " + backup) + extra;
     }
 
     static void clean(Path dir) throws IOException {
@@ -455,15 +455,15 @@ public class Whiteout {
         String text = error.getMessage() == null ? error.toString() : error.getMessage();
         for (Throwable cause = error; cause != null; cause = cause.getCause()) {
             if (cause instanceof AccessDeniedException)
-                return "Нет доступа к файлу или папке.\n" + text
-                        + "\nЗакрой Minecraft и TLauncher. Проверь права на чтение и запись по указанному пути.";
+                return "Access denied to file or folder.\n" + text
+                        + "\nClose Minecraft and TLauncher. Check read and write permissions for the path above.";
             if (cause instanceof FileSystemException && ((FileSystemException)cause).getReason() != null)
-                return "Ошибка работы с файлами.\n" + text + "\nЗакрой игру и лаунчер и проверь указанный путь.";
+                return "File error.\n" + text + "\nClose the game and launcher and check the path above.";
             if (cause instanceof UnknownHostException || cause instanceof ConnectException
                     || cause instanceof SocketTimeoutException)
-                return "Не удалось подключиться к серверу. Проверь интернет и повтори запуск.\n" + text;
+                return "Could not reach the server. Check your internet connection and try again.\n" + text;
             if (cause instanceof javax.net.ssl.SSLException)
-                return "Ошибка защищённого соединения. Проверь дату и время на компьютере и версию Java.\n" + text;
+                return "Secure connection failed. Check your system clock and Java version.\n" + text;
         }
         return text;
     }
@@ -479,16 +479,16 @@ public class Whiteout {
                 case "--cli": break;
                 case "--no-shaders": shaders = false; break;
                 case "--shaders": shaders = true; break;
-                case "--java": return "Java " + System.getProperty("java.version") + " • " + System.getProperty("java.home");
+                case "--java": return "Java " + System.getProperty("java.version") + " - " + System.getProperty("java.home");
                 case "--check": checkOnly = true; break;
                 case "--locate": locateOnly = true; break;
-                default: throw new IOException("Неизвестный параметр " + args[i]);
+                default: throw new IOException("Unknown option " + args[i]);
             }
         }
         if (root == null) {
             root = locate();
             if (root != null && !gameFolder(root) && !locateOnly) {
-                status("Готовлю папку Minecraft для первого запуска");
+                status("Preparing the Minecraft folder for first launch");
                 createDirectories(root.resolve("versions"));
             }
         }
@@ -496,57 +496,57 @@ public class Whiteout {
         if (manual) root = chooseGame();
         if (locateOnly) return root.toString();
         root = root.toRealPath();
-        if (!isDirectory(root.resolve("versions"))) throw new IOException("Нет папки versions в " + root);
+        if (!isDirectory(root.resolve("versions"))) throw new IOException("Missing versions folder in " + root);
         Path profile = root.resolve("versions/WHITEOUT"), work = root.resolve(".whiteout");
         for (Path dir : Arrays.asList(root.resolve("versions"),profile,work,work.resolve("backups"))) {
             if (isSymbolicLink(dir) || (exists(dir) && !dir.toRealPath().startsWith(root)))
-                throw new IOException("Проверь путь " + dir);
+                throw new IOException("Check the path " + dir);
         }
-        status("Проверяю доступ к Minecraft");
+        status("Checking Minecraft folder access");
         OUT.println(root);
         checkWrite(exists(profile) ? profile : root.resolve("versions"));
         for (String name : Arrays.asList("mods","config","defaultconfigs","kubejs","shaderpacks")) {
             Path dir = profile.resolve(name);
             if (isSymbolicLink(dir) || (exists(dir) && !dir.toRealPath().startsWith(profile)))
-                throw new IOException("Проверь путь " + dir);
+                throw new IOException("Check the path " + dir);
             if (exists(dir)) checkWrite(dir);
         }
         createDirectories(work);
         try (FileChannel channel = FileChannel.open(work.resolve("update.lock"),StandardOpenOption.CREATE,StandardOpenOption.WRITE);
              FileLock lock = channel.tryLock()) {
-            if (lock == null) throw new IOException("Уже идёт обновление WHITEOUT");
+            if (lock == null) throw new IOException("A WHITEOUT update is already running");
             if (manual) {
                 try {
                     createDirectories(SAVED_DIR.getParent());
                     write(SAVED_DIR, root.toString().getBytes(UTF_8), StandardOpenOption.CREATE,
                             StandardOpenOption.TRUNCATE_EXISTING, LinkOption.NOFOLLOW_LINKS);
                 } catch (IOException e) {
-                    status("Не удалось запомнить папку. " + e.getMessage());
+                    status("Could not save the folder path. " + e.getMessage());
                 }
             }
             if (checkOnly) {
                 checkWrite(work);
-                return "WHITEOUT_CHECK_OK • Java запускается, папка Minecraft доступна для записи.";
+                return "WHITEOUT_CHECK_OK - Java works and the Minecraft folder is writable.";
             }
-            status(archive == null ? "Проверяю сборку на GitHub" : "Проверяю локальную сборку");
+            status(archive == null ? "Checking the modpack on GitHub" : "Checking the local modpack");
             InputStream source;
             if (archive != null) source = newInputStream(archive);
             else try { source = open(SOURCE); }
             catch (FileNotFoundException e) {
                 if (exists(profile.resolve(STATE)) || !gui || JOptionPane.showConfirmDialog(window,
-                        "GitHub вернул 404. Установить стартовую версию из обновлятора?\nМоды будут загружены из интернета.",
+                        "GitHub returned 404. Install the bundled version?\nMods will be downloaded from the internet.",
                         "WHITEOUT",JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION)
-                    throw new IOException("Сборка пока недоступна на GitHub. Файлы профиля не изменены.");
+                    throw new IOException("Modpack unavailable on GitHub. No profile files changed.");
                 source = Whiteout.class.getResourceAsStream("/bootstrap.zip");
-                if (source == null) throw new IOException("Нет стартового архива.");
+                if (source == null) throw new IOException("Bundled archive missing.");
             }
             try (InputStream input = source) {
                 Path temp = createTempDirectory(work, "update-");
                 try {
-                    status("Проверяю файлы WHITEOUT");
+                    status("Checking WHITEOUT files");
                     OUT.println(profile);
                     String result = sync(profile,temp,work,input,shaders);
-                    return result + "\nОткрой TLauncher и выбери WHITEOUT.\n" + profile;
+                    return result + "\nOpen TLauncher and select WHITEOUT.\n" + profile;
                 } finally { clean(temp); }
             }
         }
@@ -555,9 +555,9 @@ public class Whiteout {
     public static void main(String[] args) throws Exception {
         gui = !Arrays.asList(args).contains("--cli") && !GraphicsEnvironment.isHeadless();
         if (gui) SwingUtilities.invokeAndWait(() -> {
-            window = new JFrame("WHITEOUT • 1.20.1");
+            window = new JFrame("WHITEOUT - 1.20.1");
             window.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
-            message = new JLabel("Поиск папки Minecraft…", SwingConstants.CENTER);
+            message = new JLabel("Looking for the Minecraft folder...", SwingConstants.CENTER);
             window.add(message);
             window.setSize(420,110);
             window.setLocationRelativeTo(null);

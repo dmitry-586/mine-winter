@@ -1,14 +1,3 @@
-PlayerEvents.loggedIn(event => {
-  const player = event.player
-  if (player.isSpectator()) return
-  if (!event.server.getWorldData().isHardcore()) {
-    player.tell('§eWHITEOUT • Одна жизнь действует только в режиме «Хардкор». Этот мир допускает возрождение.')
-  } else if (!player.persistentData.getBoolean('WhiteoutOneLife')) {
-    player.tell('§6WHITEOUT • Одна жизнь. Если товарищ упал, подойди с бинтом и удерживай приседание 8 секунд.')
-    player.persistentData.putBoolean('WhiteoutOneLife', true)
-  }
-})
-
 // В First Aid New 1.3.8 даже ALWAYS пропускает нокаут, если за один удар
 // обнулились и голова, и корпус. Оставляем одну критическую травму и
 // запускаем штатный отсчёт First Aid с обычной перевязкой и потерей сознания.

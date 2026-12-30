@@ -33,7 +33,6 @@ function syncRole(player) {
   applyRoleBonus(player, coldDamping, winterCold, role === 'whiteout:forester')
   player.sendData('whiteout_role', { role: role })
   player.data.whiteoutRole = role
-  player.tell('§7WHITEOUT • Твой персонаж — §f' + roleNames[role])
 }
 
 // У вернувшегося Силача ячейки должны открыться до первой проверки инвентаря TinyInv.

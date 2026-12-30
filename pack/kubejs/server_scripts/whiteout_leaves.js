@@ -8,7 +8,7 @@ ServerEvents.blockLootTables(event => {
     if (!stick && !entry.name.endsWith('_sapling') && !entry.name.endsWith('azalea')) return
     entry.conditions.forEach(condition => {
       if (condition.condition === 'minecraft:table_bonus' && condition.enchantment === 'minecraft:fortune') {
-        condition.chances = stick ? [0.10, 0.12, 0.15, 0.18, 0.20] : [0.10, 0.12, 0.15, 0.18]
+        condition.chances = stick ? [0.25, 0.27, 0.30, 0.33, 0.35] : [0.10, 0.12, 0.15, 0.18]
       }
     })
   }

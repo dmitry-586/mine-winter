@@ -1,7 +1,7 @@
 // Участок отсчитывается от места добычи, без границ чанков и загрузки карты.
 // Храним недавние уловы и добычу команды отдельно для рыбы и дичи.
 const WinterMark = Java.loadClass('net.minecraft.nbt.CompoundTag')
-const gameSpecies = ['naturalist:deer', 'naturalist:boar', 'naturalist:duck']
+global.winterGame = ['naturalist:deer', 'naturalist:boar', 'naturalist:duck']
 const winterFish = Java.loadClass('net.minecraft.world.entity.animal.AbstractFish')
 
 function grounds(entity, fishing, record) {
@@ -39,7 +39,7 @@ ForgeEvents.onEvent('net.minecraftforge.event.entity.living.MobSpawnEvent$Finali
   if (event.isSpawnCancelled() || String(event.spawnType) !== 'NATURAL') return
   const mob = event.entity
   const fishing = mob instanceof winterFish
-  if (!fishing && !gameSpecies.includes(mob.type)) return
+  if (!fishing && !global.winterGame.includes(mob.type)) return
   if (String(mob.level.dimension) !== 'minecraft:overworld') return
   const pressure = grounds(mob, fishing, false)
   const scarce = !fishing && global.winterDay(mob.level.server) >= 15
@@ -51,7 +51,7 @@ ForgeEvents.onEvent('net.minecraftforge.event.entity.living.LivingDeathEvent', e
   const mob = event.entity
   if (mob.level.isClientSide() || String(mob.level.dimension) !== 'minecraft:overworld') return
   const fish = mob instanceof winterFish
-  if (!fish && !gameSpecies.includes(mob.type)) return
+  if (!fish && !global.winterGame.includes(mob.type)) return
   const killer = event.source.actual
   if (killer && killer.isPlayer() && !killer.isCreative() && !mob.isBaby()) grounds(mob, fish, true)
 })

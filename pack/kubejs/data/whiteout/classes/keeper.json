@@ -1,0 +1,11 @@
+{
+  "id": "whiteout:keeper",
+  "name": "Завхоз",
+  "description": "Копает киркой на 25% быстрее. Бережёт кирку. Удар слабее на 10%. Пьёт на 10% больше.",
+  "source": "WHITEOUT",
+  "icon": {
+    "type": "item",
+    "itemId": "minecraft:iron_pickaxe"
+  },
+  "equipment": []
+}

@@ -1,0 +1,18 @@
+{
+  "disabled_classes": [
+    "aquaculture:mariner",
+    "farmersdelight:farmer",
+    "starting_classes:alchemist",
+    "starting_classes:dreadnought",
+    "starting_classes:engineer",
+    "starting_classes:knight",
+    "starting_classes:mariner",
+    "starting_classes:miner",
+    "starting_classes:outrider",
+    "starting_classes:pioneer",
+    "starting_classes:ranger",
+    "starting_classes:scholar",
+    "starting_classes:trader",
+    "starting_classes:wanderer"
+  ]
+}

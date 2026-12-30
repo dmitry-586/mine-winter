@@ -1,0 +1,11 @@
+{
+  "id": "whiteout:forester",
+  "name": "Лесник",
+  "description": "Рубит на 25% быстрее. Стрелы по дичи наносят на 20% больше урона. Медленнее мёрзнет. Кирка −15%.",
+  "source": "WHITEOUT",
+  "icon": {
+    "type": "item",
+    "itemId": "minecraft:iron_axe"
+  },
+  "equipment": []
+}

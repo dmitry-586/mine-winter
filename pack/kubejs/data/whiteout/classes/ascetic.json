@@ -1,0 +1,11 @@
+{
+  "id": "whiteout:ascetic",
+  "name": "Аскет",
+  "description": "Экономит 25% еды и 15% воды. К бинтам делает пластырь. Рубка и кирка −15%. Удар −10%.",
+  "source": "WHITEOUT",
+  "icon": {
+    "type": "item",
+    "itemId": "minecraft:compass"
+  },
+  "equipment": []
+}

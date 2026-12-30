@@ -30,5 +30,8 @@ ServerEvents.recipes(event => {
 PlayerEvents.tick(event => {
   const player = event.player
   if (player.age % 20 !== 0 || !player.isAlive() || player.isCreative() || player.isSpectator()) return
-  if (player.level.getDifficulty().getId() !== 0) player.causeFoodExhaustion(4 * 8 / 1200)
+  if (player.level.getDifficulty().getId() === 0) return
+  const role = player.data.whiteoutRole
+  const daily = role === 'whiteout:porter' ? 10 : role === 'whiteout:ascetic' ? 6 : 8
+  player.causeFoodExhaustion(4 * daily / 1200)
 })

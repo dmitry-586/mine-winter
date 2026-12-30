@@ -2804,6 +2804,24 @@
           }
         },
         {
+          "id": -10117733,
+          "name": "Starting Classes",
+          "userInstall": true,
+          "stateGameElement": "active",
+          "favorite": false,
+          "linkProject": "https://modrinth.com/mod/starting-classes",
+          "version": {
+            "id": -10117734,
+            "name": "1.1.0-1.20.1",
+            "metadata": {
+              "path": "mods/starting_classes-1.1.0-1.20.1.jar",
+              "sha1": "3dc38d3289fd151184e471733c844b19f06ea438",
+              "size": 178267,
+              "url": "https://cdn.modrinth.com/data/dyZ2aANc/versions/qB3xB8bN/starting_classes-1.1.0-1.20.1.jar"
+            }
+          }
+        },
+        {
           "stateGameElement": "active",
           "id": 1479532,
           "name": "Room Climate",

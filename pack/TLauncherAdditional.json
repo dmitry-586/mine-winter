@@ -2786,6 +2786,24 @@
           }
         },
         {
+          "id": -10117731,
+          "name": "Dynamic Trees",
+          "userInstall": true,
+          "stateGameElement": "active",
+          "favorite": false,
+          "linkProject": "https://modrinth.com/mod/dynamictrees",
+          "version": {
+            "id": -10117732,
+            "name": "1.20.1-1.4.12",
+            "metadata": {
+              "path": "mods/DynamicTrees-1.20.1-1.4.12.jar",
+              "sha1": "77e9fc1c43fcd3a35697fdd7860753113a9144a0",
+              "size": 3762012,
+              "url": "https://cdn.modrinth.com/data/vdjF5PL5/versions/EfG1HBXA/DynamicTrees-1.20.1-1.4.12.jar"
+            }
+          }
+        },
+        {
           "stateGameElement": "active",
           "id": 1479532,
           "name": "Room Climate",

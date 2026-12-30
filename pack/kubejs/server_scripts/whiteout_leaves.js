@@ -15,11 +15,16 @@ ServerEvents.blockLootTables(event => {
 
   const trees = ['oak', 'spruce', 'birch', 'jungle', 'acacia', 'dark_oak', 'cherry',
     'mangrove', 'azalea', 'flowering_azalea']
+  function adjustLeaves(table) {
+    const pools = JSON.parse(table.pools.toString())
+    pools.forEach(pool => pool.entries.forEach(adjust))
+    table.pools = JsonIO.of(pools)
+  }
+
   trees.forEach(tree => {
-    event.modify('minecraft:' + tree + '_leaves', table => {
-      const pools = JSON.parse(table.pools.toString())
-      pools.forEach(pool => pool.entries.forEach(adjust))
-      table.pools = JsonIO.of(pools)
-    })
+    event.modify('minecraft:' + tree + '_leaves', adjustLeaves)
+    event.modify('dynamictrees:' + tree + '_leaves', adjustLeaves)
   })
+  event.modify('dynamictrees:oak_undergrowth_leaves', adjustLeaves)
+  event.modify('dynamictrees:jungle_undergrowth_leaves', adjustLeaves)
 })

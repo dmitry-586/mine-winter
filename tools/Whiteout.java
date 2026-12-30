@@ -179,7 +179,7 @@ public class Whiteout {
     static void checkName(String name) throws IOException {
         boolean allowed = name.matches("shaderpacks/ComplementaryReimagined_r[0-9.]+(?:\\.zip| \\+ EuphoriaPatches_[0-9.]+\\.txt)")
                 || name.matches("mods/[^/]+\\.jar|WHITEOUT\\.(json|jar)|TLauncherAdditional\\.json|options\\.txt")
-                || name.matches("defaultconfigs/(tinyinv|restrictedpickup|roomclimate|sophisticatedbackpacks)-server\\.toml")
+                || name.matches("defaultconfigs/(dynamictrees|tinyinv|restrictedpickup|roomclimate|sophisticatedbackpacks)-server\\.toml")
                 || name.matches("config/.+\\.(toml|json|yaml|properties|txt)|kubejs/(data/.+\\.json|(?:startup_scripts|server_scripts|client_scripts)/.+\\.js)");
         if (!allowed || name.matches(".*[\\\\:*?\"<>|\\p{Cntrl}].*")) throw new IOException("Недопустимый путь " + name);
         for (String part : name.split("/")) {

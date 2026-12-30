@@ -1,3 +1,7 @@
+const RestMonster = Java.loadClass('net.minecraft.world.entity.monster.Monster')
+const RestAid = Java.loadClass('ichttt.mods.firstaid.common.util.CommonUtils')
+const RestTemperature = Java.loadClass('com.momosoftworks.coldsweat.api.util.Temperature')
+const RestBody = Java.loadClass('com.momosoftworks.coldsweat.api.util.Temperature$Trait').BODY
 const RestStamina = Java.loadClass('com.fireblaze.exhausted.capability.StaminaProvider')
 const RestComfort = Java.loadClass('com.fireblaze.exhausted.comfort.ComfortCalculator')
 const RestSleep = Java.loadClass('com.fireblaze.exhausted.events.PlayerSleepHandler')
@@ -11,7 +15,27 @@ PlayerEvents.tick(event => {
     if (player.data.whiteoutSleepTicks) player.data.whiteoutSleepTicks = 0
     return
   }
+  // Игрок теряет сознание и в постели. Прерываем сон до ускорения таймера.
+  const injuries = RestAid.getDamageModel(player)
+  if (injuries && injuries.isUnconscious()) {
+    player.stopSleepInBed(true, true)
+    return
+  }
   if (player.isCreative() || RestState.forLevel(player.level) !== RestState.SIMULATING) return
+  // Somnia ускоряет и взлом. Останавливаем сон до первого удара.
+  if (!player.level.getEntitiesOfClass(RestMonster,
+      player.boundingBox.inflate(10, 4, 10), mob => mob.isAlive() && mob.getTarget() != null).isEmpty()) {
+    player.stopSleepInBed(true, true)
+    player.tell('§6Ты проснулся от шума. Рядом кто-то есть.')
+    return
+  }
+  // При ускорении Somnia между первыми признаками замерзания и нокаутом
+  // проходят считаные секунды. Разбудить до порога урона Cold Sweat (−100).
+  if (RestTemperature.get(player, RestBody) <= -85) {
+    player.stopSleepInBed(true, true)
+    player.tell('§bТы проснулся от холода. Согрейся и проверь огонь.')
+    return
+  }
   const ticks = (player.data.whiteoutSleepTicks || 0) + 1
   player.data.whiteoutSleepTicks = ticks
   if (ticks % 100 !== 0) return
@@ -24,3 +48,30 @@ PlayerEvents.tick(event => {
   const current = stamina.getLongStamina()
   if (current < limit) stamina.setLongStamina(Math.min(current + 1, limit))
 })
+
+// Somnia 3.3 учитывает весь список игроков уровня, даже наблюдателей.
+// Временно исключаем погибших только на время сна живых. Свои отметки
+// убираем при пробуждении и выходе, не затрагивая ручные настройки Somnia.
+const winterSleepExceptions = Java.loadClass('dev.su5ed.somnia.SomniaCommand').OVERRIDES
+const winterObservers = new Set()
+
+function releaseObserver(id) {
+  if (winterObservers.delete(String(id))) winterSleepExceptions.remove(id)
+}
+
+ServerEvents.tick(event => {
+  const players = event.server.overworld().players
+  let sleeping = false
+  players.forEach(player => {
+    if (player.isAlive() && !player.isSpectator() && player.isSleeping()) sleeping = true
+  })
+  if (!sleeping && !winterObservers.size) return
+  players.forEach(player => {
+    const id = player.uuid
+    if (sleeping && (player.isSpectator() || !player.isAlive())) {
+      if (winterSleepExceptions.add(id)) winterObservers.add(String(id))
+    } else releaseObserver(id)
+  })
+})
+
+PlayerEvents.loggedOut(event => releaseObserver(event.player.uuid))

@@ -26,7 +26,8 @@
 	minMultiplier = 1.0
 	#Maximum tick speed multiplier, activated during sleep
 	#Range: 1.0 ~ 100.0
-	maxMultiplier = 100.0
+	# Somnia проверяет остановку раз в 10 тиков. Даже при задержке окно выдержит до пробуждения.
+	maxMultiplier = 14.0
 
 [options]
 	#Slightly slower sleep start/end

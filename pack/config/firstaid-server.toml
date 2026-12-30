@@ -293,7 +293,7 @@
 	#CHANCE: the downed chance is exp(-knockdownOverflowCoefficient * overflow / partMaxHealth), where overflow is the damage beyond the critical part's remaining health.
 	#NEVER: the player dies instead of going down.
 	#Allowed Values: ALWAYS, CHANCE, NEVER
-	knockdownMode = "CHANCE"
+	knockdownMode = "ALWAYS"
 	#Overflow sensitivity used by knockdownMode CHANCE; 0 always downs, higher values make heavy overkill hits lethal more often
 	#Range: 0.0 ~ 5.0
 	knockdownOverflowCoefficient = 0.35

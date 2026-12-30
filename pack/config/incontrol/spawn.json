@@ -7,8 +7,44 @@
     "result": "deny"
   },
   {
-    "mob": ["minecraft:zombie", "minecraft:skeleton", "minecraft:creeper", "minecraft:spider", "minecraft:witch", "minecraft:enderman"],
+    "when": "finalize",
+    "spawntype": ["spawner", "reinforcement"],
+    "mob": ["minecraft:zombie", "minecraft:skeleton", "minecraft:stray", "minecraft:spider"],
+    "result": "deny"
+  },
+  {
+    "when": "finalize",
+    "spawntype": ["natural", "chunk_generation"],
+    "mob": ["minecraft:skeleton", "minecraft:spider"],
     "seesky": true,
+    "result": "deny"
+  },
+  {
+    "when": "finalize",
+    "spawntype": ["natural", "chunk_generation"],
+    "mob": ["minecraft:zombie", "minecraft:skeleton", "minecraft:stray", "minecraft:spider"],
+    "mincount": {"amount": 16, "hostile": true, "perplayer": true},
+    "result": "deny"
+  },
+  {
+    "when": "finalize",
+    "spawntype": ["natural", "chunk_generation"],
+    "mob": ["minecraft:zombie", "minecraft:skeleton", "minecraft:stray", "minecraft:spider"],
+    "mincount": {"amount": 24, "hostile": true},
+    "result": "deny"
+  },
+  {
+    "when": "finalize",
+    "spawntype": ["natural", "chunk_generation"],
+    "mob": ["minecraft:stray"],
+    "random": 0.6,
+    "result": "deny"
+  },
+  {
+    "when": "finalize",
+    "spawntype": ["natural", "chunk_generation"],
+    "mob": ["minecraft:zombie", "minecraft:skeleton", "minecraft:stray", "minecraft:spider"],
+    "random": 0.75,
     "result": "deny"
   }
 ]

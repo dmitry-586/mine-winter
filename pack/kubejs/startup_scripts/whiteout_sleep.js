@@ -9,10 +9,10 @@ ForgeEvents.onEvent('net.minecraftforge.event.entity.player.PlayerWakeUpEvent', 
   const group = level.players
   if (group.length < 2) return
   for (let i = 0; i < group.length; i++) {
-    if (!group[i].isSleeping()) return
+    if (group[i].isAlive() && !group[i].isSpectator() && !group[i].isSleeping()) return
   }
   group.forEach(other => {
-    if (other !== player) {
+    if (other !== player && other.isSleeping()) {
       const fatigue = other.getCapability(SleepFatigue.INSTANCE).orElse(null)
       if (fatigue) fatigue.setWakeTime(0)
     }

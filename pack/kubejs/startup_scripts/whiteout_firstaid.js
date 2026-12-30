@@ -18,3 +18,15 @@ aidBus.addListener(aidPriority.LOW, false, aidTags, event => {
     aidRefresh = null
   }
 })
+
+// Повторный смертельный удар по уже лежащему игроку не должен давать
+// новые 150 секунд. Истечение таймера обрабатывает сам First Aid.
+const winterInjury = Java.loadClass('ichttt.mods.firstaid.common.util.CommonUtils')
+const winterFatal = Java.loadClass('net.minecraft.world.damagesource.DamageTypes')
+ForgeEvents.onEvent('net.minecraftforge.event.entity.living.LivingAttackEvent', event => {
+  const player = event.entity
+  if (!player.isPlayer() || player.level.isClientSide()) return
+  const model = winterInjury.getDamageModel(player)
+  if (model && model.isCriticalDowned() && !event.source.is(winterFatal.GENERIC_KILL) &&
+      !event.source.is(winterFatal.FELL_OUT_OF_WORLD)) event.setCanceled(true)
+})

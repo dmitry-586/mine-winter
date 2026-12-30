@@ -13,7 +13,6 @@ mods/InventoryProfilesNext-forge-1.20-1.10.20.jar	1457354	2f664f23ed031f6cfacce0
 mods/Jade-1.20.1-Forge-11.13.3.jar	553487	a632c77975e5aedff6322b0072f8b0db3f5d4bf914df6bdcc87d1aea4d5f55f4	https://mediafilez.forgecdn.net/files/8479/276/Jade-1.20.1-Forge-11.13.3.jar
 mods/Kiwi-1.20.1-Forge-11.10.3.jar	1677733	803753d53e22124713e66c01559eb0a502e0ccba996ce7e89a9169e48a2660e2	https://mediafilez.forgecdn.net/files/8322/142/Kiwi-1.20.1-Forge-11.10.3.jar
 mods/MouseTweaks-forge-mc1.20.1-2.25.1.jar	76237	6c27d16aa715ac6613a55fc463739e2c7b78279e4e4c4cede299e4a2d4a70f08	https://mediafilez.forgecdn.net/files/5338/457/MouseTweaks-forge-mc1.20.1-2.25.1.jar
-mods/Pehkui-3.8.2+1.20.1-forge.jar	671605	54210f454c166f65a1bcbbfe4ea52e6f73e07844a793c7132f1af4076a0f42fc	https://mediafilez.forgecdn.net/files/5393/101/Pehkui-3.8.2%2B1.20.1-forge.jar
 mods/Searchables-forge-1.20.1-1.0.3.jar	77732	c1a76e93886210574d3f298c0461241fb711e52ac22c7a04d3236840f29e6576	https://mediafilez.forgecdn.net/files/5284/15/Searchables-forge-1.20.1-1.0.3.jar
 mods/SnowRealMagic-1.20.1-Forge-10.7.0.jar	346619	969b0e396dc1d5f2fd3783b3638fc49230fe143ea5329584b27e558a77a20dac	https://mediafilez.forgecdn.net/files/7472/648/SnowRealMagic-1.20.1-Forge-10.7.0.jar
 mods/Somnia-Awoken-1.20.1-3.3.0.jar	129859	8faaea851746612f99f71f6926ff9e21c80f1439f715bd7eadd866788b9d78db	https://mediafilez.forgecdn.net/files/4622/984/Somnia-Awoken-1.20.1-3.3.0.jar
@@ -22,6 +21,7 @@ mods/appleskin-forge-mc1.20.1-2.5.1.jar	47428	e12419e43e3babc810af289403c5cd96bd
 mods/architectury-9.2.14-forge.jar	580602	218b471d0b8a1f6cda14cfc1beb9eeb0df54304500acc6c5613d9b88ec65d9af	https://mediafilez.forgecdn.net/files/5137/938/architectury-9.2.14-forge.jar
 mods/cloth-config-11.1.136-forge.jar	1181413	1e895e85cf5b1e1905ef3178ec155c8badfe22a1577b92c09143a5aa1f4ce0f2	https://mediafilez.forgecdn.net/files/5729/105/cloth-config-11.1.136-forge.jar
 mods/comforts-forge-6.4.0+1.20.1.jar	382083	56398103e0e3821c98f21a5b556d57deb0686b9f50868b4278ecb73cc9d2f42c	https://cdn.modrinth.com/data/SaCpeal4/versions/gBDsc134/comforts-forge-6.4.0%2B1.20.1.jar
+mods/coroutil-forge-1.20.1-1.3.7.jar	64187	11448808a42c17425cf2ea39701841008683d6ad6e2838a34eef0253251a870f	https://mediafilez.forgecdn.net/files/5096/38/coroutil-forge-1.20.1-1.3.7.jar
 mods/curios-forge-5.14.1+1.20.1.jar	398066	1e817919a35b37cf30524aaec73f0ca5130452f23f168f844854df282eb8e51f	https://mediafilez.forgecdn.net/files/6418/456/curios-forge-5.14.1%2B1.20.1.jar
 mods/decorative_blocks-forge-1.20.1-4.1.3.jar	573928	19bc47b32258dd703b808f76e7b89da1746ecddaec4ad2bd5eaa356c0d2b3d87	https://mediafilez.forgecdn.net/files/5089/406/decorative_blocks-forge-1.20.1-4.1.3.jar
 mods/embeddium-0.3.31+mc1.20.1.jar	1320675	eed3d1325f2acc2fd4e69bb495e5ccb91d962126ac5330f0582ebc2a3daf47fb	https://mediafilez.forgecdn.net/files/5681/725/embeddium-0.3.31%2Bmc1.20.1.jar
@@ -62,10 +62,11 @@ mods/snowyspirit-1.20-3.0.10.jar	5362591	7de7c0b4b397b5675279c9c7bae630e27eb3dc4
 mods/sophisticatedbackpacks-1.20.1-3.24.61.2010.jar	1130770	46b73fdfe5cf5e3fa1ec5b1b5949b54c8cb3a9be72f87afdc06e2669fc26fc0a	https://mediafilez.forgecdn.net/files/8490/105/sophisticatedbackpacks-1.20.1-3.24.61.2010.jar
 mods/sophisticatedcore-1.20.1-1.3.72.2184.jar	1622545	456875d9ba1599ae7a8f4fa5caf2f7d1df0c957471c86425e3d080ada910a29e	https://mediafilez.forgecdn.net/files/8490/82/sophisticatedcore-1.20.1-1.3.72.2184.jar
 mods/sound-physics-remastered-forge-1.20.1-1.5.1.jar	206984	591fa317c4e462039dae01967bf370acb284d5118cf5839a33f1d01b6c0def3c	https://mediafilez.forgecdn.net/files/7032/235/sound-physics-remastered-forge-1.20.1-1.5.1.jar
-mods/spark-1.10.53-forge.jar	3114590	eba275ba9bb0cb5b542913c3138c6eeff6a752898266d63d125d185f26ac99ed	https://mediafilez.forgecdn.net/files/4738/952/spark-1.10.53-forge.jar
 mods/strayed-fates-forsaken-v1.1.3.2.jar	2455372	bbc3365f55ee9ed9c6a296dc3576b9b396bff5c27862232070c84192bf85aa7f	https://cdn.modrinth.com/data/3GGOgUqD/versions/XScJRlAB/strayed-fates-forsaken-v1.1.3.2.jar
 mods/tinyinv-1.20.1-1.1.0.1.jar	122355	c014733c81d6363ed078208a29ca5a12c4d924f8b770cfe0c842597c28c2f0ba	https://mediafilez.forgecdn.net/files/5234/306/tinyinv-1.20.1-1.1.0.1.jar
 mods/tonicore-forge-1.20.1-1.1.4.jar	110817	19d822df53073f6b1c91ec728e78c5ae0f4805f5028eb77f3ada2cb1a01ad3d4	https://mediafilez.forgecdn.net/files/10340/764/tonicore-forge-1.20.1-1.1.4.jar
 mods/voicechat-forge-1.20.1-2.6.28.jar	4941883	3d939bdda09a8b0fbfeb8fda3fe5078a505d83f91ff192b1805fe89c15834330	https://mediafilez.forgecdn.net/files/10250/537/voicechat-forge-1.20.1-2.6.28.jar
 mods/walkietalkies-1.6.1-forge-1.20.1.jar	119788	d80a173e4a476d14804faba56edd4e44fe20e0ac670c1fd131f4c1bb6b398c34	https://mediafilez.forgecdn.net/files/9868/325/walkietalkies-1.6.1-forge-1.20.1.jar
 mods/watchtower_building-7.2-forge-1.20.1.jar	805306	fb9c3a10c3897b542aa1a01d192aa793efc088409f46f4b434d6e41a2dbdc119	https://cdn.modrinth.com/data/XaDXUYLc/versions/QXgAkPGj/watchtower_building-7.2-forge-1.20.1.jar
+mods/zombieawareness-1.20.1-1.13.0.jar	291146	d1634c2657ca05dfba161cde69360e8cf3f06ebafdc5f1944c716ac1d9ae8478	https://mediafilez.forgecdn.net/files/5011/284/zombieawareness-1.20.1-1.13.0.jar
+mods/zombies_break_doors-1.20.1-1.5.0.jar	35142	474018cbee1964a6237e416720d1fc6f76ba7e68f1432eff1e73f3f0f527c0be	https://mediafilez.forgecdn.net/files/7331/853/zombies_break_doors-1.20.1-1.5.0.jar

@@ -6,7 +6,13 @@ ServerEvents.blockLootTables(event => {
 })
 
 ServerEvents.recipes(event => {
-  ['torch', 'soul_torch'].forEach(type => {
+  // Горящий факел подходил одновременно для вечного и топливного фонаря.
+  event.remove({ id: 'minecraft:lantern' })
+  event.remove({ id: 'minecraft:soul_lantern' })
+  event.replaceOutput({ id: 'mcwbridges:bridge_lantern_undo' }, 'minecraft:lantern', 'hardcore_torches:unlit_lantern')
+
+  const torches = ['torch', 'soul_torch']
+  torches.forEach(type => {
     const vanilla = 'minecraft:' + type
     const timed = 'hardcore_torches:lit_' + type
     event.replaceOutput({}, vanilla, timed)

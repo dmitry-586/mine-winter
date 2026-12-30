@@ -1,0 +1,10 @@
+{
+  "replace": true,
+  "values": [
+    "minecraft:fire",
+    "minecraft:campfire",
+    "minecraft:furnace",
+    "hardcore_torches:stove",
+    "hardcore_torches:hardcore_campfire"
+  ]
+}

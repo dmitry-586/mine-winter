@@ -180,13 +180,12 @@
           "name": "Cold Sweat",
           "favorite": false,
           "version": {
-            "id": 8302213,
-            "updateDate": 1782154701000,
+            "id": 9391559,
             "metadata": {
-              "sha1": "f5e203dbdca07470d29d872348e3233cd698f3a9",
-              "size": 2705107,
-              "path": "mods/ColdSweat-2.4.2.jar",
-              "url": "/mods/506194/8302213/ColdSweat-2.4.2.jar"
+              "path": "mods/ColdSweat-2.4.5.jar",
+              "sha1": "05705b6f16e1b0b8e912ce535a027997e3d07217",
+              "size": 2739282,
+              "url": "/mods/506194/9391559/ColdSweat-2.4.5.jar"
             },
             "available": false,
             "remove": false
@@ -2918,6 +2917,24 @@
               "url": "https://cdn.modrinth.com/data/SaCpeal4/versions/gBDsc134/comforts-forge-6.4.0%2B1.20.1.jar"
             }
           }
+        },
+        {
+          "stateGameElement": "active",
+          "id": 1479532,
+          "name": "Room Climate",
+          "favorite": false,
+          "version": {
+            "id": 7721897,
+            "metadata": {
+              "path": "mods/roomclimate-1.0.0.jar",
+              "sha1": "800709d5898cef4cbf438cb5adc6942bf8aa2f87",
+              "size": 63873,
+              "url": "/mods/1479532/7721897/roomclimate-1.0.0.jar"
+            },
+            "available": false,
+            "remove": false
+          },
+          "userInstall": false
         }
       ],
       "resourcePacks": [],

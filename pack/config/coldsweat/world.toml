@@ -124,7 +124,7 @@
 	# • *tempLimit: The maximum world temperature at which this block temp will have any effect.
 	#   (Represents the minimum temp if the block temp is negative)
 	"Block Temperatures" = [
-	    ["cold_sweat:boiler", 15, 7, "f", 36, "lit=true", "", 212],
+	    ["hardcore_torches:stove", 39, 5, "c", 40, "lit=true", "", 24],
 	    ["cold_sweat:icebox", -15, 7, "f", 36, "frosted=true", "", 32],
 	    ["minecraft:lava", 30, 7, "f", 200, "", "", 1000, true],
 	    ["#minecraft:fire", 25, 7, "f", 50, "", "", 400],
@@ -209,7 +209,7 @@
 	#─────────────────────────────────────────────────────────────────────────
 	# How effective thermal sources are at normalizing temperature
 	#Range: 0.0 ~ 1.0
-	"Thermal Source Strength" = 0.75
+	"Thermal Source Strength" = 0.92
 	#─────────────────────────────────────────────────────────────────────────
 	# List of additional blocks that thermal sources can spread through
 	# Use this list if thermal sources aren't spreading through particular blocks that they should
@@ -239,7 +239,7 @@
 		#─────────────────────────────────────────────────────────────────────────
 		# The time it takes for the hearth to be fully functional after being placed
 		#Range: > 0
-		"Hearth Warm-Up Time" = 1200
+		"Hearth Warm-Up Time" = 720
 		#─────────────────────────────────────────────────────────────────────────
 		# The maximum amount of insulation that the hearth can provide
 		#Range: 0 ~ 10
@@ -248,7 +248,7 @@
 		# How often the hearth consumes fuel (in ticks)
 		# Lower numbers cause fuel to be consumed faster. Setting to 0 disables fuel consumption
 		#Range: > 0
-		"Hearth Fuel Consumption Interval" = 40
+		"Hearth Fuel Consumption Interval" = 220
 
 	["Thermal Sources".Boiler]
 		#─────────────────────────────────────────────────────────────────────────
@@ -258,7 +258,7 @@
 		#─────────────────────────────────────────────────────────────────────────
 		# The distance the boiler's air will travel from a source, like the boiler itself or the end of a pipe
 		#Range: > 0
-		"Boiler Range" = 16
+		"Boiler Range" = 10
 		#─────────────────────────────────────────────────────────────────────────
 		# The maximum distance that air can be piped away from the boiler
 		#Range: > 0
@@ -266,20 +266,20 @@
 		#─────────────────────────────────────────────────────────────────────────
 		# The maximum volume of the boiler's area of effect
 		#Range: > 1
-		"Boiler Volume" = 2000
+		"Boiler Volume" = 600
 		#─────────────────────────────────────────────────────────────────────────
 		# The time it takes for the boiler to be fully functional after being placed
 		#Range: > 0
-		"Boiler Warm-Up Time" = 1200
+		"Boiler Warm-Up Time" = 480
 		#─────────────────────────────────────────────────────────────────────────
 		# The maximum amount of insulation that the boiler can provide
 		#Range: 0 ~ 10
-		"Boiler Warmth Strength" = 5
+		"Boiler Warmth Strength" = 9
 		#─────────────────────────────────────────────────────────────────────────
 		# How often the boiler consumes fuel (in ticks)
 		# Lower numbers cause fuel to be consumed faster. Setting to 0 disables fuel consumption
 		#Range: > 0
-		"Boiler Fuel Consumption Interval" = 40
+		"Boiler Fuel Consumption Interval" = 180
 
 	["Thermal Sources".Icebox]
 		#─────────────────────────────────────────────────────────────────────────

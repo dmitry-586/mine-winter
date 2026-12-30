@@ -23,14 +23,25 @@ const winterCrops = [
   'farmersdelight:onions', 'farmersdelight:budding_tomatoes', 'farmersdelight:tomatoes',
   'farmersdelight:rice', 'farmersdelight:rice_panicles'
 ]
-const cropHeaters = ['hardcore_torches:hardcore_campfire', 'minecraft:furnace', 'minecraft:smoker', 'minecraft:blast_furnace']
+const cropHeaters = ['hardcore_torches:hardcore_campfire', 'hardcore_torches:stove', 'minecraft:furnace', 'minecraft:smoker', 'minecraft:blast_furnace']
 // В Rhino const внутри цикла сохраняет первый блок на всех итерациях.
-function glassRoof(base) {
+global.glassRoof = base => {
   for (let h = 2; h <= 6; h++) {
     let roof = base.offset(0, h, 0)
     if (roof.id === 'minecraft:glass' || roof.hasTag('forge:glass')) return true
+    if (roof.blockState.isSolidRender(roof.level, roof.pos)) return false
   }
   return false
+}
+
+// Тепло от местного огня не проходит сквозь перегородку.
+function openToFire(base, x, z) {
+  const distance = Math.max(Math.abs(x), Math.abs(z))
+  for (let i = 1; i < distance; i++) {
+    let between = base.offset(Math.round(x * i / distance), 0, Math.round(z * i / distance))
+    if (!between.blockState.getCollisionShape(between.level, between.pos).isEmpty()) return false
+  }
+  return true
 }
 
 function frozenCrop(event) {
@@ -40,11 +51,13 @@ function frozenCrop(event) {
   if (!winterCrops.includes(crop.id)) return false
   // Для верхней части риса ищем тепло у основания растения.
   const base = crop.id === 'farmersdelight:rice_panicles' ? crop.down : crop
-  if (!glassRoof(base)) return true
+  if (!global.glassRoof(base)) return true
+  // Не проверяем lit у бойлера. Воду можно кипятить и без отопления.
+  if (global.ductHeat(level, base.pos) > 0) return false
   for (let x = -3; x <= 3; x++) {
     for (let z = -3; z <= 3; z++) {
       let heater = base.offset(x, 0, z)
-      if (cropHeaters.includes(heater.id) && String(heater.properties.get('lit')) === 'true') return false
+      if (cropHeaters.includes(heater.id) && String(heater.properties.get('lit')) === 'true' && openToFire(base, x, z)) return false
     }
   }
   return true
@@ -57,5 +70,5 @@ ForgeEvents.onEvent('net.minecraftforge.event.level.BlockEvent$CropGrowEvent$Pre
 ForgeEvents.onEvent('net.minecraftforge.event.entity.player.BonemealEvent', event => {
   if (!frozenCrop(event)) return
   event.setCanceled(true)
-  if (event.entity) event.entity.setStatusMessage('Для роста нужны стеклянная крыша и огонь рядом с грядкой.')
+  if (event.entity) event.entity.setStatusMessage('Для роста нужны стеклянная крыша и тепло от огня или работающего отопления.')
 })

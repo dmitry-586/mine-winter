@@ -1,0 +1,10 @@
+# WHITEOUT uses RoomAnalyzer with its own weather and Cold Sweat heat sources.
+# Disable the independent temperature modifier and block melting.
+[general]
+enabled = false
+maxRoomVolume = 1024
+maxRoomRadius = 20
+
+[compatibility]
+allowKeywordHeuristics = false
+heatOverrides = ["hardcore_torches:stove=1.0", "cold_sweat:boiler=0.0", "cold_sweat:hearth_bottom=0.0", "hardcore_torches:hardcore_campfire=0.25", "minecraft:campfire=0.25", "minecraft:furnace=0.25", "minecraft:smoker=0.25", "minecraft:blast_furnace=0.25"]

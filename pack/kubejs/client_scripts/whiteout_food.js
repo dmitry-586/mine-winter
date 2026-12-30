@@ -24,5 +24,5 @@ ItemEvents.tooltip(event => {
   hint(['minecraft:wheat_seeds', 'minecraft:carrot', 'minecraft:potato', 'minecraft:beetroot_seeds',
     'minecraft:melon_seeds', 'minecraft:pumpkin_seeds', 'farmersdelight:cabbage_seeds',
     'farmersdelight:onion', 'farmersdelight:tomato_seeds', 'farmersdelight:rice'],
-    'Нужны стекло на 2–6 блоков выше и горящий костёр или печь в пределах 3 блоков на уровне растения.')
+    'Стекло на 2–6 блоков выше. Подведи отопление или поставь огонь на уровне грядки в пределах 3 блоков без перегородки.')
 })

@@ -36,14 +36,16 @@ function applyFront(player, degrees) {
   FrontTemp.getModifiers(player, FrontWorld).forEach(mod => {
     if (mod.getNBT().getBoolean('WhiteoutFront')) current = mod
   })
-  const amount = -degrees / 25
+  let amount = -degrees / 25
   if (current) {
+    // Остаточное тепло не должно перегревать игрока у второго огня.
+    if (amount > 0) amount = Math.min(amount, Math.max(0, 24 / 25 - current.getLastInput(FrontWorld)))
     if (current.getTemperature() !== amount) current.setTemperature(amount)
-    if (degrees > 0 && current.getTicksExisted() >= 40) {
+    if (degrees !== 0 && current.getTicksExisted() >= 40) {
       current.setTicksExisted(0)
       current.markDirty()
     }
-  } else if (degrees > 0) {
+  } else if (degrees !== 0) {
     let frontEffect = new FrontModifier(amount, FrontAdd)
     frontEffect.getNBT().putBoolean('WhiteoutFront', true)
     frontEffect.expires(80)
@@ -71,7 +73,7 @@ function winterExposure(player, direction) {
     if (id === 'simplytents:tent' || id === 'simplytents:tent_roof_block') return 0.4
   }
   const roof = !feet.up.canSeeSky
-  for (let i = 1; i <= 5; i++) {
+  for (let i = 1; i <= (roof ? 16 : 5); i++) {
     let wall = feet.offset(direction.x * i, 0, direction.z * i)
     if (blocksWind(wall) && blocksWind(wall.up)) return roof ? 0 : 0.2
   }
@@ -134,7 +136,7 @@ ServerEvents.tick(event => {
           'Ветер ' + direction.from + '  −' + extra + ' °C')
       }
       player.data.windCover = wind >= 3 ? exposure : -1
-      applyFront(player, cold + extra)
+      applyFront(player, cold + extra - houseHeat(player, now))
     }
   })
 })

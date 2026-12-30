@@ -87,9 +87,9 @@
 			#Here you can add/change blocks that are not allowed to be built a base out of
 			wallBlockBlacklist = ["minecraft:stone", "minecraft:deepslate", "minecraft:gravel", "minecraft:dirt", "minecraft:tuff", "minecraft:netherrack", "minecraft:soul_sand", "minecraft:soul_soil", "minecraft:basalt", "minecraft:blackstone", "minecraft:end_stone"]
 			#Here you can add/change specific blocks designed to provide comfort
-			comfortBlocks = ["minecraft:crafting_table", "minecraft:amethyst_block", "minecraft:budding_amethyst", "minecraft:amethyst_cluster"]
+			comfortBlocks = ["minecraft:crafting_table", "minecraft:barrel", "minecraft:chest", "hardcore_torches:stove", "hardcore_torches:lit_lantern", "hardcore_torches:lit_wall_lantern", "cold_sweat:boiler", "cold_sweat:hearth_bottom", "minecraft:amethyst_block", "minecraft:budding_amethyst", "minecraft:amethyst_cluster"]
 			#Here you can add/change block groups or mods designed to provide comfort. E.g. with 'door', oak_door, birch_door, oak_trapdoor, (...) will work. With 'furniture', all blocks of all mods that have 'furniture' in their name provide comfort.
-			comfortBlockGroups = ["door", "carpet", "shelf", "glass", "potted", "amethyst_bud", "furniture", "simplytents:tent"]
+			comfortBlockGroups = ["door", "carpet", "shelf", "potted", "amethyst_bud", "furniture", "simplytents:tent"]
 			#Considers all blocks with internal storage as comfort blocks (chests, furnaces, etc.)
 			allowStorageBlocks = true
 			#Each Dimension also has one boost block that provides additional comfort. Here you can change the boost block for the corresponding dimension

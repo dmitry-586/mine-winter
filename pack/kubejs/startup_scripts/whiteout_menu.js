@@ -94,7 +94,7 @@ function registerWinterMenu() {
         g.fill(144, 106, 272, 107, 0xff385060 | 0)
         draw('II   ' + row.second, 144, 110, 0xffce95)
         draw('III  ' + row.third, 144, 122, 0xf8e4bf)
-        draw('IV–V  Два пути · /role', 144, 134, 0x9bd1e8)
+        draw('IV–VI  Пути · /role', 144, 134, 0x9bd1e8)
       } else {
         draw('§lВыбери роль', 144, 36, 0xffffff)
         draw('Можно играть одному', 144, 54, 0xc3dfeb)
@@ -123,6 +123,10 @@ function registerWinterMenu() {
     const score = /\(([0-9.,]+\/[0-9.,]+) comfort\)$/.exec(message)
     if (score) e.message = Text.of('§cКомфорт ' + score[1] + '. Проверь крышу, свет и запас еды.')
   })
+  // Перенос текста измеряем при получении новой карточки, а не каждый кадр.
+  let measuredLines = null
+  let heights = []
+  let cardHeight = 0
   ForgeEvents.onEvent('net.minecraftforge.client.event.RenderGuiEvent$Post', e => {
     const game = mc.getInstance()
     const player = game.player
@@ -133,11 +137,19 @@ function registerWinterMenu() {
     const right = game.window.guiScaledWidth - 7
     const x = right - 148
     const y = right < 530 ? 42 : 16
-    g.fill(x, y, right, y + lines.length * 12 + 8, 0xd0101c26 | 0)
-    g.fill(x, y, x + 2, y + lines.length * 12 + 8, 0xff89becf | 0)
+    if (measuredLines !== lines) {
+      measuredLines = lines
+      heights = lines.map(text => game.font.split(Text.of(text), 139).size() * 9 + 3)
+      cardHeight = heights.reduce((total, h) => total + h, 8)
+    }
+    const bottom = y + cardHeight
+    g.fill(x, y, right, bottom, 0xd0101c26 | 0)
+    g.fill(x, y, x + 2, bottom, 0xff89becf | 0)
+    let top = y + 5
     lines.forEach((text, i) => {
       let color = text.startsWith('Опасная') ? 0xff967f : i === 0 ? 0xf8e4bf : i === 2 ? 0xa2cfe7 : 0xe7f1f3
-      g.drawWordWrap(game.font, Text.of(text), x + 7, y + 5 + i * 12, 139, color)
+      g.drawWordWrap(game.font, Text.of(text), x + 7, top, 139, color)
+      top += heights[i]
     })
   })
 }

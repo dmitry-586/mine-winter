@@ -24,10 +24,17 @@ with tempfile.TemporaryDirectory() as tmp:
     mixin = game / "libraries/org/spongepowered/mixin/0.8.5/mixin-0.8.5.jar"
     api = game / "libraries/net/minecraftforge/mergetool/1.1.5/mergetool-1.1.5-api.jar"
     tiny = game / "versions/WHITEOUT/mods/tinyinv-1.20.1-1.1.0.1.jar"
+    exhausted = tiny.parent / "exhausted-2.0.3-1.20.1.jar"
+    torches = tiny.parent / "hardcore_torches-1.20.1-v.jar"
+    libs = game / "libraries"
+    client = libs / "net/minecraft/client/1.20.1-20230612.114412/client-1.20.1-20230612.114412-srg.jar"
+    forge = libs / "net/minecraftforge/forge/1.20.1-47.4.10/forge-1.20.1-47.4.10-universal.jar"
+    bus = libs / "net/minecraftforge/eventbus/6.0.5/eventbus-6.0.5.jar"
     src = root / "tools/slots"
     with tempfile.TemporaryDirectory() as classes:
-        subprocess.run(["javac", "-proc:none", "--release", "17", "-cp", os.pathsep.join(map(str, (mixin, api, tiny))),
-                        "-d", classes, str(src / "InventoryMixin.java")], check=True)
+        subprocess.run(["javac", "-proc:none", "--release", "17", "-cp", os.pathsep.join(map(str, (mixin, api, tiny, exhausted, torches, client, forge, bus))),
+                        "-d", classes, str(src / "InventoryMixin.java"), str(src / "DoorMixin.java"),
+                        str(src / "SleepMixin.java"), str(src / "CampFuel.java"), str(src / "CampfireMixin.java")], check=True)
         with zipfile.ZipFile(Path(tmp) / "whiteout-slots.jar", "w", zipfile.ZIP_DEFLATED) as z:
             def entry(name, content):
                 z.writestr(zipfile.ZipInfo(name), content, compress_type=zipfile.ZIP_DEFLATED)
@@ -35,8 +42,8 @@ with tempfile.TemporaryDirectory() as tmp:
             entry("META-INF/MANIFEST.MF", "Manifest-Version: 1.0\r\nMixinConfigs: whiteout_slots.mixins.json\r\n\r\n")
             for name in ("META-INF/mods.toml", "whiteout_slots.mixins.json", "pack.mcmeta"):
                 entry(name, (src / name).read_bytes())
-            name = "whiteout/slots/InventoryMixin.class"
-            entry(name, (Path(classes) / name).read_bytes())
+            for path in sorted(Path(classes).rglob("*.class")):
+                entry(path.relative_to(classes).as_posix(), path.read_bytes())
     launcher = (root / "tools/windows.cmd").read_text(encoding="utf-8")
     (Path(tmp) / "windows.cmd").write_bytes(launcher.replace("\n", "\r\n").encode())
     subprocess.run(["jar", "cfe", str(root / "WHITEOUT-Update.jar"), "Whiteout", "-C", tmp, "."], check=True)

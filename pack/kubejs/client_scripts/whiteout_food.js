@@ -1,10 +1,15 @@
 JEIEvents.hideItems(event => {
   event.hide('butchersdelight:roaster')
+  event.hide('farmersdelight:stove')
   event.hide('farmersdelight:flint_knife')
 })
 
 ItemEvents.tooltip(event => {
   event.add('notreepunching:flint_knife', 'Разделывает рыбу и туши в сетке и на доске.')
+  event.add('#whiteout:whole_fish', 'Жарь целиком на костре, в печи или коптильне.')
+  event.add('minecraft:pufferfish', 'Ядовит. Для жарки не подходит.')
+  event.add('aquaculture:goldfish', 'В сетке крафта даёт кусочек золота.')
+  event.add('aquaculture:jellyfish', 'Переплавь в печи, чтобы получить слизь.')
   event.add('farmersdelight:cooking_pot', 'Поставь над горящим костром. Добавь ингредиенты и пустую миску.')
 })
 

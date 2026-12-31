@@ -36,9 +36,13 @@ const FrontMultiply = Java.loadClass('com.momosoftworks.coldsweat.api.temperatur
 function easeStart(player, age) {
   // Опоздавшему даём три минуты добраться до группы. Срок идёт по
   // часам мира даже вне игры, повторный вход и смерть его не продлевают.
-  const left = age < 48000 ? 0 : player.persistentData.getLong('WhiteoutArrivalUntil') - player.server.overworld().time
-  if (age >= 48000 && left <= 0) return
-  const factor = left > 0 ? 1 - 0.8 * left / 3600 : age < 9600 ? 0.1 : 0.1 + 0.9 * (age - 9600) / 38400
+  const choosing = !player.data.whiteoutRole && !player.persistentData.getBoolean('WhiteoutSettled')
+  const left = player.persistentData.getLong('WhiteoutArrivalUntil') - player.server.overworld().time
+  if (!choosing && age >= 48000 && left <= 0) return
+  const season = Math.min(1, 0.1 + 0.9 * Math.max(0, age - 9600) / 38400)
+  // Две минуты на сбор, за последнюю минуту плавно возвращается полный холод.
+  const arrival = left <= 0 ? 1 : 0.05 + 0.95 * Math.pow(Math.max(0, 1 - left / 1200), 2)
+  const factor = choosing ? 0 : Math.min(season, arrival)
   let current = null
   FrontTemp.getModifiers(player, FrontRate).forEach(mod => {
     if (mod.getNBT().getBoolean('WhiteoutStart')) current = mod
@@ -82,10 +86,18 @@ function applyFront(player, degrees) {
   })
   let amount = -degrees / 25
   if (current) {
-    // Остаточное тепло не должно перегревать игрока у второго огня.
-    if (amount > 0) amount = Math.min(amount, Math.max(0, 24 / 25 - current.getLastInput(FrontWorld)))
+    let base = current.getLastInput(FrontWorld)
+    let room = player.data.shelter
+    // В прогретой комнате воздух общий. Близость к печи всё ещё даёт
+    // несколько градусов. В просторном зале тот же огонь прогреет лишь часть.
+    if (room && room.sealed && room.stored > 8) {
+      let mix = Math.min(1, (room.stored - 8) / 19)
+      let floor = (12 + Math.min(6, room.passive)) / 25
+      amount += Math.max(0, floor - base - amount) * mix
+    }
+    if (amount > 0) amount = Math.min(amount, Math.max(0, 24 / 25 - base))
     if (current.getTemperature() !== amount) current.setTemperature(amount)
-    if (degrees !== 0 && current.getTicksExisted() >= 40) {
+    if ((degrees !== 0 || amount !== 0) && current.getTicksExisted() >= 40) {
       current.setTicksExisted(0)
       current.markDirty()
     }
@@ -140,12 +152,18 @@ LevelEvents.tick('minecraft:overworld', event => {
   const seasonal = Math.round(Math.min(9, (day - 1) * 0.45) * 10) / 10 + (day >= 22 ? 3 * midnight : 0)
   const state = root.getCompound('WhiteoutWeather')
   let phase = state.getString('Phase')
-  if (!winterSky[phase] || now >= state.getLong('End')) {
+  // У финала есть предсказуемое окно каждый день, без мгновенной метели при обновлении.
+  const watch = day >= 30 && !root.contains('WhiteoutFinal') && root.getInt('WhiteoutWatchDay') !== day &&
+    age % 24000 >= 6000 && age % 24000 < 6020
+  if (!winterSky[phase] || now >= state.getLong('End') || watch) {
     let previous = winterSky[phase] || winterSky.clear
-    phase = nextSky(phase, state.getBoolean('Gale'), stage)
+    if (watch) {
+      root.putInt('WhiteoutWatchDay', day)
+      if (phase !== 'whiteout' && phase !== 'blizzard') phase = 'warning'
+    } else phase = nextSky(phase, state.getBoolean('Gale'), stage)
     if (day === 1 && (phase === 'frost' || phase === 'warning')) phase = phase === 'frost' ? 'light' : 'easing'
     if (phase === 'light') state.putInt('Direction', Math.floor(Math.random() * 4))
-    if (phase === 'warning') state.putBoolean('Gale', Math.random() < stage.gale)
+    if (watch || phase === 'warning') state.putBoolean('Gale', watch || Math.random() < stage.gale)
     let sky = winterSky[phase]
     let duration = sky.min + Math.floor(Math.random() * (sky.max - sky.min + 1))
     if (phase === 'clear') duration = Math.round(duration * stage.clear)
@@ -171,8 +189,7 @@ LevelEvents.tick('minecraft:overworld', event => {
   const cold = Math.round((state.getInt('From') * (1 - blend) + sky.cold * blend) * 10) / 10
   const direction = winterWinds[state.getInt('Direction')]
   const wind = state.getInt('FromWind') * (1 - blend) + sky.wind * blend
-  // Испытание общее. Время идёт один раз за секунду, даже если в доме вся группа.
-  const trial = day >= 22 && phase === 'whiteout' && !root.contains('WhiteoutWintered')
+  const trial = day >= 22 && phase === 'whiteout'
   let occupied = false
   level.players.forEach(player => {
     let exposure = wind > 0 ? winterExposure(player, direction) : 1
@@ -188,10 +205,7 @@ LevelEvents.tick('minecraft:overworld', event => {
       extra -= stoveShelter(player, extra)
       applyFront(player, cold + extra + seasonal - houseHeat(player, now))
       sendCampStatus(player, extra)
-      if (trial && player.isAlive()) {
-        const room = player.data.shelter
-        if (room && room.sealed && room.passive >= 4 && room.stored >= 20) occupied = true
-      }
+      if (trial && !occupied && safeResident(player)) occupied = true
     }
 
     // Не тратим предупреждение во сне. После пробуждения показываем текущую погоду.
@@ -221,17 +235,52 @@ LevelEvents.tick('minecraft:overworld', event => {
       player.setStatusMessage(sheltered ? 'Здесь нет ветра' : 'Ветер ' + direction.from + '  −' + extra + ' °C')
       player.data.windCover = sheltered
     }
+    if (newDay && survival && day === 23) player.tell('§bГотовьте лагерь к 30-му дню. Общие дела — /camp')
+    if (watch && survival) player.tell('§6Последняя вахта · надвигается белая мгла. Проверь лагерь · /camp')
     if (changed || !strong || newDay) player.data.windCover = sheltered
     player.data.windCandidate = sheltered
     player.data.winterDay = day
     player.data.winterPhase = phase
   })
-  if (occupied) {
-    let heldFor = root.getInt('WhiteoutHold') + 1
-    if (heldFor >= 60) {
-      root.putInt('WhiteoutWintered', day)
-      root.remove('WhiteoutHold')
-      server.tell('§6День ' + day + ' · Дом выдержал белую мглу. Зимовка состоялась!')
-    } else root.putInt('WhiteoutHold', heldFor)
-  } else if (root.contains('WhiteoutHold')) root.remove('WhiteoutHold')
+  // Старый результат остаётся в мире. Последняя вахта — отдельная цель.
+  const final = day >= 30 && suppliesReady(root)
+  const target = final ? 90 : 60
+  const key = final ? 'WhiteoutFinalHold' : 'WhiteoutHold'
+  if (final) root.remove('WhiteoutHold')
+  if (occupied && !root.contains(final ? 'WhiteoutFinal' : 'WhiteoutWintered')) {
+    let seconds = root.getInt(key) + 1
+    if (seconds >= target) {
+      if (!root.contains('WhiteoutWintered')) root.putInt('WhiteoutWintered', day)
+      if (final) root.putInt('WhiteoutFinal', day)
+      root.remove(key)
+      server.tell('§6День ' + day + (final ? ' · Последняя вахта пройдена! Лагерь пережил зиму.' :
+        ' · Дом выдержал белую мглу. Зимовка состоялась! Готовьтесь к последней вахте · /camp'))
+    } else root.putInt(key, seconds)
+  } else if (root.contains(key)) root.remove(key)
 })
+
+const winterSupplies = { hunt: 'рыба или дичь', aid: 'бинт или пластырь', drink: 'выпить кипяток' }
+
+function recordSupplies(player, id) {
+  const task = id === 'fish' || id === 'game' ? 'hunt' : id
+  if (!winterSupplies[task] || global.winterDay(player.server) < 23) return
+  const root = player.server.persistentData
+  const work = root.getCompound('WhiteoutSupplies')
+  if (work.getBoolean(task)) return
+  work.putBoolean(task, true)
+  root.put('WhiteoutSupplies', work)
+  player.server.tell('§b' + player.username + ' · Лагерь готовит вахту · ✓ ' + winterSupplies[task] + '  /camp')
+}
+
+function suppliesReady(root) {
+  const work = root.getCompound('WhiteoutSupplies')
+  return Object.keys(winterSupplies).every(id => work.getBoolean(id))
+}
+
+function safeResident(player) {
+  const room = player.data.shelter
+  if (!room || !room.sealed || room.passive < 4 || room.stored < 20 || !player.isAlive() || !player.data.whiteoutRole) return false
+  const model = RestAid.getDamageModel(player)
+  return !(model && model.isUnconscious()) && FrontTemp.get(player, FrontWorld) * 25 >= 10 &&
+    FrontTemp.get(player, RestBody) > -85
+}

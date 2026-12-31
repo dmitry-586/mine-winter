@@ -21,19 +21,22 @@ PlayerEvents.tick(event => {
     player.stopSleepInBed(true, true)
     return
   }
-  if (player.isCreative() || RestState.forLevel(player.level) !== RestState.SIMULATING) return
+  if (player.isCreative()) return
+  // Следим за телом, а не за воздухом у постели. Пока ждём товарищей,
+  // температура тоже меняется. Будим до порога урона Cold Sweat (±100).
+  const body = RestTemperature.get(player, RestBody)
+  if (body <= -85 || body >= 85) {
+    player.stopSleepInBed(true, true)
+    player.tell(body < 0 ? '§bТы проснулся от холода. Согрейся и проверь огонь.'
+      : '§6Ты проснулся от жары. Отодвинь постель от огня.')
+    return
+  }
+  if (RestState.forLevel(player.level) !== RestState.SIMULATING) return
   // Somnia ускоряет и взлом. Останавливаем сон до первого удара.
   if (!player.level.getEntitiesOfClass(RestMonster,
       player.boundingBox.inflate(10, 4, 10), mob => mob.isAlive() && mob.getTarget() != null).isEmpty()) {
     player.stopSleepInBed(true, true)
     player.tell('§6Ты проснулся от шума. Рядом кто-то есть.')
-    return
-  }
-  // При ускорении Somnia между первыми признаками замерзания и нокаутом
-  // проходят считаные секунды. Разбудить до порога урона Cold Sweat (−100).
-  if (RestTemperature.get(player, RestBody) <= -85) {
-    player.stopSleepInBed(true, true)
-    player.tell('§bТы проснулся от холода. Согрейся и проверь огонь.')
     return
   }
   const ticks = (player.data.whiteoutSleepTicks || 0) + 1

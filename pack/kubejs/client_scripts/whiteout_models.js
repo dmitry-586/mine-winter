@@ -1,5 +1,13 @@
 // В этих версиях модов имена моделей и записей реестра расходятся.
 ClientEvents.highPriorityAssets(event => {
+  // У факелов в слоте видны фитиль, дым или пламя. В мире остаются модели мода.
+  const torches = ['unlit_torch', 'smoldering_torch', 'lit_torch', 'burnt_torch', 'unlit_soul_torch', 'lit_soul_torch']
+  torches.forEach(id => {
+    event.add('hardcore_torches:models/item/' + id, {
+      parent: 'minecraft:item/generated', textures: { layer0: 'kubejs:item/' + id }
+    })
+  })
+
   event.add('decorative_blocks:models/item/blockstate_copy_item', { parent: 'decorative_blocks:item/blockstate_copy_tool' })
   event.add('simplytents:models/block/rooftent', { parent: 'simplytents:block/roof_tent' })
 

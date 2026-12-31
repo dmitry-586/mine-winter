@@ -2,6 +2,7 @@
 // Одни и те же описания для выбора персонажа и полевого дневника.
 global.winterRoles = {
   'whiteout:forester': {
+    practice: ['tree', 'hunt'], sixth: 'Холод +25% защиты',
     name: 'Лесник', job: 'Рубка и охота', icon: 'minecraft:iron_axe',
     pros: ['Рубит на 25% быстрее', 'Стрелы по дичи +20%', 'Медленнее мёрзнет'],
     cons: ['Кирка медленнее на 15%'],
@@ -10,6 +11,7 @@ global.winterRoles = {
     paths: ['Лесоруб', 'Охотник'], perks: [['Рубка +55%', 'Рубка +70%'], ['Стрелы по дичи +50%', 'Стрелы по дичи +70%']]
   },
   'whiteout:porter': {
+    practice: ['guard', 'sled'], sixth: '30 мест для вещей',
     name: 'Силач', job: 'Груз и защита', icon: 'sophisticatedbackpacks:backpack',
     pros: ['24 места вместо 18', 'Урон вблизи +15%'],
     cons: ['Еда +25%', 'Вода +15%'],
@@ -18,6 +20,7 @@ global.winterRoles = {
     paths: ['Защитник', 'Носильщик'], perks: [['Урон вблизи +35%', 'Урон вблизи +45%'], ['Еда +10%', 'Еда без штрафа']]
   },
   'whiteout:ascetic': {
+    practice: ['soup', 'bandage'], sixth: 'Расход воды −40%',
     name: 'Аскет', job: 'Еда и лечение', icon: 'firstaid:bandage',
     pros: ['Еда −25%, вода −15%', 'Пластырь к 4 бинтам'],
     cons: ['Урон вблизи −10%', 'Топор и кирка −15%'],
@@ -26,6 +29,7 @@ global.winterRoles = {
     paths: ['Лекарь', 'Повар'], perks: [['3 пластыря к бинтам', '4 пластыря к бинтам'], ['Еда −37,5%', 'Еда −50%']]
   },
   'whiteout:keeper': {
+    practice: ['iron', 'stove'], sixth: 'Вода без штрафа',
     name: 'Завхоз', job: 'Добыча руды', icon: 'minecraft:iron_pickaxe',
     pros: ['Кирка быстрее на 25%', 'Экономия кирки 20%'],
     cons: ['Урон вблизи −10%', 'Вода +10%'],
@@ -40,7 +44,7 @@ ForgeEvents.onEvent('net.minecraftforge.event.entity.player.PlayerEvent$BreakSpe
   const player = event.entity
   const role = player.data.whiteoutRole
   const branch = Number(player.data.whiteoutPath)
-  const master = Number(player.data.whiteoutRank) === 5
+  const master = Number(player.data.whiteoutRank) >= 5
   if (!role || player.isCreative() || player.isSpectator() || event.newSpeed <= 0) return
   const tool = player.mainHandItem
   const block = event.state
@@ -60,7 +64,7 @@ ForgeEvents.onEvent('net.minecraftforge.event.entity.living.LivingHurtEvent', ev
   if (!player || !player.isPlayer() || event.entity.isPlayer() || player.isCreative() || player.isSpectator()) return
   const role = player.data.whiteoutRole
   const branch = Number(player.data.whiteoutPath)
-  const master = Number(player.data.whiteoutRank) === 5
+  const master = Number(player.data.whiteoutRank) >= 5
   if (event.source.is(roleDamage.PLAYER_ATTACK)) {
     if (role === 'whiteout:porter') event.amount *= branch === 1 ? (master ? 1.45 : 1.35) : player.data.whiteoutRank >= 3 ? 1.25 : 1.15
     if (role === 'whiteout:keeper' || role === 'whiteout:ascetic') event.amount *= 0.9

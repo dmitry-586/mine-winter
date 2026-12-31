@@ -1,7 +1,17 @@
 ServerEvents.recipes(event => {
   // Оба варианта кремня дают один нож. Уже созданные ножи Farmer's Delight по-прежнему работают.
   event.replaceOutput({ id: 'farmersdelight:flint_knife' }, 'farmersdelight:flint_knife', 'notreepunching:flint_knife')
+  // По вертикали остаются ножи No Tree Punching. Рядом — кухонные.
+  function kitchenKnife(name, material) {
+    const id = 'farmersdelight:' + name + '_knife'
+    event.shaped(id, ['MS'], { M: material, S: 'minecraft:stick' }).id(id)
+  }
+  kitchenKnife('iron', '#forge:ingots/iron')
+  kitchenKnife('golden', 'minecraft:gold_ingot')
+  kitchenKnife('diamond', 'minecraft:diamond')
   event.replaceInput({ id: 'farmersdelight:cooking_pot' }, 'minecraft:wooden_shovel', 'notreepunching:flint_shovel')
+  // У походной печи есть отдельный рецепт с незажжённым костром.
+  event.remove({ id: 'farmersdelight:stove' })
   // Вертел проверяет ванильный костёр и при установке, и во время жарки.
   event.remove({ output: 'butchersdelight:roaster' })
 })
@@ -12,6 +22,24 @@ ServerEvents.recipes(event => {
   event.shapeless('kubejs:berry_mix', ['kubejs:snow_bowl', 'minecraft:sweet_berries'])
   event.campfireCooking('farmersdelight:bone_broth', 'kubejs:broth_base').cookingTime(600)
   event.campfireCooking('kubejs:berry_tea', 'kubejs:berry_mix').cookingTime(300)
+
+  event.smelting('farmersdelight:bone_broth', 'kubejs:broth_base').cookingTime(200)
+  event.smelting('kubejs:berry_tea', 'kubejs:berry_mix').cookingTime(200)
+  event.campfireCooking('minecraft:bread', 'farmersdelight:wheat_dough').cookingTime(600)
+  event.campfireCooking('farmersdelight:smoked_ham', 'farmersdelight:ham').cookingTime(600)
+  event.smelting('minecraft:sugar', 'minecraft:beetroot').id('whiteout:beet_sugar')
+
+  // Только виды без собственной жарки. В forge:raw_fishes входят и ломтики.
+  // Время и опыт те же, что у филе Aquaculture. Нож даёт до двух порций.
+  function fryFish(type, ticks) {
+    event.custom({
+      type: 'minecraft:' + type, category: 'food', ingredient: { tag: 'whiteout:whole_fish' },
+      result: 'aquaculture:fish_fillet_cooked', experience: 0.35, cookingtime: ticks
+    }).id('whiteout:whole_fish_' + type)
+  }
+  fryFish('campfire_cooking', 600)
+  fryFish('smelting', 200)
+  fryFish('smoking', 100)
 
   function pot(id, ingredients, dish) {
     event.custom({
@@ -33,7 +61,7 @@ PlayerEvents.tick(event => {
   if (player.level.getDifficulty().getId() === 0) return
   const role = player.data.whiteoutRole
   const path = Number(player.data.whiteoutPath)
-  const master = Number(player.data.whiteoutRank) === 5
+  const master = Number(player.data.whiteoutRank) >= 5
   let daily = 8
   if (role === 'whiteout:porter') daily = path === 2 ? (master ? 8 : 8.8) : 10
   if (role === 'whiteout:ascetic') daily = path === 2 ? (master ? 4 : 5) : 6

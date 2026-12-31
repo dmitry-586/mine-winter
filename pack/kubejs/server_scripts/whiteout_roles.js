@@ -4,7 +4,7 @@ const WinterOperation = Java.loadClass('net.minecraft.world.entity.ai.attributes
 const WinterUuid = Java.loadClass('java.util.UUID')
 const carrySlots = Java.loadClass('nuparu.tinyinv.init.ModAttributes').SLOTS.get()
 const coldDamping = Java.loadClass('com.momosoftworks.coldsweat.util.registries.ModAttributes').COLD_DAMPENING
-const winterRanks = ['I', 'II', 'III', 'IV', 'V']
+const winterRanks = ['I', 'II', 'III', 'IV', 'V', 'VI']
 const winterJourneys = { cache: 'Найди тайник', heater: 'Собери грелку' }
 const winterGoals = {
   axe: 'Сделай топор',
@@ -27,7 +27,7 @@ function winterRecord(player, role) {
   // Первые три уровня совместимы со старыми мирами.
   let rank = count >= 7 ? 3 : count >= 3 ? 2 : 1
   if (count >= 9 && trade >= 2) rank = 4
-  if (count >= 11 && trade >= 3 && journey) rank = 5
+  if (count >= 11 && trade >= 3 && journey) rank = done.getInt('Practice') >= 3 ? 6 : 5
   return { done: done, goals: goals, count: count, rank: rank, trade: trade, journey: journey }
 }
 
@@ -37,6 +37,11 @@ const winterPack = new WinterModifier(WinterUuid.fromString('7111aa6d-2f72-49ab-
   'WHITEOUT porter', 3, WinterOperation.ADDITION)
 const winterCold = new WinterModifier(WinterUuid.fromString('95366742-b40d-4551-afe1-0e61e879bf61'),
   'WHITEOUT cold', 0.15, WinterOperation.ADDITION)
+
+const expertCarry = new WinterModifier(WinterUuid.fromString('2aa47b10-8d46-4803-bc7b-8f72f573bdd3'),
+  'WHITEOUT expedition pack', 3, WinterOperation.ADDITION)
+const expertCold = new WinterModifier(WinterUuid.fromString('1142c28f-9119-489b-9625-955405ae4b29'),
+  'WHITEOUT winter coat', 0.10, WinterOperation.ADDITION)
 
 function applyRoleBonus(player, attribute, modifier, active) {
   const stat = player.getAttribute(attribute)
@@ -54,19 +59,32 @@ function syncRole(player) {
     return
   }
   if (!global.winterRoles[role]) return
+  const data = player.persistentData
+  if (!data.getBoolean('WhiteoutSettled')) {
+    // Только первый выбор. Не обновляем сроки у старых персонажей.
+    if (!data.getBoolean('WhiteoutRoleHint') && !data.contains('WhiteoutArrivalUntil') &&
+        global.winterDay(player.server) >= 2) {
+      data.putLong('WhiteoutArrivalUntil', player.server.overworld().time + 3600)
+      player.tell('§bТри минуты на освоение. Ищи своих и огонь. Вода и рыхлый снег опасны сразу.')
+    }
+    data.putBoolean('WhiteoutSettled', true)
+  }
   const record = winterRecord(player, role)
   const rank = record.rank
   player.data.whiteoutCount = record.count
   applyRoleBonus(player, carrySlots, winterPack, role === 'whiteout:porter' && rank >= 2)
   applyRoleBonus(player, carrySlots, winterCarry, role === 'whiteout:porter')
   applyRoleBonus(player, coldDamping, winterCold, role === 'whiteout:forester')
+  applyRoleBonus(player, carrySlots, expertCarry, role === 'whiteout:porter' && rank === 6)
+  applyRoleBonus(player, coldDamping, expertCold, role === 'whiteout:forester' && rank === 6)
   const path = rank >= 4 ? player.persistentData.getInt('WhiteoutPath') : 0
   player.data.whiteoutPath = path
   player.sendData('whiteout_role', { role: role, rank: rank, path: path })
   player.data.whiteoutRank = rank
   if (!player.data.whiteoutRole && !player.persistentData.getBoolean('WhiteoutRoleHint')) {
     player.server.scheduleInTicks(30, () => {
-      player.tell('§b/role §7— навыки и дела на зимовку')
+      player.tell('§b/role §7— навыки · /camp — дом · /guide — дневник')
+      if (global.winterDay(player.server) === 1) player.tell('§eПервые 3 палки · Shift + ПКМ пустой рукой по живому стволу')
       player.persistentData.putBoolean('WhiteoutRoleHint', true)
     })
   }
@@ -83,17 +101,32 @@ PlayerEvents.tick(event => {
 global.winterGoal = (player, id) => {
   const role = player.data.whiteoutRole
   if (!global.winterRoles[role] || player.isCreative() || player.isSpectator()) return
-  if (player.persistentData.getCompound('WhiteoutSkills').getBoolean(id)) return
+  recordSupplies(player, id)
+  const done = player.persistentData.getCompound('WhiteoutSkills')
+  const skill = global.winterRoles[role]
+  if (Number(player.data.whiteoutRank) === 5 && skill.practice.includes(id)) {
+    const day = global.winterDay(player.server)
+    if (day > done.getInt('PracticeDay')) {
+      const total = done.getInt('Practice') + 1
+      done.putInt('Practice', total)
+      done.putInt('PracticeDay', day)
+      player.persistentData.put('WhiteoutSkills', done)
+      if (total === 3) syncRole(player)
+      player.tell(total === 3 ? '§6' + skill.name + ' VI · ' + skill.sixth : '§bПрактика ' + total + '/3 · продолжи завтра')
+    }
+  }
+  if (done.getBoolean(id)) return
   const record = winterRecord(player, role)
   if (!record.goals[id]) return
   record.done.putBoolean(id, true)
   player.persistentData.put('WhiteoutSkills', record.done)
+  if (id === 'axe') player.tell('§eТопор рядом с бревном — 6 палок, над ним — 2 доски.')
+  if (id === 'camp') player.tell('§eПоставь костёр, добавь бревно правой кнопкой и зажги розжигом.')
   const count = record.count + 1
   player.data.whiteoutCount = count
   const rank = winterRecord(player, role).rank
   if (rank > record.rank) {
     syncRole(player)
-    const skill = global.winterRoles[role]
     const bonus = rank >= 4 ? winterRanks[rank - 1] + (player.data.whiteoutPath ? '  Навык усилен' : '  Выбери путь') : rank === 2 ? 'II  §f' + skill.second : 'III  §f' + skill.third
     player.tell('§6' + skill.name + ' · ' + bonus + '  §b/role')
   }
@@ -117,7 +150,7 @@ ItemEvents.crafted(event => {
   if (goal) global.winterGoal(player, goal)
   if (id === 'firstaid:bandage' && player.data.whiteoutRole === 'whiteout:ascetic' && !player.isCreative()) {
     global.winterGoal(player, 'bandage')
-    const bonus = Number(player.data.whiteoutPath) === 1 ? player.data.whiteoutRank - 1 : player.data.whiteoutRank >= 2 ? 2 : 1
+    const bonus = Number(player.data.whiteoutPath) === 1 ? Math.min(4, player.data.whiteoutRank - 1) : player.data.whiteoutRank >= 2 ? 2 : 1
     player.give(Item.of('firstaid:plaster', bonus))
   }
 })
@@ -133,7 +166,7 @@ BlockEvents.broken(event => {
   if ((!pick.hasTag('minecraft:pickaxes') && pick.id !== 'notreepunching:flint_pickaxe') || !event.block.hasTag('minecraft:mineable/pickaxe')) return
   const rank = Number(player.data.whiteoutRank)
   const mechanic = Number(player.data.whiteoutPath) === 2
-  const chance = mechanic ? (rank === 5 ? 0.55 : 0.45) : rank >= 2 ? 0.35 : 0.2
+  const chance = mechanic ? (rank >= 5 ? 0.55 : 0.45) : rank >= 2 ? 0.35 : 0.2
   if (Math.random() >= chance) return
   // Возвращаем только реально списанную единицу. Сломанную кирку не восстанавливаем.
   const wear = pick.damageValue
@@ -164,7 +197,7 @@ ServerEvents.commandRegistry(event => {
       player.persistentData.putInt('WhiteoutPath', path)
       player.persistentData.putInt('WhiteoutPathDay', day)
       syncRole(player)
-      player.tell('§6' + skill.paths[path - 1] + ' · ' + skill.perks[path - 1][player.data.whiteoutRank - 4])
+      player.tell('§6' + skill.paths[path - 1] + ' · ' + skill.perks[path - 1][Math.min(1, player.data.whiteoutRank - 4)])
       return 1
     }))
   })
@@ -174,7 +207,7 @@ ServerEvents.commandRegistry(event => {
     const skill = global.winterRoles[role]
     if (!skill) return 0
     const record = winterRecord(player, role)
-    const pages = [[], [], [], [], []]
+    const pages = [[], [], [], [], [], []]
     function line(page, text, color) {
       pages[page].push({text: text + '\n', color: color})
     }
@@ -199,7 +232,7 @@ ServerEvents.commandRegistry(event => {
     checklist(1, 'Дела на зимовку', winterGoals)
     checklist(2, skill.job, skill.goals)
     checklist(2, '\nВылазка · одно из', winterJourneys)
-    line(2, '\nДела по роли и вылазки входят в общий счёт.', 'dark_gray')
+    pages[2].push({text: '\nVI · Практика →', color: 'dark_red', underlined: true, clickEvent: {action:'change_page', value:'6'}})
     line(3, 'Путь · с IV уровня', 'dark_red')
     skill.paths.forEach((name, i) => {
       const chosen = Number(player.data.whiteoutPath) === i + 1
@@ -217,6 +250,12 @@ ServerEvents.commandRegistry(event => {
     line(4, '\nЦена выбора', 'dark_red')
     skill.cons.forEach(text => line(4, text, 'black'))
     line(4, '\nНовые бонусы заменяют прежние.', 'dark_gray')
+    line(5, 'VI · Мастер', 'dark_red')
+    line(5, 'После V уровня в три разных дня выполни одно из дел:\n', 'black')
+    skill.practice.forEach(id => line(5, '· ' + skill.goals[id], 'dark_blue'))
+    line(5, '\nПрактика ' + record.done.getInt('Practice') + '/3', 'dark_gray')
+    line(5, skill.sixth, 'dark_green')
+    if (record.done.getInt('PracticeDay') === global.winterDay(player.server)) line(5, 'Сегодня зачтено', 'dark_green')
     player.sendData('whiteout_skills', { pages: pages.map(lines => JSON.stringify({text: '', extra: lines})) })
     return 1
   }))

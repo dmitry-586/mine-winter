@@ -25,9 +25,9 @@ StartupEvents.registry('item', event => {
 
 StartupEvents.registry('item', event => {
   event.create('broth_base').displayName('Основа для бульона')
-    .tooltip('Готовь на костре 30 секунд.')
+    .tooltip('Костёр — 30 с, печь — 10 с.')
   event.create('berry_mix').displayName('Ягоды со снегом')
-    .tooltip('Нагрей на костре за 15 секунд.')
+    .tooltip('Костёр — 15 с, печь — 10 с.')
   event.create('berry_tea').displayName('Горячий ягодный настой')
     .maxStackSize(1)
     .useAnimation('drink').useDuration(() => 32).use(() => true)

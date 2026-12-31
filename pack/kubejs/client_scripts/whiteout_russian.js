@@ -55,7 +55,7 @@ ClientEvents.lang('ru_ru', event => {
 
   names('block.hardcore_torches.', {
     stove: 'Походная печь', hardcore_campfire: 'Костёр', lit_soul_torch: 'Горящий факел душ',
-    unlit_soul_torch: 'Незажжённый факел душ', lit_soul_lantern: 'Горящий фонарь душ', unlit_soul_lantern: 'Фонарь душ'
+    unlit_soul_torch: 'Незажжённый факел душ', lit_soul_lantern: 'Горящий фонарь душ', unlit_soul_lantern: 'Погашенный фонарь душ'
   })
   names('item.hardcore_torches.', {
     fire_starter: 'Набор для розжига', unlit_campfire: 'Незажжённый костёр',
@@ -138,6 +138,10 @@ ClientEvents.lang('ru_ru', event => {
   })
 
   names('item.notreepunching.', {
+    iron_knife: 'Железный нож', gold_knife: 'Золотой нож', diamond_knife: 'Алмазный нож', netherite_knife: 'Незеритовый нож',
+    iron_saw: 'Железная пила', gold_saw: 'Золотая пила', diamond_saw: 'Алмазная пила', netherite_saw: 'Незеритовая пила',
+    iron_mattock: 'Железная мотыга-топор', gold_mattock: 'Золотая мотыга-топор',
+    diamond_mattock: 'Алмазная мотыга-топор', netherite_mattock: 'Незеритовая мотыга-топор',
     flint_knife: 'Кремнёвый нож', flint_shard: 'Осколок кремня', flint_shovel: 'Кремнёвая лопата',
     flint_pickaxe: 'Кремнёвая кирка', flint_hoe: 'Кремнёвая мотыга', flint_axe: 'Кремнёвый топор',
     plant_fiber: 'Растительное волокно', plant_string: 'Растительная нить', fire_starter: 'Набор для розжига',
@@ -170,6 +174,23 @@ ClientEvents.lang('ru_ru', event => {
     event.add('item.butchersdelight.deadrabbit' + color, 'Тушка кролика')
   })
   event.add('block.butchersdelight.hook', 'Крюк для туши')
+})
+
+// У модов уже есть переводы этих ключей. Переопределяем их в том же пространстве имён.
+ClientEvents.highPriorityAssets(event => {
+  event.add('hardcore_torches:lang/ru_ru', {
+    'block.hardcore_torches.unlit_torch': 'Незажжённый факел',
+    'block.hardcore_torches.lit_torch': 'Горящий факел',
+    'block.hardcore_torches.unlit_lantern': 'Погашенный фонарь',
+    'block.hardcore_torches.lit_lantern': 'Горящий фонарь'
+  })
+  event.add('farmersdelight:lang/ru_ru', {
+    'item.farmersdelight.iron_knife': 'Железный кухонный нож',
+    'item.farmersdelight.golden_knife': 'Золотой кухонный нож',
+    'item.farmersdelight.diamond_knife': 'Алмазный кухонный нож',
+    'item.farmersdelight.netherite_knife': 'Незеритовый кухонный нож'
+  })
+  event.add('thirst:lang/ru_ru', { 'item.thirst.terracotta_bowl': 'Обожжённая глиняная миска' })
 })
 
 ItemEvents.tooltip(event => {

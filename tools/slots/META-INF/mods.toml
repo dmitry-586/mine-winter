@@ -4,6 +4,6 @@ license="All rights reserved"
 
 [[mods]]
 modId="whiteout_slots"
-version="1.0"
-displayName="WHITEOUT • JEI + TinyInv"
+version="1.2"
+displayName="WHITEOUT • JEI, TinyInv, Exhausted & Hardcore Torches"
 displayTest="IGNORE_ALL_VERSION"

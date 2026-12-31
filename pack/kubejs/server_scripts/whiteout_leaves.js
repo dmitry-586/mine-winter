@@ -28,3 +28,20 @@ ServerEvents.blockLootTables(event => {
   event.modify('dynamictrees:oak_undergrowth_leaves', adjustLeaves)
   event.modify('dynamictrees:jungle_undergrowth_leaves', adjustLeaves)
 })
+
+// Первая связка не требует топора и доступна даже у высокого ствола.
+// Лимит на игрока, чтобы товарищам хватило одного дерева.
+BlockEvents.rightClicked(/^dynamictrees:.*_branch$/, event => {
+  const { player, item } = event
+  if (String(event.hand) !== 'MAIN_HAND' || !item.isEmpty() || !player.isShiftKeyDown() ||
+      player.isCreative() || player.isSpectator() || !player.mayBuild()) return
+  const day = global.winterDay(player.server)
+  if (player.persistentData.getInt('WhiteoutTwigDay') === day) {
+    player.setStatusMessage('Ветки уже собраны · две доски одна над другой дают 4 палки')
+  } else {
+    player.persistentData.putInt('WhiteoutTwigDay', day)
+    player.give('3x minecraft:stick')
+    player.setStatusMessage('3 палки · из 4 блоков земли сделай осколки кремня')
+  }
+  event.cancel()
+})

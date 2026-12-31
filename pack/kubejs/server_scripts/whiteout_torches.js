@@ -6,6 +6,10 @@ ServerEvents.blockLootTables(event => {
 })
 
 ServerEvents.recipes(event => {
+  // Вода гасит факел. Тление остаётся для ткани. В теге инструментов
+  // для тления нет предметов, из-за чего JEI показывал барьер.
+  event.remove({ id: 'hardcore_torches:smother_torch_free_item' })
+  event.remove({ id: 'hardcore_torches:smother_torch_damage_item' })
   // Горящий факел подходил одновременно для вечного и топливного фонаря.
   event.remove({ id: 'minecraft:lantern' })
   event.remove({ id: 'minecraft:soul_lantern' })

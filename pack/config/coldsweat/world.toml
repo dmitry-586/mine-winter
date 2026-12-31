@@ -201,7 +201,7 @@
 	"Sleep Check Override Blocks" = []
 	#─────────────────────────────────────────────────────────────────────────
 	# When set to true, players cannot sleep if they are cold or hot enough to die
-	"Check Sleeping Conditions" = true
+	"Check Sleeping Conditions" = false
 	#─────────────────────────────────────────────────────────────────────────
 	# Converts damage dealt by Soul Fire to cold damage (default: true)
 	# Cold Sweat 2.4.5 also reverses the temperature sign for soul fire blocks.

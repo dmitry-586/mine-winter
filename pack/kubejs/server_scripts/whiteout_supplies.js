@@ -43,10 +43,13 @@ ServerEvents.highPriorityData(event => {
 ServerEvents.highPriorityData(event => {
   function stop(id, spacing, salt, next, label, part, tool) {
     const key = 'whiteout:' + id
+    function variant(location, weight) {
+      return { weight: weight, element: { element_type: 'minecraft:single_pool_element',
+        location: location, processors: 'minecraft:empty', projection: 'rigid' } }
+    }
+    const camps = id === 'trail_camp' ? [variant(key, 2), variant('whiteout:fisher_camp', 1)] : [variant(key, 1)]
     event.addJson('whiteout:worldgen/template_pool/' + id, {
-      name: key, fallback: 'minecraft:empty',
-      elements: [{ weight: 1, element: { element_type: 'minecraft:single_pool_element',
-        location: key, processors: 'minecraft:empty', projection: 'rigid' } }]
+      name: key, fallback: 'minecraft:empty', elements: camps
     })
     event.addJson('whiteout:worldgen/structure/' + id, {
       type: 'minecraft:jigsaw', biomes: '#whiteout:temperate', step: 'surface_structures',
@@ -75,6 +78,16 @@ ServerEvents.highPriorityData(event => {
       {function:'minecraft:set_name', name:{text:label,italic:false}}
     ]}]})
     event.addJson('whiteout:loot_tables/chests/' + id, {type:'minecraft:chest', pools:pools})
+    if (id === 'trail_camp') {
+      // Та же карта и спираль. Вместо случайного топора — потрёпанная удочка.
+      let fishing = pools.slice()
+      fishing[2] = {rolls:1, entries:[{type:'minecraft:item', name:'minecraft:fishing_rod', functions:[
+        {function:'minecraft:set_damage', damage:0.25},
+        {function:'minecraft:set_enchantments', enchantments:{'minecraft:lure':1}},
+        {function:'minecraft:set_name', name:{text:'Северная блесна',italic:false,color:'aqua'}}
+      ]}]}
+      event.addJson('whiteout:loot_tables/chests/fisher_camp', {type:'minecraft:chest', pools:fishing})
+    }
   }
   stop('trail_camp', 25, 16725391, 'trapper_hut', 'Путь к охотнику', 'coil', 'minecraft:iron_axe')
   stop('trapper_hut', 36, 16725392, 'supply_cache', 'Карта тайника', 'case', 'minecraft:bow')
@@ -86,7 +99,7 @@ BlockEvents.rightClicked('minecraft:barrel', event => {
   if (player.isSpectator() || player.isShiftKeyDown() || !block.entity) return
   const trail = block.entity.persistentData.getString('WhiteoutTrail')
   if (trail === 'supply_cache') global.winterGoal(player, 'cache')
-  if (trail === 'trail_camp') player.setStatusMessage('Ищи домик охотника · возьми карту из бочки')
+  if (trail === 'trail_camp' || trail === 'fisher_camp') player.setStatusMessage('Ищи домик охотника · возьми карту из бочки')
   if (trail === 'trapper_hut') player.setStatusMessage('У красной метки ищи столб с красной шерстью')
 })
 

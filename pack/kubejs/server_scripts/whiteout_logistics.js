@@ -1,6 +1,6 @@
 ServerEvents.tags('item', event => {
   // Карту можно вшить в книгу, даже если на поверхности нет пчёл и слизней.
-  event.add('map_atlases:sticky_crafting_items', 'minecraft:string')
+  event.add('map_atlases:sticky_crafting_items', '#notreepunching:string')
 })
 
 ServerEvents.recipes(event => {

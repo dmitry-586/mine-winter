@@ -194,7 +194,7 @@ jobs:
               $installed = Join-Path "$game\kubejs\assets\kubejs\textures\item" $_.Name
               if ((Get-FileHash $installed).Hash -ne (Get-FileHash $_).Hash) { throw "Missing or damaged icon $installed" }
             }
-            foreach ($site in 'trail_camp','trapper_hut','supply_cache') {
+            foreach ($site in 'trail_camp','trapper_hut','supply_cache','fisher_camp') {
               $file = "kubejs\data\whiteout\structures\$site.nbt"
               if ((Get-FileHash "$game\$file").Hash -ne (Get-FileHash "$env:GITHUB_WORKSPACE\pack\$file").Hash) {
                 throw "Missing or damaged structure $site"
@@ -254,6 +254,14 @@ jobs:
             mode: Mist
             previous: 72
             retired: 0
+          - revision: 544b94633722adfe638040e954d9765c0af0027e
+            mode: Light
+            previous: 70
+            retired: 0
+          - revision: 544b94633722adfe638040e954d9765c0af0027e
+            mode: Mist
+            previous: 72
+            retired: 0
     runs-on: windows-2022
     timeout-minutes: 15
     steps:
@@ -300,8 +308,13 @@ jobs:
               !(Test-Path "$game\kubejs\startup_scripts\whiteout_building.js") -or
               !(Test-Path "$game\kubejs\server_scripts\whiteout_status.js") -or
               !(Test-Path "$game\kubejs\data\whiteout\structures\trapper_hut.nbt") -or
+              !(Test-Path "$game\kubejs\data\whiteout\structures\fisher_camp.nbt") -or
               !(Test-Path "$game\mods\whiteout-slots.jar") -or
               @(Get-ChildItem "$game\mods\*.jar").Count -ne $expected) { throw 'Unexpected graphics profile' }
+          $entries = & "$env:JAVA_HOME\bin\jar.exe" tf "$game\mods\whiteout-slots.jar"
+          if ($LASTEXITCODE -or $entries -notcontains 'whiteout/slots/DoorMixin.class') { throw 'Door fix missing' }
+          if ($entries -notcontains 'whiteout/slots/CampfireMixin.class' -or $entries -notcontains 'whiteout/CampFuel.class') { throw 'Campfire fix missing' }
+          if ($entries -notcontains 'whiteout/slots/SleepMixin.class') { throw 'Sleep fix missing' }
           $removed = @($old | Where-Object { !(Test-Path -LiteralPath $_.Path) })
           if ($removed.Count -ne ${{ matrix.retired }}) { throw 'Wrong number of retired mods' }
           if ($removed.Count) { $backups = Get-ChildItem "$root\.whiteout\backups\*\mods\*.jar" | Get-FileHash }

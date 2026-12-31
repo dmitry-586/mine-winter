@@ -8,7 +8,12 @@ function fuelTime(block) {
   else if (closedStoves.includes(block.id)) ticks = block.entityData.getInt('BurnTime')
   else return ''
   const seconds = Math.ceil(ticks / 20)
-  return 'Топливо  ' + Math.floor(seconds / 60) + 'м ' + seconds % 60 + 'с'
+  let text = 'Огонь ' + Math.floor(seconds / 60) + 'м ' + seconds % 60 + 'с'
+  if (block.id === 'hardcore_torches:stove' && block.entity.persistentData.getBoolean('AutoCoal')) {
+    let coal = block.down.id === 'minecraft:barrel' && block.down.entity.getItem(0)
+    text += coal && coal.hasTag('minecraft:coals') ? ' · уголь ×' + coal.count : ' · нет угля'
+  }
+  return text
 }
 
 function campStatus(player) {
@@ -16,10 +21,10 @@ function campStatus(player) {
   const room = player.data.shelter
   const current = RestTemperature.get(player, campTraits.BODY)
   const temp = Math.round(RestTemperature.get(player, campTraits.WORLD) * 25)
-  const speed = player.data.previousBody == null ? 0 : current - player.data.previousBody
-  const trend = speed < -0.8 ? 'Быстро мёрзнешь' : speed < -0.005 ? 'Остываешь' : speed > 0.005 && current <= 0 ? 'Согреваешься' : 'Стабильно'
+  const speed = player.data.bodyTrend || 0
+  const trend = speed < -0.8 ? 'Мёрзнешь!' : speed < -0.005 ? 'Остываешь' : speed > 0.005 && current <= 0 ? 'Согреваешься' : 'Стабильно'
   const wind = player.data.campWind || 0
-  const air = room && room.sealed ? 'Дом  +' + Math.round(room.stored) + ' °C' :
+  const air = room && room.sealed ? 'Дом  +' + Math.floor(room.stored) + ' °C' :
     wind > 0 ? 'Ветер  −' + Math.round(wind * 10) / 10 + ' °C' : 'Ветра нет'
   const role = player.data.whiteoutRole
   const skill = global.winterRoles[role]
@@ -41,6 +46,9 @@ function campStatus(player) {
 
 function sendCampStatus(player, wind) {
   player.data.campWind = wind
+  const body = RestTemperature.get(player, campTraits.BODY)
+  player.data.bodyTrend = player.data.previousBody == null ? 0 : body - player.data.previousBody
+  player.data.previousBody = body
   if (player.isShiftKeyDown() && !player.isSleeping()) {
     const lines = campStatus(player)
     const key = lines.join('\n')
@@ -49,7 +57,6 @@ function sendCampStatus(player, wind) {
       player.data.lastStatus = key
     }
   } else player.data.lastStatus = ''
-  player.data.previousBody = RestTemperature.get(player, campTraits.BODY)
 }
 
 // При осмотре проверяем ближайшие прямые пути наружу, включая крышу.
@@ -76,10 +83,14 @@ ServerEvents.commandRegistry(event => {
     if (String(player.level.dimension) !== 'minecraft:overworld') return 0
     const room = player.data.shelter
     const comfort = RestComfort.calculateComfort(player.level, player, player.blockPosition()).comfort
-    player.tell('§6День ' + global.winterDay(player.server) + '   §fКомфорт ' + Math.round(comfort) + ' · для сна нужно 40')
+    player.tell('§6День ' + global.winterDay(player.server) + '   §fКомфорт ' + Math.round(comfort) + ' · чем уютнее, тем больше сил вернёт сон')
     player.tell('§b' + campStatus(player).join('   '))
     if (room && room.sealed) {
-      player.tell('§aЗакрыто   §fУтепление +' + Math.round(room.passive) + ' °C · запас тепла +' + Math.round(room.stored) + ' °C')
+      player.tell('§aЗакрыто   §fУтепление +' + Math.floor(room.passive) + ' °C · запас тепла +' + Math.floor(room.stored) + ' °C')
+      if (room.thin) player.tell('§eДоски или шерсть помогут удержать тепло.')
+      else if (room.large) player.tell('§eПросторно. Добавь печь или отдели спальню.')
+      else if (room.stored < 20) player.tell('§eРазожги печь и дай комнате прогреться.')
+      else if (RestTemperature.get(player, campTraits.WORLD) * 25 < 10) player.tell('§eЗдесь холодно. Подойди ближе к печи.')
     } else if (player.level.getBlock(player.blockPosition()).up.canSeeSky) {
       player.tell('§eНад головой открытое небо. Нужна крыша.')
     } else {
@@ -87,11 +98,23 @@ ServerEvents.commandRegistry(event => {
       player.tell(holes ? '§eПроверь проёмы · ' + holes : '§eНет замкнутой комнаты. Проверь дверь, стены и крышу.')
     }
     const root = player.server.persistentData
+    const day = global.winterDay(player.server)
+    if (root.contains('WhiteoutFinal')) {
+      player.tell('§6Последняя вахта пройдена · день ' + root.getInt('WhiteoutFinal'))
+      return 1
+    }
+    if (day >= 23) {
+      let tasks = root.getCompound('WhiteoutSupplies')
+      player.tell('§bВахта · ' + Object.keys(winterSupplies).map(id =>
+        (tasks.getBoolean(id) ? '§a✓ ' : '§7· ') + winterSupplies[id]).join('  '))
+      if (suppliesReady(root)) player.tell('§6С 30-го дня · белая мгла в тёплом доме · ' + root.getInt('WhiteoutFinalHold') + '/90 с')
+    }
     if (root.contains('WhiteoutWintered')) {
       player.tell('§6Зимовка состоялась · день ' + root.getInt('WhiteoutWintered'))
-    } else {
-      player.tell('§7С 22-го дня переживи минуту белой мглы в закрытом доме. Утепление от +4, запас от +20 °C.  §f' + root.getInt('WhiteoutHold') + '/60')
+    } else if (day < 30 || !suppliesReady(root)) {
+      player.tell('§7С 22-го дня · белая мгла · §f' + root.getInt('WhiteoutHold') + '/60 с')
     }
+    player.tell('§7Закрытый дом · утепление +4, запас +20, воздух от +10 °C. Нужен согретый жилец.')
     return 1
   }))
 })

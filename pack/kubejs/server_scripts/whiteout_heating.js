@@ -34,6 +34,9 @@ ServerEvents.tick(event => {
 })
 
 ServerEvents.recipes(event => {
+  // Для обжига на костре по-прежнему нужна форма. В печь можно
+  // класть комки глины напрямую, как в обычном Minecraft.
+  event.smelting('minecraft:brick', 'minecraft:clay_ball').id('whiteout:brick')
   // Незаполненный центр даёт также обычную печь.
   event.remove({ id: 'cold_sweat:boiler' })
   event.shaped('cold_sweat:boiler', ['CCC', 'CIC', 'DDD'], {
@@ -96,14 +99,20 @@ global.ductHeat = (level, pos) => {
   return central
 }
 
+// В roomKey() входит ещё и объём воздуха. Открытая бочка или
+// поставленный стул не должны сбрасывать прогрев целой комнаты.
+function roomBounds(room) {
+  return String(room.min()) + '/' + String(room.max())
+}
+
 function roomHeat(pos, room, central, now, occupied) {
-  const key = String(room.roomKey())
+  const key = roomBounds(room)
   const stored = warmRooms.get(key)
   const sealed = room.enclosed() && room.openingCount() === 0
   const insulation = Math.max(0, Math.min(1, (room.averageInsulation() - 0.45) / 0.39))
   const size = Math.min(1, Math.sqrt(150 / room.volume()))
   const cooling = sealed ? 20 + 40 * insulation : 6
-  const stove = Math.min(1, room.heatScore()) * 38 * size
+  const stove = Math.min(1, Math.min(1.6, room.heatScore()) * size) * 38
   const target = sealed ? Math.max(stove, central) * (0.55 + 0.45 * insulation) : 0
   const seconds = stored ? Math.max(0, Math.floor((now - stored.time) / 20)) : 1
   let heat = stored ? stored.heat : 0
@@ -119,7 +128,7 @@ function roomHeat(pos, room, central, now, occupied) {
     if (heat > 0.1) warmRooms.set(key, {time: now, heat: heat, pos: pos, seen: occupied ? now : stored.seen})
     else warmRooms.delete(key)
   } else if (occupied && stored) stored.seen = now
-  return { stored: heat, passive: sealed ? 7 * insulation * size : 0, sealed: sealed }
+  return { stored: heat, passive: sealed ? 7 * insulation * size : 0, sealed: sealed, large: size < 0.85, thin: insulation < 0.65 }
 }
 
 function houseHeat(player, now) {
@@ -160,7 +169,7 @@ LevelEvents.tick('minecraft:overworld', event => {
     }
     if (now - entry.time < 100) return
     const room = WinterRooms.analyze(level, entry.pos)
-    if (!room.tracked() || room.overflowed() || String(room.roomKey()) !== key) {
+    if (!room.tracked() || room.overflowed() || roomBounds(room) !== key) {
       warmRooms.delete(key)
       return
     }
@@ -197,11 +206,12 @@ const FeedPos = Java.loadClass('net.minecraft.core.BlockPos')
 BlockEvents.rightClicked('hardcore_torches:stove', event => {
   const { player, block } = event
   if (!player.isShiftKeyDown() || !event.item.isEmpty() || player.isSpectator() || !player.mayBuild() || !block.entity) return
-  if (String(player.level.dimension) !== 'minecraft:overworld' || block.down.id !== 'minecraft:barrel') return
+  if (String(player.level.dimension) !== 'minecraft:overworld') return
   const root = player.server.persistentData
   const feeds = root.getCompound('WhiteoutStoves')
   const key = block.x + ',' + block.y + ',' + block.z
   const active = !block.entity.persistentData.getBoolean('AutoCoal')
+  if (active && block.down.id !== 'minecraft:barrel') return
   if (active) feeds.putBoolean(key, true)
   else feeds.remove(key)
   root.put('WhiteoutStoves', feeds)
@@ -228,7 +238,7 @@ LevelEvents.tick('minecraft:overworld', event => {
     if (String(stove.properties.get('lit')) !== 'true' || stove.down.id !== 'minecraft:barrel') return
     const coal = stove.down.entity.getItem(0)
     if (!coal.hasTag('minecraft:coals') || stove.entityData.getInt('Fuel') > 80) return
-    const ticks = CampHooks.getBurnTime(coal, null) * CampConfig.campfireFuelFactor.get()
+    const ticks = CampFuel.ticks(coal)
     if (ticks <= 0 || !stove.entity.canAcceptFuel(ticks)) return
     stove.down.entity.removeItem(0, 1)
     stove.down.entity.setChanged()

@@ -3,6 +3,7 @@
   "minVersion": "0.8",
   "package": "whiteout.slots",
   "compatibilityLevel": "JAVA_17",
+  "mixins": ["CampfireMixin", "DoorMixin", "SleepMixin"],
   "client": ["InventoryMixin"],
   "injectors": { "defaultRequire": 1 }
 }

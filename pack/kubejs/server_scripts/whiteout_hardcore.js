@@ -33,6 +33,10 @@ ServerEvents.recipes(event => {
   // Спасение требует товарища. В 1.3.8 дефибриллятор даёт самореанимацию.
   event.remove({ output: 'firstaid:defibrillator' })
 
+  // Доступ к компаратору и наблюдателю без Незера. Из двух единиц
+  // кварца можно собрать два диорита, поэтому обратный выход строго 1:1.
+  event.blasting('minecraft:quartz', 'minecraft:diorite').xp(0).id('whiteout:quartz')
+
   // Варка зелий остаётся доступной из местных материалов. В самой стойке
   // действуют обычные рецепты, в том числе для найденных ингредиентов.
   event.shaped('minecraft:brewing_stand', [' R ', 'CCC'], {

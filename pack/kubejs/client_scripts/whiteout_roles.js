@@ -4,6 +4,7 @@ NetworkEvents.dataReceived('whiteout_pick_role', event => {
 })
 
 NetworkEvents.dataReceived('whiteout_role', event => {
+  event.player.data.whiteoutPath = event.data.getInt('path')
   event.player.data.whiteoutRank = event.data.getInt('rank')
   event.player.data.whiteoutRole = event.data.getString('role')
 })

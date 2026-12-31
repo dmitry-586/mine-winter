@@ -55,7 +55,10 @@ ForgeEvents.onEvent('net.minecraftforge.event.entity.living.LivingDeathEvent', e
   const killer = event.source.actual
   if (killer && killer.isPlayer() && !killer.isCreative() && !mob.isBaby()) {
     grounds(mob, fish, true)
-    if (!fish) global.winterGoal(killer, 'game')
+    if (!fish) {
+      global.winterGoal(killer, 'game')
+      if (killer.data.whiteoutRole === 'whiteout:forester' && event.source.is(roleDamage.ARROW)) global.winterGoal(killer, 'hunt')
+    }
   }
 })
 

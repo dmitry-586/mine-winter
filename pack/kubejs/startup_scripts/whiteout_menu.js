@@ -92,8 +92,9 @@ function registerWinterMenu() {
         row.pros.forEach((line, i) => draw(line, 144, 34 + i * 12, 0xade5c7))
         row.cons.forEach((line, i) => draw(line, 144, 77 + i * 12, 0xffc7ad))
         g.fill(144, 106, 272, 107, 0xff385060 | 0)
-        draw('II   ' + row.second, 144, 114, 0xffce95)
-        draw('III  ' + row.third, 144, 129, 0xf8e4bf)
+        draw('II   ' + row.second, 144, 110, 0xffce95)
+        draw('III  ' + row.third, 144, 122, 0xf8e4bf)
+        draw('IV–V  Два пути · /role', 144, 134, 0x9bd1e8)
       } else {
         draw('§lВыбери роль', 144, 36, 0xffffff)
         draw('Можно играть одному', 144, 54, 0xc3dfeb)
@@ -115,9 +116,28 @@ function registerWinterMenu() {
   ForgeEvents.onEvent('net.minecraftforge.client.event.ClientChatReceivedEvent$System', e => {
     if (!e.isOverlay()) return
     const message = e.message.getString()
+    const stamina = /You have reached Stamina Level ([0-9]+)/.exec(message)
+    if (stamina) e.message = Text.of('§aВыносливость · уровень ' + stamina[1])
     const current = /^(?:§.)?Comfort: ([0-9.,]+)$/.exec(message)
     if (current) e.message = Text.of('§eКомфорт ' + current[1])
     const score = /\(([0-9.,]+\/[0-9.,]+) comfort\)$/.exec(message)
     if (score) e.message = Text.of('§cКомфорт ' + score[1] + '. Проверь крышу, свет и запас еды.')
+  })
+  ForgeEvents.onEvent('net.minecraftforge.client.event.RenderGuiEvent$Post', e => {
+    const game = mc.getInstance()
+    const player = game.player
+    if (!player || game.screen || game.options.hideGui || !player.isShiftKeyDown() || player.isSpectator()) return
+    const lines = player.data.winterCard
+    if (!lines || player.age - player.data.cardTime > 120 || String(player.level.dimension) !== 'minecraft:overworld') return
+    const g = e.guiGraphics
+    const right = game.window.guiScaledWidth - 7
+    const x = right - 148
+    const y = right < 530 ? 42 : 16
+    g.fill(x, y, right, y + lines.length * 12 + 8, 0xd0101c26 | 0)
+    g.fill(x, y, x + 2, y + lines.length * 12 + 8, 0xff89becf | 0)
+    lines.forEach((text, i) => {
+      let color = text.startsWith('Опасная') ? 0xff967f : i === 0 ? 0xf8e4bf : i === 2 ? 0xa2cfe7 : 0xe7f1f3
+      g.drawWordWrap(game.font, Text.of(text), x + 7, y + 5 + i * 12, 139, color)
+    })
   })
 }

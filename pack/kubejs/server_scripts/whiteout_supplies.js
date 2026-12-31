@@ -37,3 +37,62 @@ ServerEvents.highPriorityData(event => {
   towerLoot('towerloot')
   towerLoot('fresh_towerloot')
 })
+
+// Небольшие точки маршрута только в новой генерации. Карты ведут к
+// другому типу стоянки, чтобы не отправлять игрока в ту же самую бочку.
+ServerEvents.highPriorityData(event => {
+  function stop(id, spacing, salt, next, label, part, tool) {
+    const key = 'whiteout:' + id
+    event.addJson('whiteout:worldgen/template_pool/' + id, {
+      name: key, fallback: 'minecraft:empty',
+      elements: [{ weight: 1, element: { element_type: 'minecraft:single_pool_element',
+        location: key, processors: 'minecraft:empty', projection: 'rigid' } }]
+    })
+    event.addJson('whiteout:worldgen/structure/' + id, {
+      type: 'minecraft:jigsaw', biomes: '#whiteout:temperate', step: 'surface_structures',
+      spawn_overrides: {}, terrain_adaptation: 'beard_thin', start_pool: key, size: 1,
+      start_height: { absolute: -1 }, project_start_to_heightmap: 'WORLD_SURFACE_WG',
+      max_distance_from_center: 16, use_expansion_hack: false
+    })
+    event.addJson('whiteout:worldgen/structure_set/' + id, {
+      structures: [{structure: key, weight: 1}],
+      placement: { type: 'minecraft:random_spread', spacing: spacing, separation: Math.floor(spacing / 2), salt: salt }
+    })
+    event.addJson('whiteout:tags/worldgen/structure/' + id, {values: [key]})
+    const supply = ['minecraft:charcoal', 'minecraft:potato', 'firstaid:plaster', 'minecraft:string', 'minecraft:leather']
+    const pools = [
+      { rolls: 2, entries: supply.map(name => ({type:'minecraft:item', name:name})) },
+      { rolls: 1, entries: [{type:'minecraft:item', name:'kubejs:heater_' + part}] },
+      { rolls: 1, conditions: [{condition:'minecraft:random_chance', chance: 0.18}],
+        entries: [{type:'minecraft:item', name:tool, functions:[
+          {function:'minecraft:set_damage', damage:0.35},
+          {function:'minecraft:set_enchantments', enchantments:{'minecraft:unbreaking':1}}
+        ]}] }
+    ]
+    if (next) pools.push({rolls:1, entries:[{type:'minecraft:item', name:'minecraft:map', functions:[
+      {function:'minecraft:exploration_map', destination:'whiteout:' + next, zoom:2,
+        decoration:'red_x', search_radius:5, skip_existing_chunks:false},
+      {function:'minecraft:set_name', name:{text:label,italic:false}}
+    ]}]})
+    event.addJson('whiteout:loot_tables/chests/' + id, {type:'minecraft:chest', pools:pools})
+  }
+  stop('trail_camp', 25, 16725391, 'trapper_hut', 'Путь к охотнику', 'coil', 'minecraft:iron_axe')
+  stop('trapper_hut', 36, 16725392, 'supply_cache', 'Карта тайника', 'case', 'minecraft:bow')
+  stop('supply_cache', 32, 16725393, null, '', 'relay', 'minecraft:iron_pickaxe')
+})
+
+BlockEvents.rightClicked('minecraft:barrel', event => {
+  const { player, block } = event
+  if (player.isSpectator() || player.isShiftKeyDown() || !block.entity) return
+  const trail = block.entity.persistentData.getString('WhiteoutTrail')
+  if (trail === 'supply_cache') global.winterGoal(player, 'cache')
+  if (trail === 'trail_camp') player.setStatusMessage('Ищи домик охотника · возьми карту из бочки')
+  if (trail === 'trapper_hut') player.setStatusMessage('У красной метки ищи столб с красной шерстью')
+})
+
+ItemEvents.rightClicked('minecraft:filled_map', event => {
+  const decorations = event.item.nbt && event.item.nbt.getList('Decorations', 10)
+  if (!decorations || decorations.isEmpty()) return
+  const mark = decorations.getCompound(0)
+  event.player.setStatusMessage('Отметка на карте   X ' + Math.floor(mark.getDouble('x')) + '   Z ' + Math.floor(mark.getDouble('z')))
+})

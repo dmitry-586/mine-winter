@@ -45,7 +45,8 @@ PlayerEvents.tick(event => {
   if (!stamina || stamina.getLongStamina() >= 100) return
   const comfort = RestComfort.calculateComfort(player.level, player, player.blockPosition()).comfort
   const bag = player.level.getBlock(player.blockPosition()).id.startsWith('comforts:sleeping_bag_')
-  const limit = Math.min(bag ? 70 : 100, 50 + 50 * comfort / RestSleep.getMaxComfort())
+  const pad = player.level.getBlock(player.blockPosition()).down.hasTag('minecraft:wool') ? 10 : 0
+  const limit = Math.min(bag ? 70 + pad : 100, 50 + pad + 50 * comfort / RestSleep.getMaxComfort())
   const current = stamina.getLongStamina()
   if (current < limit) stamina.setLongStamina(Math.min(current + 1, limit))
 })

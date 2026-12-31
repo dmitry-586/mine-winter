@@ -12,6 +12,7 @@ on:
       - tools/build.py
       - tools/slots/**
       - pack/kubejs/assets/**
+      - pack/kubejs/data/whiteout/structures/**
       - WHITEOUT-Update.jar
       - tools/Whiteout.java
       - tools/FolderPickerTest.java
@@ -193,6 +194,12 @@ jobs:
               $installed = Join-Path "$game\kubejs\assets\kubejs\textures\item" $_.Name
               if ((Get-FileHash $installed).Hash -ne (Get-FileHash $_).Hash) { throw "Missing or damaged icon $installed" }
             }
+            foreach ($site in 'trail_camp','trapper_hut','supply_cache') {
+              $file = "kubejs\data\whiteout\structures\$site.nbt"
+              if ((Get-FileHash "$game\$file").Hash -ne (Get-FileHash "$env:GITHUB_WORKSPACE\pack\$file").Hash) {
+                throw "Missing or damaged structure $site"
+              }
+            }
             if (@(Get-ChildItem "$game\mods\*.jar").Count -ne $expected) { throw 'Wrong mod count' }
             foreach ($file in $graphics) {
               $path = Join-Path $game $file.name
@@ -239,6 +246,14 @@ jobs:
             mode: Mist
             previous: 72
             retired: 0
+          - revision: 9feb251b4fc0926ace22a91b602b028d8843e60b
+            mode: Light
+            previous: 70
+            retired: 0
+          - revision: 9feb251b4fc0926ace22a91b602b028d8843e60b
+            mode: Mist
+            previous: 72
+            retired: 0
     runs-on: windows-2022
     timeout-minutes: 15
     steps:
@@ -272,15 +287,19 @@ jobs:
           Add-Content "$game\options.txt" 'key_key.jump:key.keyboard.j'
           Set-Content "$game\config\somnia-client.toml" '[fatigue]', 'displayETASleep = "RIGHT"'
           $aid = "$game\config\firstaid-client.toml"
+          # Preserve a deliberate choice on profiles that already shipped hearts.
+          $expectedHealth = if (Test-Path $aid) { 'HIDE' } else { 'NORMAL' }
           Set-Content $aid '[Overlay]', 'vanillaHealthBarMode = "HIDE"', 'overlayPosition = "TOP_RIGHT"'
           $personal = Get-FileHash "$game\saves\Мир друзей\level.dat", "$game\saves\Мир друзей\region\r.0.0.mca", "$game\servers.dat", "$game\options.txt", "$game\config\somnia-client.toml"
           $old = Get-ChildItem "$game\mods\*.jar" | Get-FileHash
           & cmd.exe /d /c 'Update.cmd <nul'
           if ($LASTEXITCODE) { throw 'Upgrade failed' }
-          if ((Get-Content $aid) -notcontains 'vanillaHealthBarMode = "NORMAL"' -or
+          if ((Get-Content $aid) -notcontains ('vanillaHealthBarMode = "' + $expectedHealth + '"') -or
               (Get-Content $aid) -notcontains 'overlayPosition = "TOP_RIGHT"') { throw 'First Aid migration failed' }
           if ((Test-Path "$game\config\whiteout-lite.txt") -ne $light -or
               !(Test-Path "$game\kubejs\startup_scripts\whiteout_building.js") -or
+              !(Test-Path "$game\kubejs\server_scripts\whiteout_status.js") -or
+              !(Test-Path "$game\kubejs\data\whiteout\structures\trapper_hut.nbt") -or
               !(Test-Path "$game\mods\whiteout-slots.jar") -or
               @(Get-ChildItem "$game\mods\*.jar").Count -ne $expected) { throw 'Unexpected graphics profile' }
           $removed = @($old | Where-Object { !(Test-Path -LiteralPath $_.Path) })

@@ -124,9 +124,9 @@
 	# • *tempLimit: The maximum world temperature at which this block temp will have any effect.
 	#   (Represents the minimum temp if the block temp is negative)
 	"Block Temperatures" = [
-	    ["hardcore_torches:hardcore_campfire", 59, 2, "c", 43, "lit=true", "", 16],
-	    ["minecraft:furnace,minecraft:smoker,minecraft:blast_furnace", 47, 4, "c", 47, "lit=true", "", 20],
-	    ["hardcore_torches:stove", 48, 5, "c", 48, "lit=true", "", 24],
+	    ["hardcore_torches:hardcore_campfire", 70, 2, "c", 54, "lit=true", "", 16],
+	    ["minecraft:furnace,minecraft:smoker,minecraft:blast_furnace", 58, 4, "c", 55, "lit=true", "", 20],
+	    ["hardcore_torches:stove", 59, 5, "c", 57, "lit=true", "", 24],
 	    ["cold_sweat:icebox", -15, 7, "f", 36, "frosted=true", "", 32],
 	    ["minecraft:lava,minecraft:lava_cauldron", 32, 4, "c", 40, "", "", 18],
 	    ["minecraft:campfire,farmersdelight:stove", 23, 3, "c", 26, "lit=true", "", 12],

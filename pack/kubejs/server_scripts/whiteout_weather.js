@@ -34,8 +34,11 @@ const FrontRate = Java.loadClass('com.momosoftworks.coldsweat.api.util.Temperatu
 const FrontMultiply = Java.loadClass('com.momosoftworks.coldsweat.api.temperature.modifier.SimpleTempModifier$Operation').MULTIPLY
 
 function easeStart(player, age) {
-  if (age >= 48000) return
-  const factor = age < 7200 ? 0.1 : 0.1 + 0.9 * (age - 7200) / 40800
+  // Опоздавшему даём три минуты добраться до группы. Срок идёт по
+  // часам мира даже вне игры, повторный вход и смерть его не продлевают.
+  const left = age < 48000 ? 0 : player.persistentData.getLong('WhiteoutArrivalUntil') - player.server.overworld().time
+  if (age >= 48000 && left <= 0) return
+  const factor = left > 0 ? 1 - 0.8 * left / 3600 : age < 9600 ? 0.1 : 0.1 + 0.9 * (age - 9600) / 38400
   let current = null
   FrontTemp.getModifiers(player, FrontRate).forEach(mod => {
     if (mod.getNBT().getBoolean('WhiteoutStart')) current = mod
@@ -168,6 +171,9 @@ LevelEvents.tick('minecraft:overworld', event => {
   const cold = Math.round((state.getInt('From') * (1 - blend) + sky.cold * blend) * 10) / 10
   const direction = winterWinds[state.getInt('Direction')]
   const wind = state.getInt('FromWind') * (1 - blend) + sky.wind * blend
+  // Испытание общее. Время идёт один раз за секунду, даже если в доме вся группа.
+  const trial = day >= 22 && phase === 'whiteout' && !root.contains('WhiteoutWintered')
+  let occupied = false
   level.players.forEach(player => {
     let exposure = wind > 0 ? winterExposure(player, direction) : 1
     let forecast = phase + '/' + exposure
@@ -181,11 +187,16 @@ LevelEvents.tick('minecraft:overworld', event => {
       easeStart(player, age)
       extra -= stoveShelter(player, extra)
       applyFront(player, cold + extra + seasonal - houseHeat(player, now))
+      sendCampStatus(player, extra)
+      if (trial && player.isAlive()) {
+        const room = player.data.shelter
+        if (room && room.sealed && room.passive >= 4 && room.stored >= 20) occupied = true
+      }
     }
 
     // Не тратим предупреждение во сне. После пробуждения показываем текущую погоду.
     if (player.isSleeping()) return
-    if (survival && day === 1 && age >= 7200 && age < 7220) {
+    if (survival && day === 1 && age >= 9600 && age < 9620) {
       player.tell('§eК вечеру холодает. Разожги костёр и запасись дровами.')
     }
     const changed = player.data.winterPhase !== phase
@@ -215,4 +226,12 @@ LevelEvents.tick('minecraft:overworld', event => {
     player.data.winterDay = day
     player.data.winterPhase = phase
   })
+  if (occupied) {
+    let heldFor = root.getInt('WhiteoutHold') + 1
+    if (heldFor >= 60) {
+      root.putInt('WhiteoutWintered', day)
+      root.remove('WhiteoutHold')
+      server.tell('§6День ' + day + ' · Дом выдержал белую мглу. Зимовка состоялась!')
+    } else root.putInt('WhiteoutHold', heldFor)
+  } else if (root.contains('WhiteoutHold')) root.remove('WhiteoutHold')
 })

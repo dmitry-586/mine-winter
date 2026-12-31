@@ -9,7 +9,7 @@ JEIEvents.hideItems(event => {
 ItemEvents.tooltip(event => {
   event.addAdvanced('hardcore_torches:fire_starter', (stack, advanced, lines) => {
     lines.removeIf(line => line.getString() === 'Has a chance to fail')
-    lines.add(1, Text.gray('Добавь топливо и зажми ПКМ на костре.'))
+    lines.add(1, Text.gray('Наведи на костёр с топливом. Зажми ПКМ на секунду и отпусти.'))
   })
   event.add('hardcore_torches:unlit_campfire', [
     'Греет вблизи. Комнату почти не прогревает.',

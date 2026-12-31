@@ -180,6 +180,7 @@ public class Whiteout {
         boolean allowed = name.matches("shaderpacks/ComplementaryReimagined_r[0-9.]+(?:\\.zip| \\+ EuphoriaPatches_[0-9.]+\\.txt)")
                 || name.matches("mods/[^/]+\\.jar|WHITEOUT\\.(json|jar)|TLauncherAdditional\\.json|options\\.txt")
                 || name.matches("defaultconfigs/(dynamictrees|tinyinv|restrictedpickup|roomclimate|sophisticatedbackpacks)-server\\.toml")
+                || name.matches("kubejs/data/whiteout/structures/(trail_camp|trapper_hut|supply_cache)\\.nbt")
                 || name.matches("kubejs/assets/kubejs/textures/item/[a-z0-9_]+\\.png")
                 || name.matches("config/.+\\.(toml|json|yaml|properties|txt)|kubejs/(data/.+\\.json|(?:startup_scripts|server_scripts|client_scripts)/.+\\.js)");
         if (!allowed || name.matches(".*[\\\\:*?\"<>|\\p{Cntrl}].*")) throw new IOException("Invalid path " + name);

@@ -26,4 +26,8 @@ ItemEvents.tooltip(event => {
     'farmersdelight:onion', 'farmersdelight:tomato_seeds', 'farmersdelight:rice'],
     ['Стекло на 2–6 блоков выше. Подведи отопление или поставь огонь',
       'на уровне грядки в пределах 3 блоков без перегородки.'])
+  event.add('#forge:tools/knives', [
+    'Shift + ПКМ по земле под снегом. За 6 блоков найдёшь картофель.',
+    'До двух клубней в сутки. Нож теряет прочность.'
+  ])
 })

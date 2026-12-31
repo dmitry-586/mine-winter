@@ -74,3 +74,8 @@ ClientEvents.tick(() => {
     gustDelay = 190 + Math.round(300 * (0.52 - scene[2])) + Math.floor(Math.random() * 45)
   }
 })
+
+NetworkEvents.dataReceived('whiteout_card', event => {
+  event.player.data.winterCard = event.data.getString('lines').split('\n')
+  event.player.data.cardTime = event.player.age
+})

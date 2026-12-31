@@ -23,6 +23,7 @@ ForgeEvents.onEvent('net.minecraftforge.event.entity.living.LivingEntityUseItemE
   const id = event.item.id
   const seconds = global.mealHeat[id]
   if (seconds) {
+    if (id !== 'kubejs:berry_tea' && id !== 'farmersdelight:hot_cocoa') global.winterGoal(player, 'soup')
     // Только первая порция даёт немедленное тепло. У согревшегося игрока нет перегрева.
     const left = player.data.whiteoutWarm || 0
     if (!left) {

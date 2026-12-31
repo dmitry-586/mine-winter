@@ -96,55 +96,80 @@ global.ductHeat = (level, pos) => {
   return central
 }
 
+function roomHeat(pos, room, central, now, occupied) {
+  const key = String(room.roomKey())
+  const stored = warmRooms.get(key)
+  const sealed = room.enclosed() && room.openingCount() === 0
+  const insulation = Math.max(0, Math.min(1, (room.averageInsulation() - 0.45) / 0.39))
+  const size = Math.min(1, Math.sqrt(150 / room.volume()))
+  const cooling = sealed ? 20 + 40 * insulation : 6
+  const stove = Math.min(1, room.heatScore()) * 38 * size
+  const target = sealed ? Math.max(stove, central) * (0.55 + 0.45 * insulation) : 0
+  const seconds = stored ? Math.max(0, Math.floor((now - stored.time) / 20)) : 1
+  let heat = stored ? stored.heat : 0
+  if (seconds > 0) {
+    // Без загруженных чанков нельзя узнать, сколько горела печь.
+    // Досчитываем не более одного интервала фоновой проверки.
+    const steps = Math.min(5, seconds)
+    heat *= Math.exp(-(seconds - steps) / cooling)
+    for (let i = 0; i < steps; i++) {
+      heat *= Math.exp(-1 / cooling)
+      heat += Math.max(0, target - heat) * 0.1
+    }
+    if (heat > 0.1) warmRooms.set(key, {time: now, heat: heat, pos: pos, seen: occupied ? now : stored.seen})
+    else warmRooms.delete(key)
+  } else if (occupied && stored) stored.seen = now
+  return { stored: heat, passive: sealed ? 7 * insulation * size : 0, sealed: sealed }
+}
+
 function houseHeat(player, now) {
   const level = player.level
   const pos = player.blockPosition()
   const heated = player.hasEffect('cold_sweat:warmth')
-  // Под открытым небом нет закрытой комнаты. При Warmth всё ещё нужен расчёт потерь из трубы.
+  player.data.shelter = false
   if (!heated && level.canSeeSky(pos)) {
     heatLoss(player, 0)
     return 0
   }
   const room = WinterRooms.analyze(level, pos)
   const central = heated ? global.ductHeat(level, pos) : 0
-  const sealed = room.enclosed() && room.openingCount() === 0
-  // Room Climate принимает свет через стекло за отверстия в крыше.
   let loss = 0
-  if (heated && central > 0 && !sealed) {
+  if (central > 0 && (!room.enclosed() || room.openingCount() > 0)) {
     loss = global.glassRoof(level.getBlock(pos)) ? 5 : Math.min(16, 5 + room.openingCount() * 2)
   }
   heatLoss(player, loss)
   if (!room.tracked() || room.overflowed()) return 0
-  const key = String(room.roomKey())
-  const insulation = Math.max(0, Math.min(1, (room.averageInsulation() - 0.45) / 0.39))
-  const size = Math.min(1, Math.sqrt(150 / room.volume()))
-  const stored = warmRooms.get(key)
-  const seconds = stored ? (now - stored.time) / 20 : 1
-  // Пустая база остывает без фонового обхода чанков.
-  let heat = stored ? stored.heat : 0
-  const cooling = sealed ? 20 + 40 * insulation : 6
-  if (seconds > 0) {
-    heat *= Math.exp(-seconds / cooling)
-    if (sealed) {
-      const stove = Math.min(1, room.heatScore()) * 38 * size
-      const target = Math.max(stove, central) * (0.55 + 0.45 * insulation)
-      heat += Math.max(0, target - heat) * 0.1
-    }
-    if (heat > 0.1) warmRooms.set(key, { time: now, heat: heat })
-    else warmRooms.delete(key)
-  }
-  // Пока действует Warmth, воздух греет сам Cold Sweat.
-  // После отключения остаётся только запас тепла в закрытой комнате.
-  return (sealed ? 7 * insulation * size : 0) + (heated ? 0 : heat)
+  const result = roomHeat(pos, room, central, now, true)
+  player.data.shelter = result
+  // Только центральное отопление уже учтено модом. Переносная грелка
+  // не должна выключать запас тепла печи во всей комнате.
+  return result.passive + (central > 0 ? 0 : result.stored)
 }
 
-ServerEvents.tick(event => {
-  const now = event.server.overworld().time
-  if (now % 1200 === 0) {
-    warmRooms.forEach((entry, key) => {
-      if (now - entry.time > 6000) warmRooms.delete(key)
-    })
-  }
+// Раз в пять игровых секунд проверяем только недавно отапливавшиеся
+// комнаты без жильцов. Загружать чанки ради отопления нельзя.
+LevelEvents.tick('minecraft:overworld', event => {
+  const level = event.level
+  const now = level.time
+  if (now % 100 !== 0) return
+  warmRooms.forEach((entry, key) => {
+    if (now - entry.seen <= 20) return
+    if (now - entry.seen > 24000 || !level.isLoaded(entry.pos)) {
+      warmRooms.delete(key)
+      return
+    }
+    if (now - entry.time < 100) return
+    const room = WinterRooms.analyze(level, entry.pos)
+    if (!room.tracked() || room.overflowed() || String(room.roomKey()) !== key) {
+      warmRooms.delete(key)
+      return
+    }
+    roomHeat(entry.pos, room, global.ductHeat(level, entry.pos), now, false)
+  })
+})
+ServerEvents.unloaded(() => {
+  warmRooms.clear()
+  appliances.clear()
 })
 
 // Warmth нормализует даже уличную температуру. Сквозняк учитываем
@@ -165,3 +190,50 @@ function heatLoss(player, degrees) {
   if (old) temperature.removeModifier(heatLossId)
   if (degrees > 0) temperature.addTransientModifier(new HeatLoss(heatLossId, 'whiteout.draft', amount, HeatAddition))
 }
+
+// Автоподача только из первого слота бочки под плитой и только после
+// явного включения. Уголь остаётся внутри обычной бочки до расхода.
+const FeedPos = Java.loadClass('net.minecraft.core.BlockPos')
+BlockEvents.rightClicked('hardcore_torches:stove', event => {
+  const { player, block } = event
+  if (!player.isShiftKeyDown() || !event.item.isEmpty() || player.isSpectator() || !player.mayBuild() || !block.entity) return
+  if (String(player.level.dimension) !== 'minecraft:overworld' || block.down.id !== 'minecraft:barrel') return
+  const root = player.server.persistentData
+  const feeds = root.getCompound('WhiteoutStoves')
+  const key = block.x + ',' + block.y + ',' + block.z
+  const active = !block.entity.persistentData.getBoolean('AutoCoal')
+  if (active) feeds.putBoolean(key, true)
+  else feeds.remove(key)
+  root.put('WhiteoutStoves', feeds)
+  block.entity.persistentData.putBoolean('AutoCoal', active)
+  block.entity.setChanged()
+  player.setStatusMessage(active ? 'Автоподача · уголь в первый слот бочки' : 'Автоподача отключена')
+  event.cancel()
+})
+
+LevelEvents.tick('minecraft:overworld', event => {
+  const level = event.level
+  if (level.time % 40 !== 0 || !event.server.persistentData.contains('WhiteoutStoves')) return
+  const feeds = event.server.persistentData.getCompound('WhiteoutStoves')
+  const stale = []
+  feeds.getAllKeys().forEach(key => {
+    const xyz = String(key).split(',')
+    const pos = new FeedPos(Number(xyz[0]), Number(xyz[1]), Number(xyz[2]))
+    if (!level.isLoaded(pos)) return
+    const stove = level.getBlock(pos)
+    if (stove.id !== 'hardcore_torches:stove' || !stove.entity.persistentData.getBoolean('AutoCoal')) {
+      stale.push(key)
+      return
+    }
+    if (String(stove.properties.get('lit')) !== 'true' || stove.down.id !== 'minecraft:barrel') return
+    const coal = stove.down.entity.getItem(0)
+    if (!coal.hasTag('minecraft:coals') || stove.entityData.getInt('Fuel') > 80) return
+    const ticks = CampHooks.getBurnTime(coal, null) * CampConfig.campfireFuelFactor.get()
+    if (ticks <= 0 || !stove.entity.canAcceptFuel(ticks)) return
+    stove.down.entity.removeItem(0, 1)
+    stove.down.entity.setChanged()
+    stove.entity.addFuel(ticks)
+    stove.entity.setChanged()
+  })
+  stale.forEach(key => feeds.remove(key))
+})

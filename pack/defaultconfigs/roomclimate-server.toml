@@ -7,4 +7,5 @@ maxRoomRadius = 20
 
 [compatibility]
 allowKeywordHeuristics = false
-heatOverrides = ["hardcore_torches:stove=1.0", "cold_sweat:boiler=0.0", "cold_sweat:hearth_bottom=0.0", "hardcore_torches:hardcore_campfire=0.25", "minecraft:campfire=0.25", "minecraft:furnace=0.25", "minecraft:smoker=0.25", "minecraft:blast_furnace=0.25"]
+# whiteout_heating.js sets room heating for both existing and new worlds.
+heatOverrides = ["cold_sweat:boiler=0.0", "cold_sweat:hearth_bottom=0.0"]

@@ -51,6 +51,36 @@ ServerEvents.recipes(event => {
 // Тепло хранится у комнаты. Смена игрока не ускоряет прогрев.
 const WinterRooms = Java.loadClass('com.sopro.roomclimate.logic.RoomAnalyzer')
 const warmRooms = new Map()
+const roomClimate = Java.loadClass('com.sopro.roomclimate.config.RoomClimateConfig')
+const closedStoves = ['minecraft:furnace', 'minecraft:smoker', 'minecraft:blast_furnace', 'hardcore_torches:stove']
+
+// У старых миров свой serverconfig. Меняем только стандартные значения WHITEOUT
+// в памяти, не записывая в сохранение. Прямой жар отдельно считает Cold Sweat.
+ServerEvents.loaded(() => {
+  const sources = roomClimate.sourceRules().heatOverrides()
+  function source(id, power, previous) {
+    const key = new HeatId(id)
+    if (!sources.containsKey(key) || Number(sources.get(key)) === previous) sources.put(key, power)
+  }
+  source('hardcore_torches:hardcore_campfire', 0.05, 0.25)
+  source('minecraft:campfire', 0.02, 0.25)
+  source('minecraft:fire', 0.02)
+  source('minecraft:magma_block', 0.02)
+  source('minecraft:lava', 0.06)
+  source('minecraft:lava_cauldron', 0.1)
+  closedStoves.forEach(id => source(id, id === 'hardcore_torches:stove' ? 1.0 : 0.82, 0.25))
+})
+
+// У горячей стенки печи ветер уносит меньше тепла. Учитываем только
+// ближайшую печь, без сложения бонусов и поисков за стенами.
+function stoveShelter(player, windLoss) {
+  if (windLoss <= 0) return 0
+  const feet = player.level.getBlock(player.blockPosition())
+  for (let block of [feet.north, feet.south, feet.west, feet.east, feet.down]) {
+    if (closedStoves.includes(block.id) && String(block.properties.get('lit')) === 'true') return windLoss * 0.5
+  }
+  return 0
+}
 
 global.ductHeat = (level, pos) => {
   // Тепло из труб доходит только до блоков на реальном пути воздуха.
@@ -96,9 +126,9 @@ function houseHeat(player, now) {
   if (seconds > 0) {
     heat *= Math.exp(-seconds / cooling)
     if (sealed) {
-      const stove = Math.min(1, room.heatScore()) * 17 * size
+      const stove = Math.min(1, room.heatScore()) * 38 * size
       const target = Math.max(stove, central) * (0.55 + 0.45 * insulation)
-      heat += Math.max(0, target - heat) * 0.14
+      heat += Math.max(0, target - heat) * 0.1
     }
     if (heat > 0.1) warmRooms.set(key, { time: now, heat: heat })
     else warmRooms.delete(key)

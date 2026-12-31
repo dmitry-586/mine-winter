@@ -124,13 +124,16 @@
 	# • *tempLimit: The maximum world temperature at which this block temp will have any effect.
 	#   (Represents the minimum temp if the block temp is negative)
 	"Block Temperatures" = [
-	    ["hardcore_torches:stove", 39, 5, "c", 40, "lit=true", "", 24],
+	    ["hardcore_torches:hardcore_campfire", 59, 2, "c", 43, "lit=true", "", 16],
+	    ["minecraft:furnace,minecraft:smoker,minecraft:blast_furnace", 47, 4, "c", 47, "lit=true", "", 20],
+	    ["hardcore_torches:stove", 48, 5, "c", 48, "lit=true", "", 24],
 	    ["cold_sweat:icebox", -15, 7, "f", 36, "frosted=true", "", 32],
-	    ["minecraft:lava", 30, 7, "f", 200, "", "", 1000, true],
-	    ["#minecraft:fire", 25, 7, "f", 50, "", "", 400],
-	    ["#minecraft:campfires", 60, 6, "c", 70, "lit=true", "", 26],
-	    ["minecraft:magma_block", 20, 3, "f", 48],
-	    ["minecraft:lava_cauldron", 30, 7, "f", 200, "", "", 1000, true],
+	    ["minecraft:lava,minecraft:lava_cauldron", 32, 4, "c", 40, "", "", 18],
+	    ["minecraft:campfire,farmersdelight:stove", 23, 3, "c", 26, "lit=true", "", 12],
+	    ["minecraft:fire", 18, 3, "c", 24, "", "", 12],
+	    ["minecraft:soul_fire", 8, 3, "c", 12],
+	    ["minecraft:soul_campfire", 8, 3, "c", 12, "lit=true"],
+	    ["minecraft:magma_block", 10, 2, "c", 14],
 	    ["minecraft:ice", -10, 4, "f", 24, "", "", 33],
 	    ["minecraft:packed_ice", -15, 4, "f", 48, "", "", 16],
 	    ["minecraft:blue_ice", -20, 4, "f", 64, "", "", 0],
@@ -201,7 +204,7 @@
 	"Check Sleeping Conditions" = true
 	#─────────────────────────────────────────────────────────────────────────
 	# Converts damage dealt by Soul Fire to cold damage (default: true)
-	# Does not affect the block's temperature
+	# Cold Sweat 2.4.5 also reverses the temperature sign for soul fire blocks.
 	"Cold Soul Fire" = true
 
 #"Thermal sources" are blocks that have a smokestack and give frigidness/warmth. like the hearth, boiler, and iceobx

@@ -121,11 +121,13 @@ function winterExposure(player, direction) {
   return roof ? 0.65 : 1
 }
 
-ServerEvents.tick(event => {
-  const server = event.server
-  const level = server.overworld()
+// Во сне Somnia делает несколько тиков мира за один тик сервера.
+// Иначе между обновлениями могут истечь модификаторы укрытия и первых суток.
+LevelEvents.tick('minecraft:overworld', event => {
+  const level = event.level
   const now = level.time
   if (now % 20 !== 0) return
+  const server = event.server
   const root = server.persistentData
   const age = winterAge(server)
   const day = 1 + Math.floor(age / 24000)
@@ -174,9 +176,10 @@ ServerEvents.tick(event => {
       player.data.winterForecast = forecast
     }
     const survival = !player.isCreative() && !player.isSpectator()
-    const extra = Math.round(wind * exposure * 10) / 10
+    let extra = Math.round(wind * exposure * 10) / 10
     if (survival) {
       easeStart(player, age)
+      extra -= stoveShelter(player, extra)
       applyFront(player, cold + extra + seasonal - houseHeat(player, now))
     }
 

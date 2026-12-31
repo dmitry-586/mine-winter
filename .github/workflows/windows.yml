@@ -311,8 +311,11 @@ jobs:
               !(Test-Path "$game\kubejs\data\whiteout\structures\fisher_camp.nbt") -or
               !(Test-Path "$game\mods\whiteout-slots.jar") -or
               @(Get-ChildItem "$game\mods\*.jar").Count -ne $expected) { throw 'Unexpected graphics profile' }
-          $entries = & "$env:JAVA_HOME\bin\jar.exe" tf "$game\mods\whiteout-slots.jar"
-          if ($LASTEXITCODE -or $entries -notcontains 'whiteout/slots/DoorMixin.class') { throw 'Door fix missing' }
+          # JDK 17's jar.exe can lose Cyrillic characters in the archive path.
+          $archive = [System.IO.Compression.ZipFile]::OpenRead("$game\mods\whiteout-slots.jar")
+          try { $entries = $archive.Entries.FullName }
+          finally { $archive.Dispose() }
+          if ($entries -notcontains 'whiteout/slots/DoorMixin.class') { throw 'Door fix missing' }
           if ($entries -notcontains 'whiteout/slots/CampfireMixin.class' -or $entries -notcontains 'whiteout/CampFuel.class') { throw 'Campfire fix missing' }
           if ($entries -notcontains 'whiteout/slots/SleepMixin.class') { throw 'Sleep fix missing' }
           $removed = @($old | Where-Object { !(Test-Path -LiteralPath $_.Path) })

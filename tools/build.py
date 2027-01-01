@@ -34,6 +34,7 @@ with tempfile.TemporaryDirectory() as tmp:
     with tempfile.TemporaryDirectory() as classes:
         subprocess.run(["javac", "-proc:none", "--release", "17", "-cp", os.pathsep.join(map(str, (mixin, api, tiny, exhausted, torches, client, forge, bus))),
                         "-d", classes, str(src / "InventoryMixin.java"), str(src / "DoorMixin.java"),
+                        str(src / "InventorySort.java"),
                         str(src / "SleepMixin.java"), str(src / "CampFuel.java"), str(src / "CampfireMixin.java")], check=True)
         with zipfile.ZipFile(Path(tmp) / "whiteout-slots.jar", "w", zipfile.ZIP_DEFLATED) as z:
             def entry(name, content):

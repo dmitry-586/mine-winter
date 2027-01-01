@@ -27,6 +27,23 @@ function registerWinterMenu() {
   const roles = roleIds.map(id => global.winterRoles[id])
   let selected = -1
   const screenEvent = 'net.minecraftforge.client.event.ScreenEvent$'
+  const container = Java.loadClass('net.minecraft.client.gui.screens.inventory.AbstractContainerScreen')
+  const sorter = Java.loadClass('whiteout.InventorySort')
+  ForgeEvents.onEvent(screenEvent + 'MouseButtonPressed$Pre', e => {
+    if (e.button !== 2 || !(e.screen instanceof container)) return
+    const slot = e.screen.getSlotUnderMouse()
+    const player = mc.getInstance().player
+    if (!slot || !player) return
+    // Forge хранит ячейку с прошлого кадра. Не сортируем при уходе мыши на JEI или другую сетку.
+    const x = e.mouseX - e.screen.getGuiLeft() - slot.x
+    const y = e.mouseY - e.screen.getGuiTop() - slot.y
+    if (x < -1 || x >= 17 || y < -1 || y >= 17) return
+    const id = e.screen.getMenu().containerId
+    if (!sorter.sort(player, id, slot.index)) return
+    e.setCanceled(true)
+    player.sendData('whiteout_sort', {menu: id, slot: slot.index})
+  })
+
   ForgeEvents.onEvent(screenEvent + 'Init$Post', e => {
     if (e.screen instanceof menu) selected = -1
   })

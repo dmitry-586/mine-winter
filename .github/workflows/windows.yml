@@ -307,6 +307,7 @@ jobs:
           if ((Test-Path "$game\config\whiteout-lite.txt") -ne $light -or
               !(Test-Path "$game\kubejs\startup_scripts\whiteout_building.js") -or
               !(Test-Path "$game\kubejs\server_scripts\whiteout_status.js") -or
+              !(Test-Path "$game\kubejs\server_scripts\whiteout_sort.js") -or
               !(Test-Path "$game\kubejs\data\whiteout\structures\trapper_hut.nbt") -or
               !(Test-Path "$game\kubejs\data\whiteout\structures\fisher_camp.nbt") -or
               !(Test-Path "$game\mods\whiteout-slots.jar") -or
@@ -316,6 +317,7 @@ jobs:
           try { $entries = $archive.Entries.FullName }
           finally { $archive.Dispose() }
           if ($entries -notcontains 'whiteout/slots/DoorMixin.class') { throw 'Door fix missing' }
+          if ($entries -notcontains 'whiteout/InventorySort.class') { throw 'Inventory sorting missing' }
           if ($entries -notcontains 'whiteout/slots/CampfireMixin.class' -or $entries -notcontains 'whiteout/CampFuel.class') { throw 'Campfire fix missing' }
           if ($entries -notcontains 'whiteout/slots/SleepMixin.class') { throw 'Sleep fix missing' }
           $removed = @($old | Where-Object { !(Test-Path -LiteralPath $_.Path) })

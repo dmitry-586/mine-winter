@@ -1,4 +1,8 @@
 ServerEvents.recipes(event => {
+  // Запасные части с вышек можно пустить на снаряжение.
+  event.smelting('minecraft:copper_ingot', 'kubejs:heater_coil').id('whiteout:salvage_coil')
+  event.smelting('minecraft:iron_ingot', 'kubejs:heater_case').id('whiteout:salvage_case')
+  event.shapeless('2x minecraft:redstone', ['kubejs:heater_relay']).id('whiteout:salvage_relay')
   event.shapeless('kubejs:field_heater', [
     'kubejs:heater_coil', 'kubejs:heater_relay', 'kubejs:heater_case'
   ]).id('whiteout:field_heater')

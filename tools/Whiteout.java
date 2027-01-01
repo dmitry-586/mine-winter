@@ -181,7 +181,12 @@ public class Whiteout {
                 || name.matches("mods/[^/]+\\.jar|WHITEOUT\\.(json|jar)|TLauncherAdditional\\.json|options\\.txt")
                 || name.matches("defaultconfigs/(dynamictrees|tinyinv|restrictedpickup|roomclimate|sophisticatedbackpacks)-server\\.toml")
                 || name.matches("kubejs/data/whiteout/structures/(trail_camp|trapper_hut|supply_cache|fisher_camp)\\.nbt")
-                || name.matches("kubejs/assets/kubejs/textures/item/[a-z0-9_]+\\.png")
+                || name.matches("kubejs/assets/kubejs/textures/(item|block)/[a-z0-9_]+\\.png")
+                || name.matches("kubejs/assets/kubejs/(models/(block|item)|blockstates)/[a-z0-9_]+\\.json")
+                || name.equals("kubejs/assets/minecraft/blockstates/furnace.json")
+                || name.equals("kubejs/assets/capshield/models/mesh/shield.mesh.json")
+                || name.matches("kubejs/assets/capshield/textures/(item|entity)/[a-z0-9_]+\\.png")
+                || name.equals(RIFLE_PACK) || name.equals("tacz/tacz-pre.toml")
                 || name.matches("config/.+\\.(toml|json|yaml|properties|txt)|kubejs/(data/.+\\.json|(?:startup_scripts|server_scripts|client_scripts)/.+\\.js)");
         if (!allowed || name.matches(".*[\\\\:*?\"<>|\\p{Cntrl}].*")) throw new IOException("Invalid path " + name);
         for (String part : name.split("/")) {
@@ -286,6 +291,35 @@ public class Whiteout {
         }
     }
 
+    static final String TACZ = "mods/tacz-forge-1.20.1-1.2.0-hotfix2.jar";
+    static final String RIFLE_PACK = "tacz/whiteout-springfield.zip";
+
+    // Read only the single rifle and its dependencies from the verified TaCZ download.
+    static void riflePack(Path jar, Path pack) throws IOException {
+        String prefix = "assets/tacz/custom/tacz_default_gun/";
+        boolean gun = false, ammo = false;
+        try (ZipFile source = new ZipFile(jar.toFile());
+             ZipOutputStream out = new ZipOutputStream(newOutputStream(pack))) {
+            for (ZipEntry file : Collections.list(source.entries())) {
+                if (file.isDirectory() || !file.getName().startsWith(prefix)) continue;
+                String name = file.getName().substring(prefix.length());
+                if (name.contains("..") || !name.matches("[a-zA-Z0-9_./-]+")) continue;
+                if (!(name.equals("gunpack.meta.json") || name.equals("assets/tacz/gunpack_info.json")
+                        || name.matches("data/tacz/(index|data)/(guns/springfield1873(_data)?|ammo/45_70)[.]json")
+                        || name.matches("assets/tacz/(animations|geo_models|textures|tacz_sounds|display)/.*(springfield1873|45_70|50ae_shell).*")
+                        || name.matches("assets/tacz/(lang/(ru_ru|en_us)[.]json|tacz_sounds/[^/]+|scripts/default_state_machine.*|player_animator/rifle_default.*|ads_presets/renew.*|(textures/(flash|particle)|particle_definitions)/.*)"))) continue;
+                gun |= name.equals("data/tacz/index/guns/springfield1873.json");
+                ammo |= name.equals("data/tacz/index/ammo/45_70.json");
+                ZipEntry entry = new ZipEntry(name);
+                entry.setTime(1577836800000L);
+                out.putNextEntry(entry);
+                try (InputStream in = source.getInputStream(file)) { copyLimited(in, out, 8L * 1024 * 1024); }
+                out.closeEntry();
+            }
+        }
+        if (!gun || !ammo) throw new IOException("Missing Springfield in TaCZ");
+    }
+
     static String sync(Path profile, Path temp, Path work, InputStream source, Boolean shaders) throws Exception {
         Path stage = createDirectory(temp.resolve("new"));
         Map<String,String> wanted = unpack(source, stage);
@@ -363,13 +397,9 @@ public class Whiteout {
             if (downloads.containsKey(name)) queue.add(downloads.get(name));
         }
         for (String name : old.keySet()) {
-            if (personal(name) || wanted.containsKey(name)) continue;
+            if (personal(name) || wanted.containsKey(name) || (name.equals(RIFLE_PACK) && downloads.containsKey(TACZ))) continue;
             Path p = target(profile,name);
             if (exists(p) && sha(p).equals(old.get(name))) remove.add(name);
-        }
-        if (!exists(state) || !readAllLines(state,UTF_8).equals(next)) {
-            write(stage.resolve(STATE),next,UTF_8);
-            replace.add(STATE);
         }
         long bytes = 0;
         for (String[] row : queue) bytes = Math.addExact(bytes, Long.parseLong(row[1]));
@@ -408,6 +438,19 @@ public class Whiteout {
         } finally {
             pool.shutdownNow();
             pool.awaitTermination(5, TimeUnit.MINUTES);
+        }
+        if (downloads.containsKey(TACZ)) {
+            Path pack = stage.resolve(RIFLE_PACK);
+            createDirectories(pack.getParent());
+            riflePack(replace.contains(TACZ) ? stage.resolve(TACZ) : target(profile, TACZ), pack);
+            Path current = target(profile, RIFLE_PACK);
+            String hash = sha(pack);
+            next.add(RIFLE_PACK + "\t" + hash);
+            if (!exists(current) || !hash.equals(sha(current))) replace.add(RIFLE_PACK);
+        }
+        if (!exists(state) || !readAllLines(state,UTF_8).equals(next)) {
+            write(stage.resolve(STATE),next,UTF_8);
+            replace.add(STATE);
         }
         long mods = wanted.keySet().stream().filter(n -> n.startsWith("mods/")).count();
         String result = "WHITEOUT - Mods in pack - " + mods
@@ -514,7 +557,7 @@ public class Whiteout {
         status("Checking Minecraft folder access");
         OUT.println(root);
         checkWrite(exists(profile) ? profile : root.resolve("versions"));
-        for (String name : Arrays.asList("mods","config","defaultconfigs","kubejs","shaderpacks")) {
+        for (String name : Arrays.asList("mods","config","defaultconfigs","kubejs","tacz","shaderpacks")) {
             Path dir = profile.resolve(name);
             if (isSymbolicLink(dir) || (exists(dir) && !dir.toRealPath().startsWith(profile)))
                 throw new IOException("Check the path " + dir);

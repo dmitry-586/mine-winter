@@ -1,11 +1,11 @@
 {
   "id": "whiteout:porter",
   "name": "Силач",
-  "description": "Ещё 6 ячеек. Удар сильнее на 15%. Нужно на 25% больше еды и на 15% больше воды.",
+  "description": "24 ячейки, урон вблизи +15%. Защищает группу щитом.",
   "source": "WHITEOUT",
   "icon": {
     "type": "item",
-    "itemId": "sophisticatedbackpacks:backpack"
+    "itemId": "capshield:captain_america_shield"
   },
   "equipment": []
 }

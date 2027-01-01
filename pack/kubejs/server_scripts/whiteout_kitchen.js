@@ -59,12 +59,7 @@ PlayerEvents.tick(event => {
   const player = event.player
   if (player.age % 20 !== 0 || !player.isAlive() || player.isCreative() || player.isSpectator()) return
   if (player.level.getDifficulty().getId() === 0) return
-  const role = player.data.whiteoutRole
-  const path = Number(player.data.whiteoutPath)
-  const master = Number(player.data.whiteoutRank) >= 5
-  let daily = 8
-  if (role === 'whiteout:porter') daily = path === 2 ? (master ? 8 : 8.8) : 10
-  if (role === 'whiteout:ascetic') daily = path === 2 ? (master ? 4 : 5) : 6
+  const daily = 8
   player.causeFoodExhaustion(4 * daily / 1200)
 })
 

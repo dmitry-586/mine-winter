@@ -1,0 +1,6 @@
+{
+  "parent": "kubejs:block/stove_stone",
+  "textures": {
+    "front": "kubejs:block/stove_stone_cold"
+  }
+}

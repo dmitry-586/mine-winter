@@ -51,16 +51,22 @@ function frozenCrop(event) {
   if (!winterCrops.includes(crop.id)) return false
   // Для верхней части риса ищем тепло у основания растения.
   const base = crop.id === 'farmersdelight:rice_panicles' ? crop.down : crop
-  if (!global.glassRoof(base)) return true
+  return !global.heatedCrop(base)
+}
+
+global.heatedCrop = base => {
+  if (!global.glassRoof(base)) return false
+  const source = global.masonryHeat(base)
+  if (source && openToFire(base, source.x - base.x, source.z - base.z)) return true
   // Не проверяем lit у бойлера. Воду можно кипятить и без отопления.
-  if (global.ductHeat(level, base.pos) > 0) return false
+  if (global.ductHeat(base.level, base.pos) > 0) return true
   for (let x = -3; x <= 3; x++) {
     for (let z = -3; z <= 3; z++) {
       let heater = base.offset(x, 0, z)
-      if (cropHeaters.includes(heater.id) && String(heater.properties.get('lit')) === 'true' && openToFire(base, x, z)) return false
+      if (cropHeaters.includes(heater.id) && String(heater.properties.get('lit')) === 'true' && openToFire(base, x, z)) return true
     }
   }
-  return true
+  return false
 }
 
 const growthDenied = Java.loadClass('net.minecraftforge.eventbus.api.Event$Result').DENY

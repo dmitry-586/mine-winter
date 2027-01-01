@@ -20,5 +20,16 @@
       "validspawn": true, "norestrictions": true, "minheight": 60, "maxheight": 145, "maxlocal": 2, "maxthis": 8,
       "and": {"seesky": true, "minlight_full": 9, "biometags": ["minecraft:is_forest", "minecraft:is_taiga"]}
     }
+  },
+  {
+    "mob": "minecraft:wolf",
+    "persecond": 0.02,
+    "attempts": 8,
+    "amount": {"minimum": 1, "maximum": 3},
+    "conditions": {
+      "dimension": "minecraft:overworld", "mindist": 40, "maxdist": 62,
+      "validspawn": true, "norestrictions": true, "minheight": 60, "maxheight": 145, "maxlocal": 4, "maxthis": 12,
+      "and": {"seesky": true, "minlight_full": 9, "biometags": ["minecraft:is_forest", "minecraft:is_taiga"]}
+    }
   }
 ]

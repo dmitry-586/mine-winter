@@ -4,7 +4,7 @@ const WinterMark = Java.loadClass('net.minecraft.nbt.CompoundTag')
 global.winterGame = ['naturalist:deer', 'naturalist:boar', 'naturalist:duck']
 const winterFish = Java.loadClass('net.minecraft.world.entity.animal.AbstractFish')
 
-function grounds(entity, fishing, record) {
+function grounds(entity, fishing, record, survey) {
   const level = entity.level
   const root = level.server.persistentData
   const key = fishing ? 'WhiteoutFishing' : 'WhiteoutHunting'
@@ -12,19 +12,39 @@ function grounds(entity, fishing, record) {
   const radius = fishing ? 96 : 160
   const recovery = fishing ? 48000 : 72000
   let pressure = 0
+  const feeders = fishing ? null : root.getCompound('WhiteoutFeeders')
   for (let i = marks.size() - 1; i >= 0; i--) {
     let point = marks.getCompound(i)
     let age = level.time - point.getLong('Time')
+    // Начисляем прошедшее время только один раз, даже при пересечении кормушек.
+    let boosted = 0
+    if (feeders && !feeders.isEmpty()) {
+      let last = Math.max(point.getLong('Checked'), point.getLong('Time'))
+      feeders.getAllKeys().forEach(id => {
+        let f = feeders.getCompound(id)
+        let x = point.getInt('X') - f.getInt('X')
+        let z = point.getInt('Z') - f.getInt('Z')
+        if (x*x + z*z > 160*160) return
+        let end = f.getLong('End')
+        boosted = Math.max(boosted, Math.min(end, level.time) - Math.max(end - 24000, last))
+      })
+      point.putLong('Checked', level.time)
+      point.putLong('Bonus', point.getLong('Bonus') + 2 * boosted)
+    }
+    age += point.getLong('Bonus')
     if (age >= recovery) {
       marks.remove(i)
       continue
     }
     let dx = entity.x - point.getInt('X')
     let dz = entity.z - point.getInt('Z')
-    if (dx * dx + dz * dz <= radius * radius) pressure += 1 - age / recovery
+    if (dx * dx + dz * dz <= radius * radius) {
+      pressure += 1 - age / recovery
+      if (survey) survey.left = Math.max(survey.left, recovery - age)
+    }
   }
   if (record) {
-    const point = new WinterMark()
+    let point = new WinterMark()
     point.putInt('X', entity.blockPosition().x)
     point.putInt('Z', entity.blockPosition().z)
     point.putLong('Time', level.time)
@@ -33,6 +53,8 @@ function grounds(entity, fishing, record) {
   }
   return pressure
 }
+
+global.surveyGrounds = (point, fishing, survey) => grounds(point, fishing, false, survey)
 
 // Существующая дичь и её трофеи остаются. Ограничиваем только пополнение.
 ForgeEvents.onEvent('net.minecraftforge.event.entity.living.MobSpawnEvent$FinalizeSpawn', event => {
@@ -51,14 +73,11 @@ ForgeEvents.onEvent('net.minecraftforge.event.entity.living.LivingDeathEvent', e
   const mob = event.entity
   if (mob.level.isClientSide() || String(mob.level.dimension) !== 'minecraft:overworld') return
   const fish = mob instanceof winterFish
-  if (!fish && !global.winterGame.includes(mob.type)) return
+  if (!fish && !global.winterGame.includes(mob.type) && !mob.persistentData.getBoolean('WhiteoutRabbit')) return
   const killer = event.source.actual
   if (killer && killer.isPlayer() && !killer.isCreative() && !mob.isBaby()) {
     grounds(mob, fish, true)
-    if (!fish) {
-      global.winterGoal(killer, 'game')
-      if (killer.data.whiteoutRole === 'whiteout:forester' && event.source.is(roleDamage.ARROW)) global.winterGoal(killer, 'hunt')
-    }
+    if (!fish) global.winterGoal(killer, 'game')
   }
 })
 
@@ -72,7 +91,8 @@ ForgeEvents.onEvent('net.minecraftforge.event.entity.player.ItemFishedEvent', ev
     if (stack.hasTag('minecraft:fishes') || stack.hasTag('forge:raw_fishes')) fish = true
   })
   if (!fish) return
-  const pressure = grounds(hook, true, false)
+  const bite = player.server.persistentData.getCompound('WhiteoutWeather').getBoolean('Bite')
+  const pressure = grounds(hook, true, false) - (bite ? 2 : 0)
   if (pressure > 3 && Math.random() > Math.pow(0.35, pressure - 3)) {
     event.setCanceled(true)
     player.setStatusMessage('Клёв стих. Попробуй дальше по берегу или вернись через пару дней.')

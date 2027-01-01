@@ -1,0 +1,8 @@
+{
+  "parent": "kubejs:block/stove_russian",
+  "textures": {
+    "front": "kubejs:block/stove_stone",
+    "side": "kubejs:block/stove_stone_side",
+    "hood": "kubejs:block/stove_stone_hood"
+  }
+}

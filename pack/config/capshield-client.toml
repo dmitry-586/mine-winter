@@ -1,0 +1,98 @@
+
+#Captain America Shield - cosmetic client settings
+[effects]
+	#Small camera shake on blocked hits and catches.
+	cameraShake = false
+	#Multiplier for the number of particles spawned by shield effects (0 = none).
+	#Range: 0.0 ~ 2.0
+	particleMultiplier = 0.4
+	#Master switch for decorative particles (sparks, trails, flashes).
+	decorativeParticles = true
+	#Show the faint trail behind the flying shield.
+	flightTrail = true
+	#Camera shake strength multiplier.
+	#Range: 0.0 ~ 3.0
+	cameraShakeStrength = 1.0
+	#Play the looping whirr sound while a shield is in the air.
+	flyingSound = true
+	#Subtle idle sway of the shield in first person.
+	handSway = true
+
+[controls]
+	#Show the throw charge bar under the crosshair while the left mouse button is held.
+	enableThrowChargeHud = false
+	#Length of the first-person wind-up animation before the throw is released (ticks).
+	#Range: 0 ~ 10
+	throwWindupTicks = 4
+	#Play the Shield Bash animation (prepare / swing / impact / recover) instead of a plain arm swing.
+	enableShieldBashAnimation = true
+
+[livingShield]
+	#Show the Potuzhny panel next to the hotbar: harvest energy, Living Shield, pulse and Last Stand readiness, biome bonus.
+	enableLivingShieldHud = false
+	#Show the orbiting crops of the Living Shield in first person (only a few at the edges of the view).
+	showHarvestShieldInFirstPerson = false
+	#Show the orbiting crops around players in third person and around other players.
+	showHarvestShieldInThirdPerson = true
+	#First person, if enabled: share of the orbiting crops shown, only at the sides of the view, never near the crosshair.
+	#Range: 0.0 ~ 1.0
+	firstPersonSideVisibility = 0.15
+	#Maximum number of crop models drawn around one player.
+	#Range: 3 ~ 48
+	maxOrbitingItems = 18
+	#A short, faint blue-gold flash on the screen when the Protective Pulse or Last Stand goes off.
+	abilityScreenFlash = true
+
+[stamina]
+	#Show the shield stamina bar (left of the crosshair) while it is not full or while blocking.
+	enableStaminaHud = true
+
+#HUD layout, edited in game with the HUD editor (key K by default, or Mods -> Captain America Shield -> Config).
+#Each element: anchor (screen corner / edge / centre it is attached to), x / y offset in GUI pixels from that anchor
+#(the element's own matching corner is placed there), scale 0.5-2.0. Visibility: controls.enableThrowChargeHud,
+#livingShield.enableLivingShieldHud, stamina.enableStaminaHud, hud.showAbilityStatus, hud.showBonusNotifications.
+[hud]
+	#Show the Potuzhny ability status (Protective Pulse, Last Stand).
+	showAbilityStatus = false
+	#Show biome bonus and harvest energy notifications.
+	showBonusNotifications = false
+	#Allowed Values: TOP_LEFT, TOP_CENTER, TOP_RIGHT, CENTER_LEFT, CENTER, CENTER_RIGHT, BOTTOM_LEFT, BOTTOM_CENTER, BOTTOM_RIGHT
+	chargeAnchor = "CENTER"
+	#Range: -4000 ~ 4000
+	chargeX = 0
+	#Range: -4000 ~ 4000
+	chargeY = 26
+	#Range: 0.5 ~ 2.0
+	chargeScale = 1.0
+	#Allowed Values: TOP_LEFT, TOP_CENTER, TOP_RIGHT, CENTER_LEFT, CENTER, CENTER_RIGHT, BOTTOM_LEFT, BOTTOM_CENTER, BOTTOM_RIGHT
+	staminaAnchor = "CENTER"
+	#Range: -4000 ~ 4000
+	staminaX = -17
+	#Range: -4000 ~ 4000
+	staminaY = 0
+	#Range: 0.5 ~ 2.0
+	staminaScale = 1.0
+	#Allowed Values: TOP_LEFT, TOP_CENTER, TOP_RIGHT, CENTER_LEFT, CENTER, CENTER_RIGHT, BOTTOM_LEFT, BOTTOM_CENTER, BOTTOM_RIGHT
+	energyAnchor = "TOP_LEFT"
+	#Range: -4000 ~ 4000
+	energyX = 4
+	#Range: -4000 ~ 4000
+	energyY = 4
+	#Range: 0.5 ~ 2.0
+	energyScale = 1.0
+	#Allowed Values: TOP_LEFT, TOP_CENTER, TOP_RIGHT, CENTER_LEFT, CENTER, CENTER_RIGHT, BOTTOM_LEFT, BOTTOM_CENTER, BOTTOM_RIGHT
+	abilitiesAnchor = "TOP_LEFT"
+	#Range: -4000 ~ 4000
+	abilitiesX = 4
+	#Range: -4000 ~ 4000
+	abilitiesY = 38
+	#Range: 0.5 ~ 2.0
+	abilitiesScale = 1.0
+	#Allowed Values: TOP_LEFT, TOP_CENTER, TOP_RIGHT, CENTER_LEFT, CENTER, CENTER_RIGHT, BOTTOM_LEFT, BOTTOM_CENTER, BOTTOM_RIGHT
+	bonusAnchor = "TOP_LEFT"
+	#Range: -4000 ~ 4000
+	bonusX = 4
+	#Range: -4000 ~ 4000
+	bonusY = 60
+	#Range: 0.5 ~ 2.0
+	bonusScale = 1.0

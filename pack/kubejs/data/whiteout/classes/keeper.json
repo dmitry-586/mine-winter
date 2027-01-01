@@ -1,11 +1,11 @@
 {
   "id": "whiteout:keeper",
   "name": "Завхоз",
-  "description": "Копает киркой на 25% быстрее. Бережёт кирку. Удар слабее на 10%. Пьёт на 10% больше.",
+  "description": "Управляет печью, улучшает отопление и теплицы.",
   "source": "WHITEOUT",
   "icon": {
     "type": "item",
-    "itemId": "minecraft:iron_pickaxe"
+    "itemId": "kubejs:stove_key"
   },
   "equipment": []
 }

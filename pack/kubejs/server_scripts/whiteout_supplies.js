@@ -72,6 +72,14 @@ ServerEvents.highPriorityData(event => {
           {function:'minecraft:set_enchantments', enchantments:{'minecraft:unbreaking':1}}
         ]}] }
     ]
+    // В редком тайнике остаются припасы для конкретной профессии.
+    if (id === 'supply_cache') pools.push({
+      rolls: 1, conditions: [{ condition: 'minecraft:random_chance', chance: 0.35 }],
+      entries: ['tacz:ammo', 'minecraft:iron_ingot', 'firstaid:plaster', 'minecraft:leather'].map(name =>
+        ({type: 'minecraft:item', name: name, functions: name === 'tacz:ammo' ? [
+          {function: 'minecraft:set_count', count: 6}, {function: 'minecraft:set_nbt', tag: '{AmmoId:"tacz:45_70"}'}
+        ] : [{function: 'minecraft:set_count', count: 2}]}))
+    })
     if (next) pools.push({rolls:1, entries:[{type:'minecraft:item', name:'minecraft:map', functions:[
       {function:'minecraft:exploration_map', destination:'whiteout:' + next, zoom:2,
         decoration:'red_x', search_radius:5, skip_existing_chunks:false},
@@ -99,6 +107,7 @@ BlockEvents.rightClicked('minecraft:barrel', event => {
   if (player.isSpectator() || player.isShiftKeyDown() || !block.entity) return
   const trail = block.entity.persistentData.getString('WhiteoutTrail')
   if (trail === 'supply_cache') global.winterGoal(player, 'cache')
+  else if (['trail_camp', 'fisher_camp', 'trapper_hut'].includes(trail)) global.winterGoal(player, 'trail')
   if (trail === 'trail_camp' || trail === 'fisher_camp') player.setStatusMessage('Ищи домик охотника · возьми карту из бочки')
   if (trail === 'trapper_hut') player.setStatusMessage('У красной метки ищи столб с красной шерстью')
 })

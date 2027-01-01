@@ -111,8 +111,12 @@ function roomHeat(pos, room, central, now, occupied) {
   const sealed = room.enclosed() && room.openingCount() === 0
   const insulation = Math.max(0, Math.min(1, (room.averageInsulation() - 0.45) / 0.39))
   const size = Math.min(1, Math.sqrt(150 / room.volume()))
-  const cooling = sealed ? 20 + 40 * insulation : 6
-  const stove = Math.min(1, Math.min(1.6, room.heatScore()) * size) * 38
+  const masonry = stoveRooms.get(key)
+  const floor = masonry ? masonry.floor : stored ? stored.floor : 0
+  const cooling = sealed ? 20 + 40 * insulation + 3 * floor : 6
+  const power = Math.max(0, room.heatScore() + (masonry ? masonry.score : 0))
+  const stove = Math.min(1, Math.min(1.6, power) * Math.min(1, size + floor * 0.04)) * 38
+  if (masonry) central = Math.max(central, masonry.duct)
   const target = sealed ? Math.max(stove, central) * (0.55 + 0.45 * insulation) : 0
   const seconds = stored ? Math.max(0, Math.floor((now - stored.time) / 20)) : 1
   let heat = stored ? stored.heat : 0
@@ -125,18 +129,20 @@ function roomHeat(pos, room, central, now, occupied) {
       heat *= Math.exp(-1 / cooling)
       heat += Math.max(0, target - heat) * 0.1
     }
-    if (heat > 0.1) warmRooms.set(key, {time: now, heat: heat, pos: pos, seen: occupied ? now : stored.seen})
+    if (heat > 0.1) warmRooms.set(key, {time: now, heat: heat, floor: floor, pos: pos, seen: occupied ? now : stored.seen})
     else warmRooms.delete(key)
   } else if (occupied && stored) stored.seen = now
   return { stored: heat, passive: sealed ? 7 * insulation * size : 0, sealed: sealed, large: size < 0.85, thin: insulation < 0.65 }
 }
 
+const winterRoof = Java.loadClass('net.minecraft.world.level.levelgen.Heightmap$Types').MOTION_BLOCKING_NO_LEAVES
 function houseHeat(player, now) {
   const level = player.level
   const pos = player.blockPosition()
   const heated = player.hasEffect('cold_sweat:warmth')
   player.data.shelter = false
-  if (!heated && level.canSeeSky(pos)) {
+  // Под стеклом виден свет, но крыша не пропускает воздух.
+  if (!heated && level.canSeeSky(pos) && level.getHeight(winterRoof, pos.x, pos.z) <= pos.y + 1) {
     heatLoss(player, 0)
     return 0
   }
@@ -150,6 +156,7 @@ function houseHeat(player, now) {
   if (!room.tracked() || room.overflowed()) return 0
   const result = roomHeat(pos, room, central, now, true)
   player.data.shelter = result
+  keeperHeatXP(player, roomBounds(room), result)
   // Только центральное отопление уже учтено модом. Переносная грелка
   // не должна выключать запас тепла печи во всей комнате.
   return result.passive + (central > 0 ? 0 : result.stored)
@@ -200,8 +207,17 @@ function heatLoss(player, degrees) {
   if (degrees > 0) temperature.addTransientModifier(new HeatLoss(heatLossId, 'whiteout.draft', amount, HeatAddition))
 }
 
-// Автоподача только из первого слота бочки под плитой и только после
-// явного включения. Уголь остаётся внутри обычной бочки до расхода.
+// Сортировка и воронки меняют порядок стопок. Слот определяем заново перед расходом.
+function stoveCoal(barrel, total) {
+  let count = 0
+  for (let i = 0; i < barrel.getContainerSize(); i++) {
+    let stack = barrel.getItem(i)
+    if (stack.isEmpty() || !stack.hasTag('minecraft:coals')) continue
+    if (!total) return i
+    count += stack.count
+  }
+  return total ? count : -1
+}
 const FeedPos = Java.loadClass('net.minecraft.core.BlockPos')
 BlockEvents.rightClicked('hardcore_torches:stove', event => {
   const { player, block } = event
@@ -217,7 +233,7 @@ BlockEvents.rightClicked('hardcore_torches:stove', event => {
   root.put('WhiteoutStoves', feeds)
   block.entity.persistentData.putBoolean('AutoCoal', active)
   block.entity.setChanged()
-  player.setStatusMessage(active ? 'Автоподача · уголь в первый слот бочки' : 'Автоподача отключена')
+  player.setStatusMessage(active ? 'Автоподача · уголь в любой слот бочки' : 'Автоподача отключена')
   event.cancel()
 })
 
@@ -236,12 +252,14 @@ LevelEvents.tick('minecraft:overworld', event => {
       return
     }
     if (String(stove.properties.get('lit')) !== 'true' || stove.down.id !== 'minecraft:barrel') return
-    const coal = stove.down.entity.getItem(0)
-    if (!coal.hasTag('minecraft:coals') || stove.entityData.getInt('Fuel') > 80) return
-    const ticks = CampFuel.ticks(coal)
+    if (stove.entityData.getInt('Fuel') > 80) return
+    const barrel = stove.down.entity
+    const slot = stoveCoal(barrel, false)
+    if (slot < 0) return
+    const ticks = CampFuel.ticks(barrel.getItem(slot))
     if (ticks <= 0 || !stove.entity.canAcceptFuel(ticks)) return
-    stove.down.entity.removeItem(0, 1)
-    stove.down.entity.setChanged()
+    barrel.removeItem(slot, 1)
+    barrel.setChanged()
     stove.entity.addFuel(ticks)
     stove.entity.setChanged()
   })

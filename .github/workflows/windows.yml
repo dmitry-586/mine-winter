@@ -190,10 +190,20 @@ jobs:
                 !(Test-Path "$game\kubejs\startup_scripts\whiteout_menu.js")) { throw 'Missing guide or role menu' }
             $expected = if ($mist) { $base + 3 } else { $base + 1 }
             if (!(Test-Path "$game\mods\whiteout-slots.jar")) { throw 'Missing JEI integration' }
-            Get-ChildItem "$env:GITHUB_WORKSPACE/pack/kubejs/assets/kubejs/textures/item/*.png" | ForEach-Object {
-              $installed = Join-Path "$game\kubejs\assets\kubejs\textures\item" $_.Name
-              if ((Get-FileHash $installed).Hash -ne (Get-FileHash $_).Hash) { throw "Missing or damaged icon $installed" }
+            $assets = "$env:GITHUB_WORKSPACE/pack/kubejs/assets"
+            Get-ChildItem $assets -File -Recurse | ForEach-Object {
+              $installed = Join-Path "$game\kubejs\assets" ([IO.Path]::GetRelativePath($assets, $_.FullName))
+              if ((Get-FileHash $installed).Hash -ne (Get-FileHash $_).Hash) { throw "Missing or damaged asset $installed" }
             }
+            $roles = Get-ChildItem "$game\kubejs\data\whiteout\classes\*.json" | Sort-Object Name
+            if (($roles.BaseName -join ',') -ne 'forester,keeper,porter') { throw 'Unexpected role list' }
+            $guns = [IO.Compression.ZipFile]::OpenRead("$game\tacz\whiteout-springfield.zip")
+            try {
+              $index = $guns.Entries.FullName | Where-Object { $_ -like 'data/tacz/index/*.json' } | Sort-Object
+              if (($index -join ',') -ne 'data/tacz/index/ammo/45_70.json,data/tacz/index/guns/springfield1873.json') {
+                throw 'Unexpected weapon catalog'
+              }
+            } finally { $guns.Dispose() }
             foreach ($site in 'trail_camp','trapper_hut','supply_cache','fisher_camp') {
               $file = "kubejs\data\whiteout\structures\$site.nbt"
               if ((Get-FileHash "$game\$file").Hash -ne (Get-FileHash "$env:GITHUB_WORKSPACE\pack\$file").Hash) {
@@ -234,6 +244,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - revision: 3e2280dfc7429c5bd1a57e2b607e18bc4840971b
+            mode: Light
+            previous: 70
+            retired: 0
+          - revision: 3e2280dfc7429c5bd1a57e2b607e18bc4840971b
+            mode: Mist
+            previous: 72
+            retired: 0
           - revision: 5563e415a8eb1984cb52ca075bd5fa4f47f37159
             mode: Light
             previous: 73
@@ -284,7 +302,7 @@ jobs:
           if ($LASTEXITCODE) { throw 'Cannot extract previous pack' }
           $light = '${{ matrix.mode }}' -eq 'Light'
           $flag = if ($light) { '--no-shaders' } else { '--shaders' }
-          $expected = if ($light) { 70 } else { 72 }
+          $expected = if ($light) { 72 } else { 74 }
           & "$env:JAVA_HOME\bin\java.exe" -jar WHITEOUT-Update.jar --cli --archive bootstrap.zip $flag
           if ($LASTEXITCODE -or @(Get-ChildItem "$game\mods\*.jar").Count -ne ${{ matrix.previous }}) { throw 'Previous install failed' }
 
@@ -317,6 +335,11 @@ jobs:
           try { $entries = $archive.Entries.FullName }
           finally { $archive.Dispose() }
           if ($entries -notcontains 'whiteout/slots/DoorMixin.class') { throw 'Door fix missing' }
+          if ($entries -notcontains 'whiteout/slots/RifleCatalogMixin.class' -or
+              !(Test-Path "$game\mods\capshield-*.jar") -or
+              !(Test-Path "$game\tacz\whiteout-springfield.zip") -or
+              !(Test-Path "$game\mods\tacz-forge-*.jar") -or
+              !(Test-Path "$game\kubejs\server_scripts\whiteout_equipment.js")) { throw 'Role equipment missing' }
           if ($entries -notcontains 'whiteout/InventorySort.class') { throw 'Inventory sorting missing' }
           if ($entries -notcontains 'whiteout/slots/CampfireMixin.class' -or $entries -notcontains 'whiteout/CampFuel.class') { throw 'Campfire fix missing' }
           if ($entries -notcontains 'whiteout/slots/SleepMixin.class') { throw 'Sleep fix missing' }

@@ -58,17 +58,73 @@ function easeStart(player, age) {
   }
 }
 
-function nextSky(phase, gale, stage) {
+function nextSky(phase, gale, stage, roll) {
   switch (phase) {
-    case 'clear': return Math.random() < 0.22 ? 'frost' : 'light'
+    case 'clear': return roll < 0.22 ? 'frost' : 'light'
     case 'frost': return 'light'
-    case 'light': return Math.random() < 0.8 ? 'snow' : 'clear'
-    case 'snow': return Math.random() < stage.risk ? 'warning' : 'easing'
+    case 'light': return roll < 0.8 ? 'snow' : 'clear'
+    case 'snow': return roll < stage.risk ? 'warning' : 'easing'
     case 'warning': return 'blizzard'
     case 'blizzard': return gale ? 'whiteout' : 'easing'
     case 'whiteout': return 'easing'
     default: return 'clear'
   }
+}
+
+// У каждого фронта свой жребий. Прогноз смотрит вперёд тем же расчётом,
+// не расходуя случайные числа мира и не меняя сохранённую погоду.
+const SkyRandom = Java.loadClass('java.util.Random')
+function skyAt(seed, tick, day, phase, gale, watch) {
+  const stage = winterStages[Math.min(3, Math.floor((day - 1) / 7))]
+  const random = new SkyRandom(seed + tick * 7919)
+  if (watch) {
+    if (phase !== 'whiteout' && phase !== 'blizzard') phase = 'warning'
+  } else phase = nextSky(phase, gale, stage, random.nextDouble())
+  if (day === 1 && (phase === 'frost' || phase === 'warning')) phase = phase === 'frost' ? 'light' : 'easing'
+  if (watch || phase === 'warning') gale = watch || random.nextDouble() < stage.gale
+  const sky = winterSky[phase]
+  let seconds = sky.min + random.nextInt(sky.max - sky.min + 1)
+  if (phase === 'clear') seconds = Math.round(seconds * stage.clear)
+  if (phase === 'blizzard' || phase === 'whiteout') seconds = Math.round(seconds * stage.storm)
+  const bite = day >= 8 && phase === 'clear' && random.nextDouble() < 0.3
+  return { phase: phase, gale: gale, bite: bite, end: tick + seconds * 20 }
+}
+
+function campForecast(server) {
+  const root = server.persistentData
+  const state = root.getCompound('WhiteoutWeather')
+  const now = server.overworld().time
+  const origin = root.getLong('WhiteoutWinterStart')
+  let front = { phase: state.getString('Phase'), gale: state.getBoolean('Gale'), end: state.getLong('End') }
+  if (!winterSky[front.phase] || !state.contains('Seed')) return 'Уточняем прогноз'
+  let watch = origin + (Math.max(30, global.winterDay(server)) - 1) * 24000 + 6000
+  watch = Math.ceil(watch / 20) * 20
+  if (watch <= now) watch += 24000
+  if (root.contains('WhiteoutFinal')) watch = Infinity
+  let alerts = []
+  let storm = false
+  let bite = state.getBoolean('Bite')
+  if (front.end < now) return 'Уточняем прогноз'
+  while (Math.min(front.end, watch) <= now + 24000) {
+    let tick = Math.min(front.end, watch)
+    let day = 1 + Math.floor((tick - origin) / 24000)
+    front = skyAt(state.getInt('Seed'), tick, day, front.phase, front.gale, tick === watch)
+    if (tick === watch) watch += 24000
+    let eta = ' через ' + Math.max(1, Math.ceil((tick - now) / 1200)) + ' мин'
+    if (!storm && front.phase === 'blizzard') {
+      alerts.push((front.gale ? 'метель с белой мглой' : 'метель') + eta)
+      storm = true
+    } else if (!storm && front.phase === 'whiteout') {
+      alerts.push('белая мгла' + eta)
+      storm = true
+    }
+    if (!bite && front.bite) {
+      alerts.push('хороший клёв' + eta)
+      bite = true
+    }
+  }
+  if (!storm) alerts.push('новых бурь не ожидается')
+  return 'Прогноз на сутки · ' + alerts.join(' · ')
 }
 
 const WinterRadio = Java.loadClass('net.tonicarter.walkietalkies.core.ServerConfig')
@@ -155,22 +211,21 @@ LevelEvents.tick('minecraft:overworld', event => {
   // У финала есть предсказуемое окно каждый день, без мгновенной метели при обновлении.
   const watch = day >= 30 && !root.contains('WhiteoutFinal') && root.getInt('WhiteoutWatchDay') !== day &&
     age % 24000 >= 6000 && age % 24000 < 6020
+  if (!state.contains('Seed')) {
+    state.putInt('Seed', Math.floor(Math.random() * 2147483647))
+    root.put('WhiteoutWeather', state)
+  }
   if (!winterSky[phase] || now >= state.getLong('End') || watch) {
     let previous = winterSky[phase] || winterSky.clear
-    if (watch) {
-      root.putInt('WhiteoutWatchDay', day)
-      if (phase !== 'whiteout' && phase !== 'blizzard') phase = 'warning'
-    } else phase = nextSky(phase, state.getBoolean('Gale'), stage)
-    if (day === 1 && (phase === 'frost' || phase === 'warning')) phase = phase === 'frost' ? 'light' : 'easing'
+    let plan = skyAt(state.getInt('Seed'), now, day, phase, state.getBoolean('Gale'), watch)
+    phase = plan.phase
+    if (watch) root.putInt('WhiteoutWatchDay', day)
     if (phase === 'light') state.putInt('Direction', Math.floor(Math.random() * 4))
-    if (watch || phase === 'warning') state.putBoolean('Gale', watch || Math.random() < stage.gale)
-    let sky = winterSky[phase]
-    let duration = sky.min + Math.floor(Math.random() * (sky.max - sky.min + 1))
-    if (phase === 'clear') duration = Math.round(duration * stage.clear)
-    if (phase === 'blizzard' || phase === 'whiteout') duration = Math.round(duration * stage.storm)
+    state.putBoolean('Gale', plan.gale)
+    state.putBoolean('Bite', plan.bite)
     state.putString('Phase', phase)
     state.putLong('Start', now)
-    state.putLong('End', now + duration * 20)
+    state.putLong('End', plan.end)
     state.putInt('From', previous.cold)
     state.putInt('FromWind', previous.wind)
     root.put('WhiteoutWeather', state)
@@ -203,6 +258,7 @@ LevelEvents.tick('minecraft:overworld', event => {
     if (survival) {
       easeStart(player, age)
       extra -= stoveShelter(player, extra)
+      warmBrick(player)
       applyFront(player, cold + extra + seasonal - houseHeat(player, now))
       sendCampStatus(player, extra)
       if (trial && !occupied && safeResident(player)) occupied = true
@@ -216,6 +272,7 @@ LevelEvents.tick('minecraft:overworld', event => {
     const changed = player.data.winterPhase !== phase
     const newDay = player.data.winterDay !== day
     const gale = phase === 'blizzard' && state.getBoolean('Gale')
+    if (changed && state.getBoolean('Bite')) player.tell('§bРыба у льда · до конца прояснения клёв лучше даже на знакомой лунке.')
     if (changed && phase === 'warning') {
       player.tell('§eВетер крепчает. Скоро метель, ищи укрытие.')
     } else if (gale && (changed || left === 30)) {
@@ -234,6 +291,11 @@ LevelEvents.tick('minecraft:overworld', event => {
     } else if (strong && player.data.windCover !== sheltered && player.data.windCandidate === sheltered) {
       player.setStatusMessage(sheltered ? 'Здесь нет ветра' : 'Ветер ' + direction.from + '  −' + extra + ' °C')
       player.data.windCover = sheltered
+    }
+    if (newDay && survival) {
+      for (let chapter of campChapters) {
+        if (day === chapter.day) player.tell('§6Дело лагеря · ' + chapter.title + ' · ' + Object.values(chapter.goals).join(' и ') + ' · /camp')
+      }
     }
     if (newDay && survival && day === 23) player.tell('§bГотовьте лагерь к 30-му дню. Общие дела — /camp')
     if (watch && survival) player.tell('§6Последняя вахта · надвигается белая мгла. Проверь лагерь · /camp')
@@ -258,6 +320,30 @@ LevelEvents.tick('minecraft:overworld', event => {
     } else root.putInt(key, seconds)
   } else if (root.contains(key)) root.remove(key)
 })
+
+// Это памятные дела лагеря, не дополнительные условия последней вахты.
+const campChapters = [
+  { day: 10, title: 'Ночлег', goals: { drink: 'выпить кипяток', rest: 'поспать' } },
+  { day: 15, title: 'Промысел', goals: { hunt: 'рыба или дичь', aid: 'бинт или пластырь' } },
+  { day: 20, title: 'Разведка', goals: { trail: 'бочка на маршруте или сборка грелки' } }
+]
+
+function recordCampTask(player, id) {
+  const task = id === 'game' || id === 'fish' ? 'hunt' : id === 'heater' || id === 'cache' ? 'trail' : id
+  const root = player.server.persistentData
+  const day = global.winterDay(player.server)
+  if (day < 10) return
+  for (let chapter of campChapters) {
+    if (day < chapter.day || !chapter.goals[task]) continue
+    let goals = root.getCompound('WhiteoutChapters')
+    if (goals.getBoolean(task)) break
+    goals.putBoolean(task, true)
+    root.put('WhiteoutChapters', goals)
+    let complete = Object.keys(chapter.goals).every(key => goals.getBoolean(key))
+    player.server.tell('§a' + chapter.title + ' · ' + player.username + ' · ✓ ' + chapter.goals[task] +
+      (complete ? ' · Готово!' : ' · /camp'))
+  }
+}
 
 const winterSupplies = { hunt: 'рыба или дичь', aid: 'бинт или пластырь', drink: 'выпить кипяток' }
 

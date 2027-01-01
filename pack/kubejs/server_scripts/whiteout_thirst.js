@@ -17,11 +17,7 @@ PlayerEvents.tick(event => {
   const previous = player.data.whiteoutExhaustion
   const working = player.isMiningBlock() || player.swinging || player.isSwimming()
   const seconds = player.isSprinting() ? 30 : working ? 52 : 100
-  const role = player.data.whiteoutRole
-  const expert = Number(player.data.whiteoutRank) === 6
-  const demand = role === 'whiteout:ascetic' ? (expert ? 0.6 : player.data.whiteoutRank >= 3 ? 0.7 : 0.85) : role === 'whiteout:porter' ? 1.15 :
-    role === 'whiteout:keeper' && !expert ? 1.1 : 1
-  const rate = 4 * demand / (20 * seconds)
+  const rate = 4 / (20 * seconds)
 
   // Учитываем списание при переходе через 4. Расход от голода уже попал
   // в счётчик мода, поэтому при беге не прибавляем его второй раз.

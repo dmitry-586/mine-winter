@@ -29,13 +29,13 @@ with tempfile.TemporaryDirectory() as tmp:
     libs = game / "libraries"
     client = libs / "net/minecraft/client/1.20.1-20230612.114412/client-1.20.1-20230612.114412-srg.jar"
     forge = libs / "net/minecraftforge/forge/1.20.1-47.4.10/forge-1.20.1-47.4.10-universal.jar"
+    brigadier = libs / "com/mojang/brigadier/1.1.8/brigadier-1.1.8.jar"
+    core = libs / "net/minecraftforge/fmlcore/1.20.1-47.4.10/fmlcore-1.20.1-47.4.10.jar"
     bus = libs / "net/minecraftforge/eventbus/6.0.5/eventbus-6.0.5.jar"
     src = root / "tools/slots"
     with tempfile.TemporaryDirectory() as classes:
-        subprocess.run(["javac", "-proc:none", "--release", "17", "-cp", os.pathsep.join(map(str, (mixin, api, tiny, exhausted, torches, client, forge, bus))),
-                        "-d", classes, str(src / "InventoryMixin.java"), str(src / "DoorMixin.java"),
-                        str(src / "InventorySort.java"),
-                        str(src / "SleepMixin.java"), str(src / "CampFuel.java"), str(src / "CampfireMixin.java")], check=True)
+        subprocess.run(["javac", "-encoding", "UTF-8", "-proc:none", "--release", "17", "-cp", os.pathsep.join(map(str, (mixin, api, tiny, exhausted, torches, client, forge, core, bus, brigadier))),
+                        "-d", classes, *sorted(map(str, src.glob("*.java")))], check=True)
         with zipfile.ZipFile(Path(tmp) / "whiteout-slots.jar", "w", zipfile.ZIP_DEFLATED) as z:
             def entry(name, content):
                 z.writestr(zipfile.ZipInfo(name), content, compress_type=zipfile.ZIP_DEFLATED)

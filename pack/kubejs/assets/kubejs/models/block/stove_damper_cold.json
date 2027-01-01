@@ -1,0 +1,6 @@
+{
+  "parent": "kubejs:block/stove_damper",
+  "textures": {
+    "front": "kubejs:block/stove_damper_cold"
+  }
+}

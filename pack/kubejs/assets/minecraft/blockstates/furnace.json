@@ -1,0 +1,164 @@
+{
+  "variants": {
+    "facing=north,lit=false,stove=0": {
+      "model": "minecraft:block/furnace",
+      "y": 0
+    },
+    "facing=north,lit=true,stove=0": {
+      "model": "minecraft:block/furnace_on",
+      "y": 0
+    },
+    "facing=east,lit=false,stove=0": {
+      "model": "minecraft:block/furnace",
+      "y": 90
+    },
+    "facing=east,lit=true,stove=0": {
+      "model": "minecraft:block/furnace_on",
+      "y": 90
+    },
+    "facing=south,lit=false,stove=0": {
+      "model": "minecraft:block/furnace",
+      "y": 180
+    },
+    "facing=south,lit=true,stove=0": {
+      "model": "minecraft:block/furnace_on",
+      "y": 180
+    },
+    "facing=west,lit=false,stove=0": {
+      "model": "minecraft:block/furnace",
+      "y": 270
+    },
+    "facing=west,lit=true,stove=0": {
+      "model": "minecraft:block/furnace_on",
+      "y": 270
+    },
+    "facing=north,lit=false,stove=1": {
+      "model": "kubejs:block/stove_damper_cold",
+      "y": 0
+    },
+    "facing=north,lit=true,stove=1": {
+      "model": "kubejs:block/stove_damper",
+      "y": 0
+    },
+    "facing=east,lit=false,stove=1": {
+      "model": "kubejs:block/stove_damper_cold",
+      "y": 90
+    },
+    "facing=east,lit=true,stove=1": {
+      "model": "kubejs:block/stove_damper",
+      "y": 90
+    },
+    "facing=south,lit=false,stove=1": {
+      "model": "kubejs:block/stove_damper_cold",
+      "y": 180
+    },
+    "facing=south,lit=true,stove=1": {
+      "model": "kubejs:block/stove_damper",
+      "y": 180
+    },
+    "facing=west,lit=false,stove=1": {
+      "model": "kubejs:block/stove_damper_cold",
+      "y": 270
+    },
+    "facing=west,lit=true,stove=1": {
+      "model": "kubejs:block/stove_damper",
+      "y": 270
+    },
+    "facing=north,lit=false,stove=2": {
+      "model": "kubejs:block/stove_brick_cold",
+      "y": 0
+    },
+    "facing=north,lit=true,stove=2": {
+      "model": "kubejs:block/stove_brick",
+      "y": 0
+    },
+    "facing=east,lit=false,stove=2": {
+      "model": "kubejs:block/stove_brick_cold",
+      "y": 90
+    },
+    "facing=east,lit=true,stove=2": {
+      "model": "kubejs:block/stove_brick",
+      "y": 90
+    },
+    "facing=south,lit=false,stove=2": {
+      "model": "kubejs:block/stove_brick_cold",
+      "y": 180
+    },
+    "facing=south,lit=true,stove=2": {
+      "model": "kubejs:block/stove_brick",
+      "y": 180
+    },
+    "facing=west,lit=false,stove=2": {
+      "model": "kubejs:block/stove_brick_cold",
+      "y": 270
+    },
+    "facing=west,lit=true,stove=2": {
+      "model": "kubejs:block/stove_brick",
+      "y": 270
+    },
+    "facing=north,lit=false,stove=3": {
+      "model": "kubejs:block/stove_russian_cold",
+      "y": 0
+    },
+    "facing=north,lit=true,stove=3": {
+      "model": "kubejs:block/stove_russian",
+      "y": 0
+    },
+    "facing=east,lit=false,stove=3": {
+      "model": "kubejs:block/stove_russian_cold",
+      "y": 90
+    },
+    "facing=east,lit=true,stove=3": {
+      "model": "kubejs:block/stove_russian",
+      "y": 90
+    },
+    "facing=south,lit=false,stove=3": {
+      "model": "kubejs:block/stove_russian_cold",
+      "y": 180
+    },
+    "facing=south,lit=true,stove=3": {
+      "model": "kubejs:block/stove_russian",
+      "y": 180
+    },
+    "facing=west,lit=false,stove=3": {
+      "model": "kubejs:block/stove_russian_cold",
+      "y": 270
+    },
+    "facing=west,lit=true,stove=3": {
+      "model": "kubejs:block/stove_russian",
+      "y": 270
+    },
+    "facing=north,lit=false,stove=4": {
+      "model": "kubejs:block/stove_stone_cold",
+      "y": 0
+    },
+    "facing=north,lit=true,stove=4": {
+      "model": "kubejs:block/stove_stone",
+      "y": 0
+    },
+    "facing=east,lit=false,stove=4": {
+      "model": "kubejs:block/stove_stone_cold",
+      "y": 90
+    },
+    "facing=east,lit=true,stove=4": {
+      "model": "kubejs:block/stove_stone",
+      "y": 90
+    },
+    "facing=south,lit=false,stove=4": {
+      "model": "kubejs:block/stove_stone_cold",
+      "y": 180
+    },
+    "facing=south,lit=true,stove=4": {
+      "model": "kubejs:block/stove_stone",
+      "y": 180
+    },
+    "facing=west,lit=false,stove=4": {
+      "model": "kubejs:block/stove_stone_cold",
+      "y": 270
+    },
+    "facing=west,lit=true,stove=4": {
+      "model": "kubejs:block/stove_stone",
+      "y": 270
+    }
+  }
+}

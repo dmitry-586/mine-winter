@@ -2586,6 +2586,42 @@
             "remove": false
           },
           "userInstall": false
+        },
+        {
+          "id": -153946602,
+          "name": "Captain America Shield",
+          "userInstall": true,
+          "stateGameElement": "active",
+          "favorite": false,
+          "linkProject": "https://www.curseforge.com/minecraft/mc-mods/captain-america-shield",
+          "version": {
+            "id": 9977945,
+            "name": "1.8.0",
+            "metadata": {
+              "path": "mods/capshield-1.20.1.jar",
+              "sha1": "62b3feb55b6327b9935f54b37a44e4b8827d0e03",
+              "size": 1115468,
+              "url": "https://mediafilez.forgecdn.net/files/9977/945/CaptainAmericaShield-Forge-1.20.1.jar"
+            }
+          }
+        },
+        {
+          "id": -238722578,
+          "name": "Timeless and Classics Zero",
+          "userInstall": true,
+          "stateGameElement": "active",
+          "favorite": false,
+          "linkProject": "https://modrinth.com/mod/SzzJttH8",
+          "version": {
+            "id": -2904699,
+            "name": "1.20.1-1.2.0-hotfix2",
+            "metadata": {
+              "path": "mods/tacz-forge-1.20.1-1.2.0-hotfix2.jar",
+              "sha1": "8a92d49ebb38c53eb463a1662997e33e886c7d01",
+              "size": 68743903,
+              "url": "https://cdn.modrinth.com/data/SzzJttH8/versions/AZ6eoM0j/tacz-forge-1.20.1-1.2.0-hotfix2.jar"
+            }
+          }
         }
       ],
       "resourcePacks": [],

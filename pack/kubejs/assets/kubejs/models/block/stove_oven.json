@@ -1,0 +1,7 @@
+{
+  "parent": "kubejs:block/stove_hob",
+  "textures": {
+    "front": "kubejs:block/stove_oven",
+    "side": "kubejs:block/stove_stone_side"
+  }
+}

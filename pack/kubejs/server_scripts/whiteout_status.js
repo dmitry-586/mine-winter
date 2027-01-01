@@ -7,11 +7,12 @@ function fuelTime(block) {
   else if (block.id === 'hardcore_torches:stove') ticks = block.entityData.getInt('Fuel')
   else if (closedStoves.includes(block.id)) ticks = block.entityData.getInt('BurnTime')
   else return ''
+  if (block.id === 'minecraft:furnace') ticks = stoveDisplayTime(block, ticks)
   const seconds = Math.ceil(ticks / 20)
   let text = 'Огонь ' + Math.floor(seconds / 60) + 'м ' + seconds % 60 + 'с'
   if (block.id === 'hardcore_torches:stove' && block.entity.persistentData.getBoolean('AutoCoal')) {
-    let coal = block.down.id === 'minecraft:barrel' && block.down.entity.getItem(0)
-    text += coal && coal.hasTag('minecraft:coals') ? ' · уголь ×' + coal.count : ' · нет угля'
+    const coal = block.down.id === 'minecraft:barrel' ? stoveCoal(block.down.entity, true) : 0
+    text += coal ? ' · уголь ×' + coal : ' · нет угля'
   }
   return text
 }
@@ -28,7 +29,7 @@ function campStatus(player) {
     wind > 0 ? 'Ветер  −' + Math.round(wind * 10) / 10 + ' °C' : 'Ветра нет'
   const role = player.data.whiteoutRole
   const skill = global.winterRoles[role]
-  const progress = skill ? skill.name + ' ' + winterRanks[player.data.whiteoutRank - 1] + '  ·  ' + player.data.whiteoutCount + '/14' : ''
+  const progress = skill ? skill.name + ' ' + winterRanks[player.data.whiteoutRank - 1] + '  ·  ' + player.data.whiteoutXP + ' опыта' : ''
   const model = RestAid.getDamageModel(player)
   const critical = model && (model.HEAD.currentHealth <= 2 || model.BODY.currentHealth <= 2)
   const lines = [temp + ' °C  ·  ' + trend, air]
@@ -99,6 +100,15 @@ ServerEvents.commandRegistry(event => {
     }
     const root = player.server.persistentData
     const day = global.winterDay(player.server)
+    player.tell('§b' + campForecast(player.server))
+    const marks = root.getCompound('WhiteoutChapters')
+    for (let chapter of campChapters) {
+      if (day < chapter.day) break
+      let ids = Object.keys(chapter.goals)
+      if (ids.every(id => marks.getBoolean(id))) continue
+      player.tell('§6' + chapter.title + ' · ' + ids.map(id =>
+        (marks.getBoolean(id) ? '§a✓ ' : '§7○ ') + chapter.goals[id]).join('  '))
+    }
     if (root.contains('WhiteoutFinal')) {
       player.tell('§6Последняя вахта пройдена · день ' + root.getInt('WhiteoutFinal'))
       return 1
@@ -106,7 +116,7 @@ ServerEvents.commandRegistry(event => {
     if (day >= 23) {
       let tasks = root.getCompound('WhiteoutSupplies')
       player.tell('§bВахта · ' + Object.keys(winterSupplies).map(id =>
-        (tasks.getBoolean(id) ? '§a✓ ' : '§7· ') + winterSupplies[id]).join('  '))
+        (tasks.getBoolean(id) ? '§a✓ ' : '§7○ ') + winterSupplies[id]).join('  '))
       if (suppliesReady(root)) player.tell('§6С 30-го дня · белая мгла в тёплом доме · ' + root.getInt('WhiteoutFinalHold') + '/90 с')
     }
     if (root.contains('WhiteoutWintered')) {

@@ -1,0 +1,6 @@
+{
+  "parent": "kubejs:block/stove_russian",
+  "textures": {
+    "front": "kubejs:block/stove_russian_cold"
+  }
+}

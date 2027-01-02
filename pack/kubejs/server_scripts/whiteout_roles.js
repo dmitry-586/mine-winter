@@ -30,7 +30,7 @@ function migrateWinterSkills(player, role) {
   const common = ['axe','camp','drink','aid','rest','fish','game','bag','cache','heater']
   const trade = {
     'whiteout:forester': ['bow','rod','tree','hunt'], 'whiteout:keeper': ['tools','heat','iron','stove'],
-    'whiteout:porter': ['shield','sled','guard','cargo'], 'whiteout:ascetic': ['tea','bandage','soup','pot']
+    'whiteout:porter': ['shield','sled','guard','cargo'], 'whiteout:engineer': ['tools','cache','heater','cargo'], 'whiteout:ascetic': ['tea','bandage','soup','pot']
   }
   const work = trade[role].filter(id => old.getBoolean(id)).length
   const n = common.filter(id => old.getBoolean(id)).length + work
@@ -96,7 +96,7 @@ function syncRole(player) {
   if (!data.getBoolean('WhiteoutRoleHint')) {
     data.putBoolean('WhiteoutRoleHint', true)
     player.server.scheduleInTicks(30, () => {
-      player.tell('§b/role §7— навыки · /camp — дом · /guide — дневник')
+      player.tell('§b/role §7— навыки · /progress — вехи · /camp — дом · /guide — дневник')
       if (global.winterDay(player.server) === 1) player.tell('§eПервые 3 палки · Shift + ПКМ пустой рукой по живому стволу')
     })
   }
@@ -124,29 +124,165 @@ PlayerEvents.tick(event => {
   if (!event.player.data.whiteoutRole && event.player.age % 10 === 0) syncRole(event.player)
 })
 
-global.winterXP = (player, key, amount, cooldown) => {
-  if (!player || player.level.isClientSide() || player.isCreative() || player.isSpectator() || !player.isAlive()) return
-  const skill = global.winterRoles[player.data.whiteoutRole]
+const winterDailyLimit = 50
+const winterRoutines = {
+  forester: 'Рубка живых деревьев +2, охота и разделка +5, рыбалка +3, 500 м на лыжах +3, добыча с вожаком +8.',
+  porter: 'Блок щитом +2, убийство зомби в ближнем бою +4, 500 м с грузом на санях +4. Удар щитом +4, таран, бросок и прикрытие +6.',
+  keeper: 'Топка +3 в день, урожай с тёплой грядки +4, готовка и обжиг кирпича +2, горячее блюдо +3.',
+  engineer: 'Сборка +5, ремонт от 10% прочности +4, обход линии +8. Доставленный сигнал +3 напрямую или +8 через маяки.'
+}
+
+// Вложенный тег нужен и для счётчиков составных вех. Изменяем именно
+// объект в сохранении, даже если у игрока ещё не было ни одного события.
+global.winterProgress = player => {
   const data = player.persistentData
-  if (!skill || data.getInt('WhiteoutXP') >= 1000) return
-  const now = player.server.overworld().time
-  if (cooldown > 0) {
-    let until = 'WhiteoutPractice_' + key
-    if (data.getLong(until) > now) return
-    data.putLong(until, now + cooldown)
-  }
+  if (!data.contains('WhiteoutProgress')) data.put('WhiteoutProgress', data.getCompound('WhiteoutProgress'))
+  return data.getCompound('WhiteoutProgress')
+}
+
+function winterCanEarn(p) {
+  return p && !p.level.isClientSide() && p.isAlive() && !p.isCreative() && !p.isSpectator() &&
+    !!global.winterRoles[p.data.whiteoutRole]
+}
+
+function winterAward(player, amount) {
+  const data = player.persistentData
   const prev = data.getInt('WhiteoutXP')
   const xp = Math.min(1000, prev + amount)
+  if (xp <= prev) return 0
   data.putInt('WhiteoutXP', xp)
   player.data.whiteoutXP = xp
   const rank = Number(player.data.whiteoutRank)
+  const skill = global.winterRoles[player.data.whiteoutRole]
   if (rank < 10 && prev < winterCosts[rank] && xp >= winterCosts[rank]) {
     syncRole(player)
-    player.tell('§6' + skill.name + ' · ' + winterRanks[rank] + '  §b/role §f' +
-      (Number(player.data.whiteoutRank) === rank ? '· выбери навык' : '· открыт новый навык'))
-  }
+    let current = Number(player.data.whiteoutRank)
+    if (current > rank) player.tell('§6' + skill.name + ' · ' + winterRanks[current - 1] + ' §7· новый уровень')
+    if (current < 10 && xp >= winterCosts[current]) player.tell(Text.of('§eВыбери талант · /role').clickRunCommand('/role'))
+  } else sendRole(player, false)
   player.setStatusMessage('§a+' + (xp - prev) + '  §f' + skill.name + ' · ' + xp + ' опыта')
+  return xp - prev
 }
+
+function winterSpent(progress, day) {
+  return progress.getInt('Day') === day ? progress.getInt('Spent') : 0
+}
+
+global.winterXP = (player, key, amount, cooldown) => {
+  if (!winterCanEarn(player) || player.persistentData.getInt('WhiteoutXP') >= 1000) return 0
+  const progress = global.winterProgress(player)
+  const day = global.winterDay(player.server)
+  const spent = winterSpent(progress, day)
+  if (spent >= winterDailyLimit) return 0
+  const now = player.server.overworld().time
+  if (cooldown > 0 && progress.getLong('Until_' + key) > now) return 0
+  const gained = winterAward(player, Math.min(amount, winterDailyLimit - spent))
+  if (!gained) return 0
+  progress.putInt('Day', day)
+  progress.putInt('Spent', spent + gained)
+  if (cooldown > 0) progress.putLong('Until_' + key, now + cooldown)
+  if (spent + gained === winterDailyLimit)
+    player.tell(Text.of('§7Практика за сегодня 50/50. Вехи по-прежнему дают опыт · §b/progress').clickRunCommand('/progress'))
+  return gained
+}
+
+function winterMilestones(id) {
+  if (id === 'forester') return foresterMilestones()
+  if (id === 'porter') return porterMilestones()
+  if (id === 'keeper') return keeperMilestones()
+  if (id === 'engineer') return engineerMilestones()
+  return []
+}
+
+global.winterMilestone = (player, role, id) => {
+  if (!winterCanEarn(player) || player.data.whiteoutRole !== 'whiteout:' + role) return false
+  const progress = global.winterProgress(player)
+  const key = 'Done_' + id
+  if (progress.getBoolean(key)) return false
+  const row = winterMilestones(role).find(entry => entry[0] === id)
+  if (!row) return false
+  progress.putBoolean(key, true)
+  const gain = winterAward(player, row[3])
+  player.tell(Text.of('§6Веха · ' + row[1] + (gain ? ' §a+' + gain + ' опыта' : '') + ' §b/progress').clickRunCommand('/progress'))
+  return true
+}
+
+function winterCounter(p, data, id) {
+  switch (id) {
+    case 'front': return data.getInt('PorterMelee') + '/3'
+    case 'bulwark': return data.getInt('PorterShield') + '/10'
+    case 'disc': return data.getInt('PorterThrows') + '/8'
+    case 'convoy': return Math.floor(data.getDouble('PorterMeters')) + '/1000 м'
+    case 'skiPack': return Math.floor(data.getDouble('PackMetres')) + '/1000 м'
+    case 'watch': {
+      let time = p.level.getDayTime()
+      if (time % 24000 < 13000 || time % 24000 >= 23000) return 'Жди ночи'
+      if (data.getLong('PorterNight') !== Math.floor(time / 24000)) return 'Началась новая вахта'
+      return 'Убито ' + data.getInt('PorterKills') + '/6 · отбито ' + data.getInt('PorterBlocks') + '/4'
+    }
+    case 'gameHook':
+      return (data.getBoolean('kubejs:deer_carcass') ? '§a' : '§7') + 'Олень' +
+        (data.getBoolean('kubejs:boar_carcass') ? ' §a' : ' §7') + 'Кабан'
+    case 'garden':
+    case 'kitchen': return data.getCompound('Keeper_' + id).size() + '/3'
+    case 'outpost': return data.contains('KeeperHome') ? 'Первая печь · X ' + data.getInt('KeeperX') + ' Z ' + data.getInt('KeeperZ') : 'Сначала прогрей первый дом'
+    case 'stoveWatch': return (p.level.time - data.getLong('KeeperWatchLast') <= 20 ?
+      Math.floor((data.getLong('KeeperWatchLast') - data.getLong('KeeperWatchStart')) / 20) : 0) + '/60 с'
+    case 'survey': return data.contains('WhiteoutSurvey') ? 'Первый маяк · ' + data.getString('WhiteoutSurvey') : 'Первый маяк ещё не отмечен'
+    default: return ''
+  }
+}
+
+ServerEvents.commandRegistry(event => {
+  const cmd = event.commands
+  const root = cmd.literal('progress')
+  function show(ctx, index) {
+    const p = ctx.source.getPlayerOrException()
+    const skill = global.winterRoles[p.data.whiteoutRole]
+    if (!skill) {
+      p.tell('§eСначала выбери профессию.')
+      return 0
+    }
+    const role = String(p.data.whiteoutRole).split(':')[1]
+    const rows = winterMilestones(role)
+    const progress = global.winterProgress(p)
+    const day = global.winterDay(p.server)
+    const rank = Number(p.data.whiteoutRank)
+    const xp = Number(p.data.whiteoutXP)
+    const line = Text.of('§6' + skill.name + ' · ' + winterRanks[rank - 1] + ' §f' + xp + '/1000  ')
+    line.append(Text.of('§b[' + (rank < 10 && xp >= winterCosts[rank] ? 'Выбрать талант' : 'Навыки') + ']').clickRunCommand('/role'))
+    if (index >= 0 && rows[index]) {
+      let row = rows[index]
+      let done = progress.getBoolean('Done_' + row[0])
+      line.append(Text.of('\n§e' + row[1] + (done ? ' §a· выполнено' : ' §6· +' + row[3]) + '\n§f' + row[2]))
+      let counter = done ? '' : winterCounter(p, progress, row[0])
+      if (counter) line.append(Text.of('\n§b' + counter))
+      line.append(Text.of('\n§b[Все вехи]').clickRunCommand('/progress'))
+    } else {
+      line.append(Text.of('\n§7День ' + day + ' · практика ' + winterSpent(progress, day) + '/' + winterDailyLimit +
+        '  §b[За что дают опыт?]').clickRunCommand('/progress daily'))
+      line.append(Text.of('\n§7Вехи вне лимита · нажми на название'))
+      rows.forEach((row, i) => {
+        let done = progress.getBoolean('Done_' + row[0])
+        line.append(Text.of('\n' + (done ? '§a✓ ' : '§f' + (i + 1) + '. ') + row[1] +
+          (done ? '' : ' §6+' + row[3])).clickRunCommand('/progress ' + (i + 1)))
+      })
+    }
+    p.tell(line)
+    return 1
+  }
+  root.executes(ctx => show(ctx, -1))
+  root.then(cmd.literal('daily').executes(ctx => {
+    const p = ctx.source.getPlayerOrException()
+    const role = String(p.data.whiteoutRole).split(':')[1]
+    if (!winterRoutines[role]) return show(ctx, -1)
+    p.tell(Text.of('§6Практика · до 50 опыта за сутки зимовки\n§f' + winterRoutines[role] +
+      '\n§7Первые топор, костёр и перевязочный материал дают по 10 в пределах лимита. У повторов есть перерыв.\n§b[Все вехи]').clickRunCommand('/progress'))
+    return 1
+  }))
+  ;[1,2,3,4,5,6].forEach(n => root.then(cmd.literal(String(n)).executes(ctx => show(ctx, n - 1))))
+  event.register(root)
+})
 
 const firstSkills = ['axe','camp','drink','aid','rest','fish','game','bag','cache','heater','shield',
   'sled','cargo','rod','bow','tree','pot','heat','stove','guard','soup','tea','tools']
@@ -162,13 +298,13 @@ global.winterGoal = (player, id) => {
     data.put('WhiteoutSkills', done)
     if (id === 'axe') player.tell('§eТопор рядом с бревном — 6 палок, над ним — 2 доски.')
     if (id === 'camp') player.tell('§eПоставь костёр, добавь бревно правой кнопкой и зажги розжигом.')
-    global.winterXP(player, id, 10, 0)
-    return
+    if (['axe', 'camp', 'aid'].includes(id)) global.winterXP(player, id, 10, 0)
   }
-  if (role === 'whiteout:forester' && (id === 'tree' || id === 'game')) global.winterXP(player, id, 6, 120)
-  if (role === 'whiteout:forester' && id === 'fish') global.winterXP(player, 'foresterFish', 6, 100)
-  if (role === 'whiteout:porter' && id === 'guard') global.winterXP(player, id, 6, 60)
-  if (role === 'whiteout:keeper' && id === 'soup') global.winterXP(player, id, 6, 600)
+  if (role === 'whiteout:forester' && id === 'tree') global.winterXP(player, id, 2, 120)
+  if (role === 'whiteout:forester' && id === 'game') global.winterXP(player, id, 5, 120)
+  if (role === 'whiteout:forester' && id === 'fish') global.winterXP(player, 'foresterFish', 3, 100)
+  if (role === 'whiteout:porter' && id === 'guard') global.winterXP(player, id, 4, 60)
+  if (role === 'whiteout:keeper' && id === 'soup') global.winterXP(player, id, 3, 600)
 }
 
 const winterCrafts = {
@@ -194,7 +330,7 @@ BlockEvents.broken(event => {
 })
 EntityEvents.death('minecraft:zombie', event => {
   const player = event.source.actual
-  if (player && player.isPlayer()) global.winterGoal(player, 'guard')
+  if (player && player.isPlayer() && event.source.immediate === player) global.winterGoal(player, 'guard')
 })
 
 ServerEvents.commandRegistry(event => {
@@ -237,7 +373,7 @@ ServerEvents.commandRegistry(event => {
   const testSlots = Java.loadClass('nuparu.tinyinv.world.inventory.SlotUtils')
   const RoleTestTag = Java.loadClass('net.minecraft.nbt.CompoundTag')
   const backup = 'WhiteoutRoleBackup'
-  const fields = ['WhiteoutProfession', 'WhiteoutXP', 'WhiteoutGearDay', 'WhiteoutLegacySlots']
+  const fields = ['WhiteoutProfession', 'WhiteoutXP', 'WhiteoutGearDay', 'WhiteoutLegacySlots', 'WhiteoutProgress', 'WhiteoutSkills']
     .concat(winterForks.map(n => 'WhiteoutPick' + n))
 
   function panel(p) {
@@ -292,6 +428,10 @@ ServerEvents.commandRegistry(event => {
     if (role === 'level') role = d.whiteoutRole
     const target = restore ? original : new RoleTestTag()
     if (!restore) {
+      if (data.contains(backup) && role === d.whiteoutRole) {
+        target.put('WhiteoutProgress', data.getCompound('WhiteoutProgress'))
+        target.put('WhiteoutSkills', data.getCompound('WhiteoutSkills'))
+      }
       target.putString('WhiteoutProfession', role)
       target.putInt('WhiteoutXP', winterCosts[rank - 1])
       let side = mode === 'right' ? 2 : 1

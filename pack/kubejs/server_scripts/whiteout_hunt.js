@@ -41,6 +41,15 @@ ServerEvents.recipes(event => {
   butcher('kubejs:duck_carcass', 'naturalist:duck', 1, 1)
 })
 
+// Вожак по свистку наносит playerAttack от имени хозяина.
+const forestStrike = Java.loadClass('net.minecraft.world.damagesource.DamageTypes').PLAYER_ATTACK
+EntityEvents.death(event => {
+  let mob = event.entity
+  if (!global.winterGame.includes(mob.type) || mob.isBaby() || !event.source.is(forestStrike)) return
+  let p = event.source.actual
+  if (p && p.isPlayer()) global.winterMilestone(p, 'forester', 'closeHunt')
+})
+
 const hangingGame = {
   'kubejs:deer_hanging': 'kubejs:deer_carcass',
   'kubejs:boar_hanging': 'kubejs:boar_carcass'
@@ -90,7 +99,14 @@ BlockEvents.rightClicked(event => {
     player.give(Item.of(forestCuts[carcass][0], expert ? 4 : 2))
     player.give(Item.of('minecraft:bone'))
     if (expert) player.give(Item.of(player.offHandItem.id === 'minecraft:bowl' ? 'naturalist:fat' : 'minecraft:leather'))
-    if (forestSkill(player, 1)) global.winterXP(player, 'fieldCut', 5, 80)
+    if (forestSkill(player, 1) && !player.isCreative()) {
+      let progress = global.winterProgress(player)
+      progress.putBoolean(carcass, true)
+      if (progress.getBoolean('kubejs:deer_carcass') && progress.getBoolean('kubejs:boar_carcass')) {
+        global.winterMilestone(player, 'forester', 'gameHook')
+      }
+      global.winterXP(player, 'fieldCut', 5, 80)
+    }
   } else player.setStatusMessage('Нужны крюк над тушей и нож')
   event.cancel()
 })

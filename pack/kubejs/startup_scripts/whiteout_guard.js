@@ -34,10 +34,11 @@ ForgeEvents.onEvent('net.minecraftforge.event.entity.living.ShieldBlockEvent', e
   const p = e.entity
   if (p.level.isClientSide() || !shieldUser(p) || p.getUseItem().id !== guardItemId || e.blockedDamage <= 0) return
   const attacker = e.damageSource.immediate
-  if (attacker && attacker.type === 'minecraft:zombie' && Number(p.data.whiteoutPick3) === 1 && p.getTicksUsingItem() <= 10) {
-    global.guardStun(attacker, 40)
+  if (attacker && attacker.type === 'minecraft:zombie') {
+    if (Number(p.data.whiteoutPick3) === 1 && p.getTicksUsingItem() <= 10) global.guardStun(attacker, 40)
+    global.porterBlock(p)
   }
-  global.winterXP(p, 'block', 5, 80)
+  global.winterXP(p, 'block', 2, 80)
 })
 
 // Сила удара сбрасывается до LivingHurtEvent. Запоминаем только
@@ -82,6 +83,7 @@ ForgeEvents.onEvent('net.minecraftforge.event.entity.living.LivingAttackEvent', 
     e.setCanceled(true)
     arrow.discard()
     p.playSound('minecraft:item.shield.block', 0.8, 1)
+    if (p !== victim) global.winterMilestone(p, 'porter', 'bulwark')
     global.winterXP(p, 'cover', 6, 80)
   })
 })

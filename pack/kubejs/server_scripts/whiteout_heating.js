@@ -223,7 +223,8 @@ function stoveCoal(barrel, total) {
 const FeedPos = Java.loadClass('net.minecraft.core.BlockPos')
 BlockEvents.rightClicked('hardcore_torches:stove', event => {
   const { player, block } = event
-  if (!player.isShiftKeyDown() || !event.item.isEmpty() || player.isSpectator() || !player.mayBuild() || !block.entity) return
+  if (String(event.hand) !== 'MAIN_HAND' || !player.isShiftKeyDown() || !event.item.isEmpty() ||
+      player.isSpectator() || !player.mayBuild() || !block.entity) return
   if (String(player.level.dimension) !== 'minecraft:overworld') return
   const root = player.server.persistentData
   const feeds = root.getCompound('WhiteoutStoves')

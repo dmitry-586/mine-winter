@@ -198,7 +198,7 @@ jobs:
               if ((Get-FileHash $installed).Hash -ne (Get-FileHash $_).Hash) { throw "Missing or damaged asset $installed" }
             }
             $roles = Get-ChildItem "$game\kubejs\data\whiteout\classes\*.json" | Sort-Object Name
-            if (($roles.BaseName -join ',') -ne 'forester,keeper,porter') { throw 'Unexpected role list' }
+            if (($roles.BaseName -join ',') -ne 'engineer,forester,keeper,porter') { throw 'Unexpected role list' }
             $guns = [IO.Compression.ZipFile]::OpenRead("$game\tacz\whiteout-springfield.zip")
             try {
               $index = $guns.Entries.FullName | Where-Object { $_ -like 'data/tacz/index/*.json' } | Sort-Object
@@ -382,7 +382,7 @@ jobs:
               (Test-Path "$game\mods\notenoughanimations-forge-1.12.4-mc1.20.1.jar") -or
               $entries -notcontains 'whiteout/slots/RoleSkinMixin.class' -or
               $entries -notcontains 'whiteout/slots/RifleIconMixin.class') { throw 'Role rendering missing' }
-          foreach ($role in 'forester','keeper','porter') {
+          foreach ($role in 'engineer','forester','keeper','porter') {
             $textures = "$game\kubejs\assets\kubejs\textures\role"
             if (!(Test-Path "$textures\$role.png") -or !(Test-Path "$textures\badge_$role.png")) { throw "Missing $role textures" }
           }

@@ -16,6 +16,21 @@ function keeper(player) {
   return player.data.whiteoutRole === 'whiteout:keeper' && player.data.whiteoutRank >= 1
 }
 
+function keeperMilestones() {
+  return [
+    ['home', 'Обжитой дом', 'Прогрей закрытую комнату печью с заслонкой до +12 °C запаса по /camp.', 100],
+    ['kitchen', 'Рыбный обед', 'Забери из печи костный бульон, ягодный настой и жареную треску, лосося или филе.', 110],
+    ['garden', 'Урожай под снегом', 'Собери 3 вида зрелых культур под стеклом с обогревом.', 120],
+    ['hob', 'Русская печь', 'С V уровня пристрой плиту к кирпичной печи печным ключом.', 120],
+    ['outpost', 'Второй дом', 'Прогрей ещё одну закрытую комнату до +12 °C. Между печами с заслонкой нужно от 32 м по горизонтали.', 130],
+    ['stoveWatch', 'Вахта у огня', 'В метель или WHITEOUT продержи минуту +16 °C запаса в одной закрытой комнате у горящей печи.', 140]
+  ]
+}
+
+function keeperSurvival(player) {
+  return keeper(player) && player.isAlive() && !player.isCreative() && !player.isSpectator() && player.mayBuild()
+}
+
 function stoveChoice(player, rank, side) {
   return player.data.whiteoutRank >= rank && Number(player.data['whiteoutPick' + rank]) === side
 }
@@ -111,6 +126,7 @@ function improveStove(player, block, data, tier) {
     data.putInt('HobSide', sign)
     stoveHob(block, data, false)
     stampStove(block, 3)
+    if (keeperSurvival(player)) global.winterMilestone(player, 'keeper', 'hob')
     return 'Русская печь · готовь отдельно на соседней плите'
   }
   const hob = stoveHob(block, data, tier === 4)
@@ -134,13 +150,7 @@ function improveStove(player, block, data, tier) {
 function turnStove(player, block, data) {
   const tier = data.getInt('StoveTier')
   trackHeater(player, block, 'stove')
-  if (!tier) {
-    stampStove(block, 1)
-    if (!player.isCreative() && !player.persistentData.getBoolean('WhiteoutFirstStove')) {
-      player.persistentData.putBoolean('WhiteoutFirstStove', true)
-      global.winterXP(player, 'keeperFirst', 10, 0)
-    }
-  }
+  if (!tier) stampStove(block, 1)
   if (stoveChoice(player, 3, 2)) data.putBoolean('Beds', true)
   if (stoveChoice(player, 6, 1)) data.putBoolean('Floor', true)
   if (player.isShiftKeyDown() && tier) {
@@ -320,7 +330,7 @@ function masonryRoom(block) {
   if (!room.tracked() || room.overflowed() || !room.enclosed() || room.openingCount() > 0) return null
   const key = roomBounds(room)
   if (!stoveRooms.has(key)) {
-    stoveRooms.set(key, { key: key, score: 0, floor: 0, duct: 0, hot: false })
+    stoveRooms.set(key, { key: key, score: 0, floor: 0, duct: 0 })
   }
   return stoveRooms.get(key)
 }
@@ -388,7 +398,6 @@ function stovePipe(block) {
       let room = masonryRoom(tip)
       if (room) {
         room.duct = Math.max(room.duct, 30)
-        room.hot = true
         stoveVents.set(room.key, true)
       }
       return
@@ -434,8 +443,8 @@ function masonryFire(block, phase) {
     let power = !heating ? 0 : mode === 4 ? 1.6 : mode === 1 ? 0.8 : 1
     if (!heating && stored) power = 0.8
     room.score += 0.82 * (power * (shield ? 0.8 : 1) - (lit ? 1 : 0))
+    if (heating && !room.stove) room.stove = block.pos
     room.fire = room.fire || warm
-    room.hot = room.hot || warm
   }
   if (warm) {
     const count = heatStrip(block, data, room)
@@ -449,18 +458,23 @@ const pipeReserves = new Map()
 function storeDuct(block, type) {
   const vent = block.up
   const room = masonryRoom(vent)
-  if (!room || room.ductSeen) return
-  room.ductSeen = true
-  const previous = pipeReserves.get(room.key)
-  const supplied = stoveVents.has(room.key) || global.ductHeat(block.level, vent.pos) > 0
-  let seconds = previous ? previous.seconds : 0
-  if (supplied) seconds = Math.min(120, seconds + 5)
-  else if (previous) seconds = Math.max(0, seconds - (block.level.time - previous.time) / 20)
-  if (seconds <= 0) return
-  pipeReserves.set(room.key, { seconds: seconds, time: block.level.time })
-  if (supplied) return
-  if (type === 'room') room.duct = 18
-  else heatBed(vent, 2)
+  if (!room) return
+  // Заряд общий для помещения. Каждая отмеченная грядка получает тепло
+  // и при работающей трубе, и пока остывает запас после её отключения.
+  if (!room.ductSeen) {
+    room.ductSeen = true
+    let previous = pipeReserves.get(room.key)
+    let supplied = stoveVents.has(room.key) || global.ductHeat(block.level, vent.pos) > 0
+    let seconds = previous ? previous.seconds : 0
+    if (supplied) seconds = Math.min(120, seconds + 5)
+    else if (previous) seconds = Math.max(0, seconds - (block.level.time - previous.time) / 20)
+    if (seconds > 0) pipeReserves.set(room.key, { seconds: seconds, time: block.level.time, supplied: supplied })
+    else pipeReserves.delete(room.key)
+  }
+  const reserve = pipeReserves.get(room.key)
+  if (!reserve) return
+  if (type === 'soil') heatBed(vent, 2)
+  else if (!reserve.supplied) room.duct = 18
 }
 
 LevelEvents.tick('minecraft:overworld', event => {
@@ -522,9 +536,20 @@ function readyCrop(block) {
   return stoveCrops[block.id] && Number(block.properties.get('age')) === stoveCrops[block.id][0]
 }
 
+function keeperCollect(player, milestone, id) {
+  const data = global.winterProgress(player)
+  const key = 'Keeper_' + milestone
+  const items = data.getCompound(key)
+  if (items.contains(id)) return
+  items.putBoolean(id, true)
+  data.put(key, items)
+  if (items.size() === 3) global.winterMilestone(player, 'keeper', milestone)
+}
+
 BlockEvents.rightClicked(event => {
   const { player, block } = event
   if (!stoveCrops[block.id] || !stoveKey(event) || !stoveChoice(player, 9, 2)) return
+  const earn = keeperSurvival(player)
   const forward = stoveSides[String(player.facing)]
   let count = 0
   for (let i = 0; i < 8; i++) {
@@ -537,42 +562,73 @@ BlockEvents.rightClicked(event => {
     if (!seed) continue
     seed.shrink(1)
     crop.set(crop.id, { age: '0' })
+    if (earn) keeperCollect(player, 'garden', crop.id)
     drops.forEach(stack => {
       if (!stack.isEmpty() && !player.inventory.add(stack)) crop.popItem(stack)
     })
     count++
   }
-  if (count) global.winterXP(player, 'keeperCrop', 10, 300)
+  if (count && earn) global.winterXP(player, 'keeperCrop', 4, 0)
   player.setStatusMessage(count ? 'Собрано и посажено · ' + count : 'Нужны зрелые грядки под стеклом в тепле')
   event.cancel()
 })
 
 BlockEvents.broken(event => {
-  if (keeper(event.player) && readyCrop(event.block) && global.heatedCrop(event.block)) {
-    global.winterXP(event.player, 'keeperCrop', 8, 300)
+  const { player, block } = event
+  if (keeperSurvival(player) && String(block.level.dimension) === 'minecraft:overworld' && readyCrop(block) && global.heatedCrop(block)) {
+    keeperCollect(player, 'garden', block.id)
+    global.winterXP(player, 'keeperCrop', 4, 0)
   }
 })
+
+const keeperDishes = {
+  'farmersdelight:bone_broth': 'broth',
+  'kubejs:berry_tea': 'tea',
+  'minecraft:cooked_cod': 'fish',
+  'minecraft:cooked_salmon': 'fish',
+  'aquaculture:fish_fillet_cooked': 'fish'
+}
 ItemEvents.smelted(event => {
-  if (!keeper(event.player)) return
-  if (event.item.isEdible() || event.item.id === 'kubejs:boiled_water') global.winterXP(event.player, 'keeperCook', 8, 400)
-  else if (event.item.id === 'minecraft:brick') global.winterXP(event.player, 'keeperBrick', 4, 600)
+  const { player, item } = event
+  if (!keeperSurvival(player)) return
+  if (item.isEdible() || item.id === 'kubejs:boiled_water') global.winterXP(player, 'keeperCook', 2, 400)
+  else if (item.id === 'minecraft:brick') global.winterXP(player, 'keeperBrick', 2, 600)
+
+  if (keeperDishes[item.id]) keeperCollect(player, 'kitchen', keeperDishes[item.id])
 })
 
 function keeperHeatXP(player, key, result) {
-  if (!keeper(player) || player.data.whiteoutXP >= 1000 || !result.sealed || result.stored < 12) return
+  if (!keeperSurvival(player) || !result.sealed || result.stored < 12) return
   const room = stoveRooms.get(key)
-  if (!room || !room.hot) return
-  const data = player.persistentData
-  const rooms = data.getCompound('WhiteoutWarmRooms')
-  if (!rooms.contains(key)) {
-    rooms.putBoolean(key, true)
-    data.put('WhiteoutWarmRooms', rooms)
-    global.winterXP(player, 'keeperRoom', 10, 1200)
-  }
+  if (!room || !room.stove) return
+  const data = global.winterProgress(player)
   const day = global.winterDay(player.server)
-  if (Number(data.getInt('KeeperStorm')) === Number(day) || result.stored < 16) return
-  const weather = player.server.persistentData.getCompound('WhiteoutWeather')
-  if (weather.getString('Phase') !== 'blizzard' || player.level.time - weather.getLong('Start') < 600) return
-  data.putInt('KeeperStorm', day)
-  global.winterXP(player, 'keeperStorm', 10, 0)
+  if (data.getInt('KeeperStoveDay') !== day) {
+    data.putInt('KeeperStoveDay', day)
+    global.winterXP(player, 'keeperStove', 3, 0)
+  }
+
+  // Привязка к первой топке исключает повтор за перестройку стены.
+  if (!data.contains('KeeperHome')) {
+    data.putString('KeeperHome', key)
+    data.putInt('KeeperX', room.stove.x)
+    data.putInt('KeeperZ', room.stove.z)
+    global.winterMilestone(player, 'keeper', 'home')
+  } else if (data.getString('KeeperHome') !== key) {
+    let dx = room.stove.x - data.getInt('KeeperX')
+    let dz = room.stove.z - data.getInt('KeeperZ')
+    if (dx * dx + dz * dz >= 32 * 32) global.winterMilestone(player, 'keeper', 'outpost')
+  }
+
+  if (result.stored < 16) return
+  const phase = player.server.persistentData.getCompound('WhiteoutWeather').getString('Phase')
+  if (phase !== 'blizzard' && phase !== 'whiteout') return
+  // houseHeat вызывается раз в 20 тиков. Пропуск проверки обрывает вахту.
+  const now = player.level.time
+  if (data.getString('KeeperWatchRoom') !== key || now - data.getLong('KeeperWatchLast') !== 20) {
+    data.putString('KeeperWatchRoom', key)
+    data.putLong('KeeperWatchStart', now)
+  }
+  data.putLong('KeeperWatchLast', now)
+  if (now - data.getLong('KeeperWatchStart') === 1200) global.winterMilestone(player, 'keeper', 'stoveWatch')
 }

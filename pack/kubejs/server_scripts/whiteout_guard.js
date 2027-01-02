@@ -10,6 +10,59 @@ const ShieldFx = Java.loadClass('net.minecraft.core.particles.ParticleTypes')
 const ShieldAid = Java.loadClass('ichttt.mods.firstaid.common.util.CommonUtils')
 ServerEvents.recipes(e => e.remove({ mod: 'capshield' }))
 
+function porterMilestones() {
+  return [
+    ['front', 'Передний край', 'Убей 3 зомби в ближнем бою.', 100],
+    ['bulwark', 'Живой щит', 'Отбей штурмовым щитом 10 ударов зомби или прикрой товарища от стрелы.', 110],
+    ['disc', 'Стальная дуга', 'Попади щитом в монстров 8 раз. Удары на возврате не считаются.', 120],
+    ['convoy', 'Северный обоз', 'Провези груз в санях 1000 м или вынеси нокаутированного союзника с мороза в закрытую комнату от +10 °C.', 120],
+    ['breach', 'Прорыв', 'Задень одним тараном двух зомби.', 130],
+    ['watch', 'Ночная вахта', 'За одну ночь убей 6 зомби и блокируй штурмовым щитом 4 удара зомби.', 140]
+  ]
+}
+
+function porterActive(p) {
+  return p.data.whiteoutRole === 'whiteout:porter' && p.isAlive() && !p.isCreative() && !p.isSpectator() && p.mayBuild()
+}
+
+function porterCount(p, progress, key, goal, id) {
+  let n = progress.getInt(key)
+  if (n >= goal) return
+  progress.putInt(key, n + 1)
+  if (n + 1 === goal) global.winterMilestone(p, 'porter', id)
+}
+
+function porterWatch(p, progress, key) {
+  let time = p.level.getDayTime()
+  if (time % 24000 < 13000 || time % 24000 >= 23000) return
+  let night = Math.floor(time / 24000)
+  if (progress.getLong('PorterNight') !== night) {
+    progress.putLong('PorterNight', night)
+    progress.putInt('PorterKills', 0)
+    progress.putInt('PorterBlocks', 0)
+  }
+  progress.putInt(key, progress.getInt(key) + 1)
+  if (progress.getInt('PorterKills') >= 6 && progress.getInt('PorterBlocks') >= 4) {
+    global.winterMilestone(p, 'porter', 'watch')
+  }
+}
+
+const PorterDamage = Java.loadClass('net.minecraft.world.damagesource.DamageTypes')
+EntityEvents.death('minecraft:zombie', e => {
+  let p = e.source.actual
+  if (!p || !p.isPlayer() || !porterActive(p)) return
+  let progress = global.winterProgress(p)
+  if (e.source.is(PorterDamage.PLAYER_ATTACK)) porterCount(p, progress, 'PorterMelee', 3, 'front')
+  porterWatch(p, progress, 'PorterKills')
+})
+
+global.porterBlock = p => {
+  if (!porterActive(p)) return
+  let progress = global.winterProgress(p)
+  porterCount(p, progress, 'PorterShield', 10, 'bulwark')
+  porterWatch(p, progress, 'PorterBlocks')
+}
+
 function guardReady(p, key) {
   const wait = p.persistentData.getLong(key) - p.level.time
   if (wait > 0) p.setStatusMessage('Ещё ' + Math.ceil(wait / 20) + ' с')
@@ -104,6 +157,7 @@ function guardRam(p, ram) {
       if (mob.type !== 'minecraft:zombie' || ram.hits[mob.id]) return
       ram.hits[mob.id] = true
       mob.knockback(1.45, p.x - mob.x, p.z - mob.z)
+      if (porterActive(p) && Object.keys(ram.hits).length === 2) global.winterMilestone(p, 'porter', 'breach')
       global.winterXP(p, 'ram', 6, 240)
     })
   }
@@ -136,7 +190,10 @@ function guardFlight(p, f) {
     return
   }
   if (!s.winterHit && !s.getBounceCount()) return
-  if (s.winterHit) global.winterXP(p, 'throw', 6, 80)
+  if (s.winterHit) {
+    if (porterActive(p)) porterCount(p, global.winterProgress(p), 'PorterThrows', 8, 'disc')
+    global.winterXP(p, 'throw', 6, 80)
+  }
   if (f.mode === 'circle' && s.getBounceCount() && !s.winterHit) {
     f.orbit = p.level.time
     f.center = s.position()
@@ -165,6 +222,36 @@ function guardFlight(p, f) {
   s.recall()
 }
 
+function guardLoaded(sled) {
+  if (sled.persistentData.getCompound('WhiteoutCargo').getList('Items', 10).size()) return true
+  if (sled.hasChest()) {
+    for (let rider of sled.passengers) {
+      if (sled.isChestEntity(rider)) return !rider.isEmpty()
+    }
+  }
+  return false
+}
+
+function guardHaul(p, sled) {
+  let last = p.data.guardTrip
+  if (!porterActive(p) || !guardLoaded(sled)) {
+    p.data.guardTrip = false
+    return
+  }
+  p.data.guardTrip = { sled: sled, x: sled.x, z: sled.z, tick: p.age }
+  if (!last || last.sled !== sled || p.age - last.tick !== 5) return
+  let dx = sled.x - last.x
+  let dz = sled.z - last.z
+  let distance = Math.sqrt(dx * dx + dz * dz)
+  if (distance <= 0 || distance > 16) return
+  let progress = global.winterProgress(p)
+  let before = progress.getDouble('PorterMeters')
+  let after = before + distance
+  progress.putDouble('PorterMeters', after)
+  if (Math.floor(before / 500) !== Math.floor(after / 500)) global.winterXP(p, 'sledDistance', 4, 0)
+  if (before < 1000 && after >= 1000) global.winterMilestone(p, 'porter', 'convoy')
+}
+
 PlayerEvents.tick(e => {
   const p = e.player
   const d = p.data
@@ -174,21 +261,16 @@ PlayerEvents.tick(e => {
   if (charge && (!eligible || !p.isAlive() || p.isSpectator() || charge.stack !== p.getItemInHand(charge.hand) || p.isUsingItem())) {
     guardWindup(p, false)
   }
-  if (!eligible) return
-  if (d.guardPassenger) guardCarry(p, d.guardPassenger)
   const sled = p.vehicle
   const driving = sled && sled.type === 'snowyspirit:sled' && sled.controllingPassenger === p
+  if (!driving || d.whiteoutRole !== 'whiteout:porter') {
+    if (d.guardTrip) d.guardTrip = false
+  } else if (p.age % 5 === 0) guardHaul(p, sled)
+  if (!eligible) return
+  if (d.guardPassenger) guardCarry(p, d.guardPassenger)
   if (driving && Number(d.whiteoutPick10) === 2 && p.offHandItem.id === 'firstaid:bandage' && !p.isUsingItem()) {
     sledAid(p, sled)
   } else if (d.guardAid) d.guardAid = false
-  if (driving && p.age % 20 === 0 && (sled.hasChest() || sled.persistentData.contains('WhiteoutCargo') ||
-      sled.passengers.size() > 1)) {
-    if (!d.guardTrip || d.guardTrip.sled !== sled) d.guardTrip = { sled: sled, start: sled.position() }
-    if (d.guardTrip.start.distanceToSqr(sled.position()) >= 1024) {
-      global.winterXP(p, 'freight', 8, 400)
-      d.guardTrip = false
-    }
-  } else if (!driving && d.guardTrip) d.guardTrip = false
   if (d.guardFlight) guardFlight(p, d.guardFlight)
   if (d.guardRam) guardRam(p, d.guardRam)
   if (d.guardCharge && p.age % 5 === 0) p.potionEffects.add('minecraft:slowness', 7, 1, true, false)
@@ -235,24 +317,44 @@ global.guardDrop = sled => {
 
 // Переносим сам транспорт со штатным сундуком, без копирования
 // содержимого, снятия блокировки или предмета в закрытых ячейках.
+const guardTemp = Java.loadClass('com.momosoftworks.coldsweat.api.util.Temperature')
+const guardWorld = Java.loadClass('com.momosoftworks.coldsweat.api.util.Temperature$Trait').WORLD
+const GuardPassengers = Java.loadClass('net.minecraft.network.protocol.game.ClientboundSetPassengersPacket')
 global.guardLift = (p, target) => {
   if (target.isPassenger() || p.isVehicle() || !target.isAlive() || !p.hasLineOfSight(target)) return false
   if (target.isPlayer()) {
     if (!ShieldAid.getDamageModel(target).canBeRescued()) return false
   } else if (target.controllingPassenger || target.hasPuller()) return false
   if (!target.startRiding(p, true)) return false
+  // Остальным наблюдателям это отправляет трекер сущностей. Сам носильщик
+  // не следит за собственной сущностью и иначе видит сани на прежнем месте.
+  p.connection.send(new GuardPassengers(p))
   p.data.guardPassenger = target
+  p.data.guardEvacuation = target.isPlayer() && porterActive(p) && guardTemp.get(p, guardWorld) < 0
   p.setStatusMessage('Shift — опустить на землю')
   return true
 }
+
+// Предмет с земли заполняет свободную руку и может уронить раненого.
+ItemEvents.canPickUp(event => {
+  const passenger = event.player.data.guardPassenger
+  if (passenger && passenger.isPlayer()) event.cancel()
+})
 
 function guardCarry(p, target) {
   const busy = target.isPlayer() ? !p.mainHandItem.isEmpty() : p.mainHandItem.id !== 'minecraft:stick'
   if (target.vehicle !== p || p.isShiftKeyDown() || busy || !p.offHandItem.isEmpty() ||
       !p.isAlive() || !target.isAlive() || (target.isPlayer() && !ShieldAid.getDamageModel(target).canBeRescued())) {
     if (target.vehicle === p) target.stopRiding()
+    p.connection.send(new GuardPassengers(p))
     p.data.guardPassenger = false
+    p.data.guardEvacuation = false
     return
+  }
+  if (p.data.guardEvacuation && p.age % 10 === 0 && p.data.shelter && p.data.shelter.sealed &&
+      guardTemp.get(p, guardWorld) * 25 >= 10) {
+    global.winterMilestone(p, 'porter', 'convoy')
+    p.data.guardEvacuation = false
   }
   p.setSprinting(false)
   if (p.age % 5 === 0) p.potionEffects.add('minecraft:slowness', 7, 1, true, false)

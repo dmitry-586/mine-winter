@@ -25,3 +25,10 @@ ItemEvents.tooltip(event => {
     'ПКМ по флагу — общая метка. Для расширения добавляй пустые карты.'
   ])
 })
+
+ItemEvents.tooltip(event => {
+  event.add('walkietalkies:walkie_talkie', '/relay · сигналы на своей частоте через путевые маяки')
+  event.add('map_atlases:atlas', '/route · общие маяки, расстояние и направление')
+  event.add('kubejs:engineer_beacon', 'ПКМ ключом · включить. Сверху можно поставить флаг для атласа.')
+  event.add('kubejs:engineer_bench', 'ПКМ монтажным ключом · выбрать изделие в чате')
+})

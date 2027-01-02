@@ -47,7 +47,7 @@ function registerWinterMenu() {
   // Одинаковая геометрия для мыши и рисования, в единицах GUI Minecraft.
   const texture = Java.loadClass('net.minecraft.resources.ResourceLocation')
   const badges = roleIds.map(id => new texture('kubejs', 'textures/role/badge_' + id.split(':')[1] + '.png'))
-  const colors = [0x9de6bb, 0xffaa97, 0xffd18c]
+  const colors = [0x9de6bb, 0xffaa97, 0xffd18c, 0x84dcff]
   const access = Java.loadClass('net.minecraft.client.gui.screens.inventory.BookViewScreen$BookAccess')
   const book = Java.loadClass('net.minecraft.client.gui.screens.inventory.BookViewScreen')
   let level = 0, side = 0, confirm = '', journal = null
@@ -83,20 +83,20 @@ function registerWinterMenu() {
   function dimensions(screen) {
     const w = Math.min(440, screen.width - 8)
     return {x:Math.floor((screen.width-w)/2), y:Math.floor((screen.height-222)/2), w:w,
-      tab:Math.floor((w-10)/3), step:Math.floor((w-10)/10), half:Math.floor((w-14)/2)}
+      tab:Math.floor((w-10)/roles.length), step:Math.floor((w-10)/10), half:Math.floor((w-14)/2)}
   }
   function hit(d,x,y) {
     x -= d.x + 6
     y -= d.y
     if (x < 0 || x >= d.w-12) return -1
-    if (y >= 5 && y < 32 && x < 3*d.tab && x%d.tab < d.tab-2) return Math.floor(x/d.tab)
+    if (y >= 5 && y < 32 && x < roles.length*d.tab && x%d.tab < d.tab-2) return Math.floor(x/d.tab)
     const start = Math.floor((d.w-10-d.step*10)/2)
     if (y >= 51 && y < 70 && x >= start && x < start+d.step*10 && (x-start)%d.step < d.step-2)
-      return 3 + Math.floor((x-start)/d.step)
+      return roles.length + Math.floor((x-start)/d.step)
     if (x === d.half || x === d.half+1) return -1
     const right = x > d.half ? 1 : 0
-    if (y >= 86 && y < 191 && roles[selected].tree[level].length === 2) return 13+right
-    if (y >= 196 && y < 216) return 15+right
+    if (y >= 86 && y < 191 && roles[selected].tree[level].length === 2) return roles.length+10+right
+    if (y >= 196 && y < 216) return roles.length+12+right
     return -1
   }
   function qualified(data,index) {
@@ -110,12 +110,12 @@ function registerWinterMenu() {
     if (i < 0) return
     const first = screen instanceof menu
     const data = owned()
-    if (i < 3) tab(i)
-    else if (i < 13) browse(i-3)
-    else if (i < 15) {
-      side = i-13
+    if (i < roles.length) tab(i)
+    else if (i < roles.length+10) browse(i-roles.length)
+    else if (i < roles.length+12) {
+      side = i-roles.length-10
       confirm = ''
-    } else if (i === 15) {
+    } else if (i === roles.length+12) {
       if (first) {browse(0); return}
       if (data.whiteoutRole !== roleIds[selected]) {tab(roleIds.indexOf(String(data.whiteoutRole))); return}
       if (data.whiteoutRank < roles[selected].unlock) return
@@ -144,10 +144,10 @@ function registerWinterMenu() {
     if (k === 256 && e.screen === journal && !confirm) return
     e.setCanceled(true)
     if (k === 256) confirm = ''
-    if (k >= 49 && k <= 51) tab(k-49)
+    if (k >= 49 && k < 49 + roles.length) tab(k-49)
     if (k === 264 || k === 265) browse((level + (k === 264 ? 1 : 9)) % 10)
-    if ((k === 262 || k === 263) && roles[selected].tree[level].length === 2) click(e.screen,k === 262 ? 14 : 13)
-    if (k === 257 || k === 335) click(e.screen,16)
+    if ((k === 262 || k === 263) && roles[selected].tree[level].length === 2) click(e.screen,roles.length + (k === 262 ? 11 : 10))
+    if (k === 257 || k === 335) click(e.screen,roles.length+13)
   })
   ForgeEvents.onEvent(screenEvent + 'Render$Pre', e => {
     if (!active(e.screen)) return
@@ -178,18 +178,19 @@ function registerWinterMenu() {
         let x = 6+i*d.tab
         fill(x,5,d.tab-2,27,i === selected ? 0xff34586b : hover === i ? 0xff294456 : 0xff1d303e)
         if (selected === i) fill(x,30,d.tab-2,2,colors[i] | 0xff000000)
-        g.blit(badges[i],x+5,10,0,0,16,16,16,16)
-        draw('§l'+v.name,x+26,9,colors[i])
-        draw(d.tab > 117 ? v.job : ['Охота','Защита','Отопление'][i],x+26,19,0xe2eff5)
+        let inset = d.tab < 84 ? 5 : 26
+        if (inset === 26) g.blit(badges[i],x+5,10,0,0,16,16,16,16)
+        draw('§l'+v.name,x+inset,9,colors[i])
+        draw(d.tab > 117 ? v.job : ['Охота','Защита','Тепло','Связь'][i],x+inset,19,0xe2eff5)
       })
       let xp = own ? data.whiteoutXP+(rank < 10 && data.whiteoutXP < global.winterCosts[rank] ? '/'+global.winterCosts[rank] : '')+' опыта' : ''
       draw(own ? 'Уровень '+rank+'   ·   '+xp : first ? 'Профессия на весь мир' : 'Обзор профессии',8,38,gold)
-      let hint = d.w < 375 ? '↑↓ уровни' : '1–3 роли   ↑↓ уровни   ←→ навык'
+      let hint = d.w < 375 ? '↑↓ уровни' : '1–4 роли   ↑↓ уровни   ←→ навык'
       draw(hint,d.w-8-font.width(hint),38,frost)
       for (let n=0;n<10;n++) {
         let x = 6+Math.floor((d.w-10-d.step*10)/2)+d.step*n
         let ready = own && n === rank && data.whiteoutXP >= global.winterCosts[n]
-        fill(x,51,d.step-2,19,n === level ? accent | 0xff000000 : hover === 3+n ? 0xff375267 : n < rank ? 0xff224438 : 0xff203647)
+        fill(x,51,d.step-2,19,n === level ? accent | 0xff000000 : hover === roles.length+n ? 0xff375267 : n < rank ? 0xff224438 : 0xff203647)
         center(String(n+1),x,56,d.step-2,n === level ? 0x11232a : ready ? gold : n < rank ? mint : 0xe2eff5)
         if (r.tree[n].length === 2) {
           let mark = n === level ? 0xff25444c : ready ? 0xffffce89 : 0xff8eabbb
@@ -206,7 +207,7 @@ function registerWinterMenu() {
         let x = 6+i*(d.half+2), w = fork ? d.half : d.w-12
         let chosen = rank > level && (!fork || Number(data['whiteoutPick'+(level+1)]) === i+1)
         let focus = fork && rank <= level && side === i
-        fill(x,86,w,105,chosen ? 0xff1e4039 : focus ? 0xff304c60 : fork && hover === i+13 ? 0xff294456 : 0xff1c303f)
+        fill(x,86,w,105,chosen ? 0xff1e4039 : focus ? 0xff304c60 : fork && hover === roles.length+10+i ? 0xff294456 : 0xff1c303f)
         if (focus || chosen) fill(x,86,w,2,(chosen ? mint : accent) | 0xff000000)
         draw('§l'+node[0],x+6,92,chosen ? mint : 0xffffff)
         if (fork) {
@@ -224,12 +225,12 @@ function registerWinterMenu() {
         }
       })
       let gear = own && rank >= r.unlock
-      fill(6,196,d.half,20,hover === 15 ? 0xff375267 : 0xff203647)
+      fill(6,196,d.half,20,hover === roles.length+12 ? 0xff375267 : 0xff203647)
       let left = first ? 'К первому уровню' : !own ? 'Мои навыки' : !gear ? 'Предмет с уровня '+r.unlock :
         confirm === 'gear' ? 'За 3 слитка железа?' : data.whiteoutIssued ? 'Заменить предмет' : 'Забрать предмет'
       center(left,6,202,d.half,own && !gear ? 0xacc0ce : frost)
       let allowed = !learn || qualified(data,side)
-      fill(d.half+8,196,d.half,20,!allowed ? 0xff364758 : hover === 16 ? 0xffffdda4 : 0xffefbf7b)
+      fill(d.half+8,196,d.half,20,!allowed ? 0xff364758 : hover === roles.length+13 ? 0xffffdda4 : 0xffefbf7b)
       let action = first ? confirm === 'role' ? 'Подтвердить навсегда' : 'Выбрать · '+r.name :
         learn ? !allowed ? 'Нужны 2 навыка ветки' : confirm === 'learn' ? 'Подтвердить навык' : 'Освоить · '+row[side][0] : 'Закрыть'
       if (learn && allowed && font.width(action) > d.half-6) action = 'Освоить навык'
@@ -250,7 +251,7 @@ function registerWinterMenu() {
   })
   // Перенос текста измеряем при получении новой карточки, а не каждый кадр.
   let measuredLines = null
-  let heights = []
+  let wrappedCard = []
   let cardHeight = 0
   ForgeEvents.onEvent('net.minecraftforge.client.event.RenderGuiEvent$Post', e => {
     const game = mc.getInstance()
@@ -264,8 +265,11 @@ function registerWinterMenu() {
     const y = right < 530 ? 42 : 16
     if (measuredLines !== lines) {
       measuredLines = lines
-      heights = lines.map(text => game.font.split(Text.of(text), 139).size() * 9 + 3)
-      cardHeight = heights.reduce((total, h) => total + h, 8)
+      wrappedCard = lines.map(text => {
+        let label = Text.of(text)
+        return { label: label, height: game.font.split(label, 139).size() * 9 + 3 }
+      })
+      cardHeight = wrappedCard.reduce((total, entry) => total + entry.height, 8)
     }
     const bottom = y + cardHeight
     g.fill(x, y, right, bottom, 0xd0101c26 | 0)
@@ -273,8 +277,8 @@ function registerWinterMenu() {
     let top = y + 5
     lines.forEach((text, i) => {
       let color = text.startsWith('Опасная') ? 0xff967f : i === 0 ? 0xf8e4bf : i === 2 ? 0xa2cfe7 : 0xe7f1f3
-      g.drawWordWrap(game.font, Text.of(text), x + 7, top, 139, color)
-      top += heights[i]
+      g.drawWordWrap(game.font, wrappedCard[i].label, x + 7, top, 139, color)
+      top += wrappedCard[i].height
     })
   })
 }

@@ -1,0 +1,17 @@
+StartupEvents.registry('item', event => {
+  event.create('engineer_wrench').displayName('Монтажный ключ').maxStackSize(1)
+    .parentModel('minecraft:item/handheld')
+    .tooltip('§bИнженер · ПКМ по станку или маяку')
+    .tooltip('Станок · медный слиток над верстаком, снизу 3 доски')
+  event.create('engineer_kit').displayName('Полевой ремкомплект')
+    .tooltip('Инженер · ПКМ в воздух, повреждённая вещь во второй руке')
+  event.create('engineer_flare').displayName('Сигнальный огонь')
+    .tooltip('ПКМ · подсветить себя на 30 секунд и позвать на помощь')
+})
+StartupEvents.registry('block', event => {
+  event.create('engineer_bench').displayName('Станок инженера').hardness(2.5).woodSoundType()
+    .textureAll('kubejs:block/engineer_bench').texture('up', 'kubejs:block/engineer_top')
+    .tagBlock('minecraft:mineable/axe')
+  event.create('engineer_beacon').displayName('Путевой маяк').hardness(2).stoneSoundType()
+    .lightLevel(0.8).textureAll('kubejs:block/engineer_beacon').tagBlock('minecraft:mineable/pickaxe')
+})

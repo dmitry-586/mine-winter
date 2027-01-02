@@ -10,6 +10,18 @@ const forestMultiply = Java.loadClass('net.minecraft.world.entity.ai.attributes.
 const forestSkis = new forestModifier(Java.loadClass('java.util.UUID').fromString('ccdf405f-ba8b-46c9-8ee8-f040c4c62e79'),
   'WHITEOUT skis', 0.4, forestMultiply)
 const forestComponent = Java.loadClass('net.minecraft.network.chat.Component')
+
+function foresterMilestones() {
+  return [
+    ['closeHunt', 'Ближняя охота', 'Добей взрослого оленя, кабана или утку прямым ударом или вожаком по свистку.', 100],
+    ['gameHook', 'Мясной запас', 'Разделай на крюке и оленя, и кабана.', 110],
+    ['stormSignal', 'Сигнал в пурге', 'В метель или WHITEOUT открой новую бочку зимнего маршрута или доведи вожака до союзника по /dog find.', 110],
+    ['alpha', 'Верный друг', 'С V уровня приручи вожака или позови своего через /dog back.', 130],
+    ['bringGame', 'Апорт', 'Получи от вожака тушу оленя, кабана или утки.', 130],
+    ['skiPack', 'Дальняя тропа', 'С VII уровня пройди на лыжах суммарно 1 км с идущим рядом вожаком (до 16 м).', 140]
+  ]
+}
+
 function forestName(name) {
   // Клиент узнаёт вожака по ключу перевода. Сама кличка остаётся без служебного префикса.
   return forestComponent.translatableWithFallback('whiteout.wolf', name)
@@ -95,6 +107,7 @@ function forestTame(p, name) {
   pack.putUUID(key, dog.uuid)
   if (!p.isCreative()) meat.shrink(1)
   p.data.wildWolf = ''
+  global.winterMilestone(p, 'forester', 'alpha')
   p.tell('§a' + name + ' теперь с тобой. §fСделай свисток из меди и нити. Команды · /dog')
   return 1
 }
@@ -200,9 +213,10 @@ function forestCarcass(id) {
     'butchersdelight:deadsheep', 'butchersdelight:deadgoat'].includes(id)
 }
 
-function forestFetchable(drop, p) {
+function forestFetchable(drop, p, log) {
   if (!drop.isAlive()) return false
   const tag = drop.nbt
+  if (log && tag.contains('Thrower')) return false
   for (let key of ['Thrower', 'Owner']) {
     if (tag.hasUUID(key) && !tag.getUUID(key).equals(p.uuid)) return false
   }
@@ -214,10 +228,11 @@ function forestGather(dog, p) {
   if (!data.contains('WhiteoutBag') || data.getBoolean('WhiteoutPause') || dog.distanceToSqr(p) > 100 ||
       data.getList('WhiteoutBag', 10).size() >= 6 || !forestSkill(p, 6, 2)) return
   dog.level.getEntitiesOfClass(forestItemClass, dog.boundingBox.inflate(3)).forEach(drop => {
-    if (drop.age < 10 || !forestFetchable(drop, p) || !dog.hasLineOfSight(drop)) return
+    if (drop.age < 10) return
     let stack = drop.getItem()
-    if (!forestCarcass(stack.id) && drop.nbt.contains('Thrower')) return
-    if ((stack.hasTag('minecraft:logs') || forestCarcass(stack.id)) && forestStore(dog, stack)) drop.discard()
+    let log = stack.hasTag('minecraft:logs')
+    if (!log && !forestCarcass(stack.id)) return
+    if (forestFetchable(drop, p, log) && dog.hasLineOfSight(drop) && forestStore(dog, stack)) drop.discard()
   })
 }
 
@@ -271,9 +286,15 @@ function forestFind(p) {
   return result
 }
 
+function forestStormFind(p) {
+  const phase = p.server.persistentData.getCompound('WhiteoutWeather').getString('Phase')
+  if (phase === 'blizzard' || phase === 'whiteout') global.winterMilestone(p, 'forester', 'stormSignal')
+}
+
 BlockEvents.rightClicked('minecraft:barrel', event => {
   const b = event.block.entity
   if (!event.player.isSpectator() && !event.player.isShiftKeyDown() && b && b.persistentData.contains('WhiteoutTrail')) {
+    if (!b.persistentData.getBoolean('Found/' + event.player.uuid)) forestStormFind(event.player)
     b.persistentData.putBoolean('Found/' + event.player.uuid, true)
     b.setChanged()
   }
@@ -288,6 +309,7 @@ function forestCall(p, mode) {
   }
   if (mode === 'back') {
     dogs.forEach(dog => forestOrder(dog, 'back'))
+    global.winterMilestone(p, 'forester', 'alpha')
     p.setStatusMessage('Ко мне!')
     return 1
   }
@@ -404,16 +426,22 @@ ServerEvents.commandRegistry(event => {
 
 ItemEvents.rightClicked('naturalist:whistle', event => {
   const p = event.player
-  if (!p.level.isClientSide() && forestSkill(p, 5) && String(event.hand) === 'MAIN_HAND') {
+  if (!p.level.isClientSide() && forestSkill(p, 5) && String(event.hand) === 'MAIN_HAND' &&
+      !p.getCooldowns().isOnCooldown(event.item.item)) {
     forestCall(p, p.isShiftKeyDown() ? 'back' : 'hunt')
     p.addItemCooldown(event.item.item, 15)
   }
 })
 
 BlockEvents.rightClicked(event => {
-  const { player, block, item } = event
-  if (item.id !== 'naturalist:whistle' || !forestSkill(player, 8, 2) || !player.isShiftKeyDown() ||
+  const { player, block } = event
+  if (player.mainHandItem.id !== 'naturalist:whistle' || !forestSkill(player, 8, 2) || !player.isShiftKeyDown() ||
       (!block.hasTag('minecraft:beds') && !block.id.startsWith('comforts:sleeping_bag_'))) return
+  if (String(event.hand) !== 'MAIN_HAND') {
+    event.cancel()
+    return
+  }
+  player.addItemCooldown(player.mainHandItem.item, 15)
   const path = player.persistentData.getList('WhiteoutTrailHome', 10)
   path.clear()
   path.add(forestPoint(player.blockPosition()))
@@ -432,6 +460,7 @@ function forestReturn(dog, p) {
   if (data.contains('WhiteoutFetch')) {
     let stack = forestStack.of(data.getCompound('WhiteoutFetch'))
     data.remove('WhiteoutFetch')
+    if (forestCuts[stack.id]) global.winterMilestone(p, 'forester', 'bringGame')
     p.give(stack)
     p.setStatusMessage('Вожак принёс добычу')
     global.winterXP(p, 'retrieval', 8, 400)
@@ -477,7 +506,10 @@ function forestGuide(dog, p, job, mode, target) {
       !(target.data.winterSignal > p.level.time || forestAid.getDamageModel(target).canBeRescued())) {
     return forestStop(dog, p, 'Сигнал пропал')
   }
-  if (forestDistance(dog, target) <= 6) return forestStop(dog, p, 'Нашёл!')
+  if (forestDistance(dog, target) <= 6) {
+    if (mode === 'find' && dog.distanceToSqr(p) <= 64) forestStormFind(p)
+    return forestStop(dog, p, 'Нашёл!')
+  }
   if (dog.distanceToSqr(p) > 64) {
     dog.navigation.stop()
     return
@@ -609,6 +641,24 @@ function forestSki(p) {
   }
   if (skiing && !stat.hasModifier(forestSkis)) stat.addTransientModifier(forestSkis)
   if (!skiing && stat.hasModifier(forestSkis)) stat.removeModifier(forestSkis.getId())
+
+  // Не соединяем отрезки после остановки, смены мира или телепорта.
+  let last = p.data.forestSkiPoint
+  let now = skiing && !p.isCreative() && p.mayBuild() && String(p.level.dimension) === 'minecraft:overworld'
+    ? { x: p.x, z: p.z, tick: p.age } : false
+  p.data.forestSkiPoint = now
+  if (!now || !last || now.tick - last.tick !== 4) return
+  let metres = Math.sqrt(Math.pow(now.x - last.x, 2) + Math.pow(now.z - last.z, 2))
+  if (metres <= 0 || metres > 4) return
+  let progress = global.winterProgress(p)
+  let distance = progress.getDouble('SkiMetres') + metres
+  progress.putDouble('SkiMetres', distance % 500)
+  if (distance >= 500) global.winterXP(p, 'ski', 3, 0)
+  let together = progress.getDouble('PackMetres')
+  if (together < 1000 && p.data.forestPackUntil >= now.tick) {
+    progress.putDouble('PackMetres', together + metres)
+    if (together + metres >= 1000) global.winterMilestone(p, 'forester', 'skiPack')
+  }
 }
 
 PlayerEvents.tick(event => {
@@ -618,6 +668,9 @@ PlayerEvents.tick(event => {
   if (p.age % 80 === 0) forestPack(p)
   if (!forestSkill(p, 5)) return
   const dogs = forestDogs(p)
+  if (p.data.forestSkiPoint) {
+    p.data.forestPackUntil = dogs.some(dog => !dog.isOrderedToSit() && dog.distanceToSqr(p) <= 256) ? p.age + 10 : 0
+  }
   const model = forestAid.getDamageModel(p)
   if (model && model.canBeRescued() && model.isCriticalDowned()) {
     forestRescue(p, dogs, model)

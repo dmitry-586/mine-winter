@@ -56,11 +56,14 @@ public final class TrailGear {
         var pose = event.getPoseStack();
         var buffers = game.m_91269_().m_110104_();
         float partial = event.getPartialTick();
-        gear.forEach((id, flags) -> {
-            var entity = level.m_6815_(id);
-            if (entity == null || !entity.m_6084_() || entity.m_20145_()) return;
+        boolean rendered = false;
+        for (var entry : gear.entrySet()) {
+            var entity = level.m_6815_(entry.getKey());
+            if (entity == null || !entity.m_6084_() || entity.m_20145_()) continue;
             var at = entity.m_20318_(partial);
-            if (eye.m_82557_(at) > 1024) return;
+            if (eye.m_82557_(at) > 1024) continue;
+            int flags = entry.getValue();
+            rendered = true;
             int light = game.m_91290_().m_114394_(entity, partial);
             pose.m_85836_();
             pose.m_85837_(at.f_82479_ - eye.f_82479_, at.f_82480_ - eye.f_82480_, at.f_82481_ - eye.f_82481_);
@@ -121,7 +124,7 @@ public final class TrailGear {
                 if (dog == null) pose.m_85849_();
             }
             pose.m_85849_();
-        });
-        buffers.m_109911_();
+        }
+        if (rendered) buffers.m_109911_();
     }
 }

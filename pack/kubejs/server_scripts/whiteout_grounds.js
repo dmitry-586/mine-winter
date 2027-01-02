@@ -249,7 +249,18 @@ ServerEvents.tick(event => {
 
 BlockEvents.rightClicked(event => {
   const { player, item, block } = event
-  if (String(event.hand) !== 'MAIN_HAND' || String(player.level.dimension) !== 'minecraft:overworld' || player.isSpectator()) return
+  if (String(player.level.dimension) !== 'minecraft:overworld' || player.isSpectator()) return
+  const main = String(event.hand) === 'MAIN_HAND'
+  // Клиент может следом прислать ПКМ бревном из второй руки, даже когда
+  // привал уже потрачен. Для этого сочетания рук отменяем обе попытки.
+  if (player.isShiftKeyDown() && forestSkill(player, 4, 2) && /^dynamictrees:.*_branch$/.test(block.id) &&
+      player.offHandItem.hasTag('minecraft:logs') &&
+      (player.mainHandItem.hasTag('minecraft:axes') || player.mainHandItem.id === 'notreepunching:flint_axe')) {
+    if (main) forestCamp(player, item, event.hand)
+    event.cancel()
+    return
+  }
+  if (!main) return
   if (item.id === 'kubejs:forest_lure' || (item.isEmpty() && block.id.includes('snow') && forestSkill(player, 4, 1))) {
     if (forestLure(player, block, item)) {
       event.cancel()
@@ -259,10 +270,7 @@ BlockEvents.rightClicked(event => {
   if (!player.isShiftKeyDown() || !forestSkill(player, 2)) return
   if (item.isEmpty() && (block.id.includes('snow') || block.hasTag('minecraft:dirt') || block.hasTag('minecraft:ice'))) {
     forestStudy(player, block.hasTag('minecraft:ice') || block.down.hasTag('minecraft:ice') || block.down.id === 'minecraft:water')
-  } else if (forestSkill(player, 4, 2) && player.offHandItem.hasTag('minecraft:logs') &&
-      /^dynamictrees:.*_branch$/.test(block.id) &&
-      (item.hasTag('minecraft:axes') || item.id === 'notreepunching:flint_axe')) forestCamp(player, item, event.hand)
-  else if (forestSkill(player, 10, 1) && block.id === 'minecraft:composter' &&
+  } else if (forestSkill(player, 10, 1) && block.id === 'minecraft:composter' &&
       ['minecraft:carrot', 'minecraft:potato'].includes(item.id)) forestFeed(player, block, item)
   else return
   event.cancel()

@@ -10,6 +10,7 @@ public final class RoleSkins {
     private static final Map<String, ResourceLocation> SKINS = Map.of(
         "whiteout:forester", new ResourceLocation("kubejs", "textures/role/forester.png"),
         "whiteout:porter", new ResourceLocation("kubejs", "textures/role/porter.png"),
+        "whiteout:engineer", new ResourceLocation("kubejs", "textures/role/engineer.png"),
         "whiteout:keeper", new ResourceLocation("kubejs", "textures/role/keeper.png"));
     private static final Map<UUID, ResourceLocation> players = new HashMap<>();
 

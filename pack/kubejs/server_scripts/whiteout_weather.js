@@ -28,7 +28,7 @@ function winterAge(server) {
 
 global.winterDay = server => 1 + Math.floor(winterAge(server) / 24000)
 
-// Общие первые двое суток. Замедляем набор температуры, не подменяя
+// Общие первые трое суток. Замедляем набор температуры, не подменяя
 // показания термометра, тепло одежды и восстановление у огня.
 const FrontRate = Java.loadClass('com.momosoftworks.coldsweat.api.util.Temperature$Trait').RATE
 const FrontMultiply = Java.loadClass('com.momosoftworks.coldsweat.api.temperature.modifier.SimpleTempModifier$Operation').MULTIPLY
@@ -38,8 +38,8 @@ function easeStart(player, age) {
   // часам мира даже вне игры, повторный вход и смерть его не продлевают.
   const choosing = !player.data.whiteoutRole && !player.persistentData.getBoolean('WhiteoutSettled')
   const left = player.persistentData.getLong('WhiteoutArrivalUntil') - player.server.overworld().time
-  if (!choosing && age >= 48000 && left <= 0) return
-  const season = Math.min(1, 0.1 + 0.9 * Math.max(0, age - 9600) / 38400)
+  if (!choosing && age >= 72000 && left <= 0) return
+  const season = Math.min(1, 0.1 + 0.9 * Math.max(0, age - 12000) / 60000)
   // Две минуты на сбор, за последнюю минуту плавно возвращается полный холод.
   const arrival = left <= 0 ? 1 : 0.05 + 0.95 * Math.pow(Math.max(0, 1 - left / 1200), 2)
   const factor = choosing ? 0 : Math.min(season, arrival)
@@ -81,7 +81,7 @@ function skyAt(seed, tick, day, phase, gale, watch) {
     if (phase !== 'whiteout' && phase !== 'blizzard') phase = 'warning'
   } else phase = nextSky(phase, gale, stage, random.nextDouble())
   if (day === 1 && (phase === 'frost' || phase === 'warning')) phase = phase === 'frost' ? 'light' : 'easing'
-  if (watch || phase === 'warning') gale = watch || random.nextDouble() < stage.gale
+  if (watch || phase === 'warning') gale = watch || (day >= 3 && random.nextDouble() < stage.gale)
   const sky = winterSky[phase]
   let seconds = sky.min + random.nextInt(sky.max - sky.min + 1)
   if (phase === 'clear') seconds = Math.round(seconds * stage.clear)
@@ -244,6 +244,7 @@ LevelEvents.tick('minecraft:overworld', event => {
   const cold = Math.round((state.getInt('From') * (1 - blend) + sky.cold * blend) * 10) / 10
   const direction = winterWinds[state.getInt('Direction')]
   const wind = state.getInt('FromWind') * (1 - blend) + sky.wind * blend
+  winterRaid(level, day, phase, direction)
   const trial = day >= 22 && phase === 'whiteout'
   let occupied = false
   level.players.forEach(player => {
@@ -267,7 +268,7 @@ LevelEvents.tick('minecraft:overworld', event => {
 
     // Не тратим предупреждение во сне. После пробуждения показываем текущую погоду.
     if (player.isSleeping()) return
-    if (survival && day === 1 && age >= 9600 && age < 9620) {
+    if (survival && day === 1 && age >= 12000 && age < 12020) {
       player.tell('§eК вечеру холодает. Разожги костёр и запасись дровами.')
     }
     const changed = player.data.winterPhase !== phase

@@ -1,0 +1,11 @@
+{
+  "id": "whiteout:engineer",
+  "name": "Инженер",
+  "description": "Чинит снаряжение, собирает оружие и связывает стоянки маяками.",
+  "source": "WHITEOUT",
+  "icon": {
+    "type": "item",
+    "itemId": "kubejs:engineer_wrench"
+  },
+  "equipment": []
+}

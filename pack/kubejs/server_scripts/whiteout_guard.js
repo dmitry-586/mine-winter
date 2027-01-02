@@ -1,6 +1,9 @@
 const ShieldVec = Java.loadClass('net.minecraft.world.phys.Vec3')
 const shieldType = 'capshield:captain_america_shield'
 const ShieldThrow = Java.loadClass('com.capshield.network.ThrowShieldPacket')
+const GuardChannel = Java.loadClass('com.capshield.network.ModNetwork').CHANNEL
+const GuardPose = Java.loadClass('com.capshield.network.ShieldPosePacket')
+const GuardTracking = Java.loadClass('net.minecraftforge.network.PacketDistributor').TRACKING_ENTITY
 const ShieldHand = Java.loadClass('net.minecraft.world.InteractionHand')
 const ShieldMob = Java.loadClass('net.minecraft.world.entity.monster.Monster')
 const ShieldFx = Java.loadClass('net.minecraft.core.particles.ParticleTypes')
@@ -31,6 +34,16 @@ function guardHand(p) {
   return null
 }
 
+// Use CapShield's existing tracking packet only at the two edges of a charge.
+// The owner already animates locally from the key, without a network round trip.
+function guardWindup(p, charge) {
+  if (!charge && !p.data.guardCharge) return
+  p.data.guardCharge = charge
+  GuardChannel.send(GuardTracking.with(() => p), new GuardPose(p.id, !!charge))
+}
+
+PlayerEvents.loggedOut(e => guardWindup(e.player, false))
+
 NetworkEvents.dataReceived('whiteout_guard', e => {
   const p = e.player
   const d = p.data
@@ -57,12 +70,12 @@ NetworkEvents.dataReceived('whiteout_guard', e => {
   }
   if (action === 'start') {
     if (!p.isUsingItem() && !d.guardCharge && guardReady(p, 'GuardThrow')) {
-      d.guardCharge = { start: now, hand: hand, stack: p.getItemInHand(hand) }
+      guardWindup(p, { start: now, hand: hand, stack: p.getItemInHand(hand) })
     }
     return
   }
   const charge = d.guardCharge
-  d.guardCharge = false
+  guardWindup(p, false)
   if (action !== 'release' || !charge || charge.hand !== hand || p.isUsingItem() ||
       charge.stack !== p.getItemInHand(hand) || now - charge.start < 6) return
   let mode = 'throw'
@@ -155,7 +168,13 @@ function guardFlight(p, f) {
 PlayerEvents.tick(e => {
   const p = e.player
   const d = p.data
-  if (d.whiteoutRole !== 'whiteout:porter' || !(d.whiteoutRank >= 2) || p.level.isClientSide()) return
+  if (p.level.isClientSide()) return
+  const eligible = d.whiteoutRole === 'whiteout:porter' && d.whiteoutRank >= 2
+  const charge = d.guardCharge
+  if (charge && (!eligible || !p.isAlive() || p.isSpectator() || charge.stack !== p.getItemInHand(charge.hand) || p.isUsingItem())) {
+    guardWindup(p, false)
+  }
+  if (!eligible) return
   if (d.guardPassenger) guardCarry(p, d.guardPassenger)
   const sled = p.vehicle
   const driving = sled && sled.type === 'snowyspirit:sled' && sled.controllingPassenger === p
@@ -172,11 +191,7 @@ PlayerEvents.tick(e => {
   } else if (!driving && d.guardTrip) d.guardTrip = false
   if (d.guardFlight) guardFlight(p, d.guardFlight)
   if (d.guardRam) guardRam(p, d.guardRam)
-  const charge = d.guardCharge
-  if (charge) {
-    if (charge.stack !== p.getItemInHand(charge.hand) || p.isUsingItem() || !p.isAlive()) d.guardCharge = false
-    else if (p.age % 5 === 0) p.potionEffects.add('minecraft:slowness', 7, 1, true, false)
-  }
+  if (d.guardCharge && p.age % 5 === 0) p.potionEffects.add('minecraft:slowness', 7, 1, true, false)
 })
 
 const SledCargo = Java.loadClass('whiteout.GuardCargo')

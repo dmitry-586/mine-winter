@@ -1,0 +1,11 @@
+{
+  "values": [
+    "#forge:raw_beef", "#forge:cooked_beef",
+    "#forge:raw_pork", "#forge:cooked_pork",
+    "#forge:raw_chicken", "#forge:cooked_chicken",
+    "#forge:raw_mutton", "#forge:cooked_mutton",
+    "minecraft:rabbit", "minecraft:cooked_rabbit",
+    "#c:foods/raw_meat", "#c:foods/cooked_meat",
+    "farmersdelight:ham", "farmersdelight:smoked_ham"
+  ]
+}

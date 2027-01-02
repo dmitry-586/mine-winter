@@ -10,6 +10,8 @@ on:
       - tools/windows.cmd
       - installer.sha256
       - tools/build.py
+      - tools/previous-options.txt
+      - pack/options.txt
       - tools/slots/**
       - pack/kubejs/assets/**
       - pack/kubejs/data/whiteout/structures/**
@@ -247,47 +249,55 @@ jobs:
           - revision: 4a0dcb6143709b3d38aa3f526b90173d890173eb
             mode: Light
             previous: 72
-            retired: 7
+            retired: 8
           - revision: 4a0dcb6143709b3d38aa3f526b90173d890173eb
             mode: Mist
             previous: 74
-            retired: 7
+            retired: 8
           - revision: 3e2280dfc7429c5bd1a57e2b607e18bc4840971b
             mode: Light
             previous: 70
-            retired: 7
+            retired: 8
           - revision: 3e2280dfc7429c5bd1a57e2b607e18bc4840971b
             mode: Mist
             previous: 72
-            retired: 7
+            retired: 8
           - revision: 5563e415a8eb1984cb52ca075bd5fa4f47f37159
             mode: Light
             previous: 73
-            retired: 11
+            retired: 12
           - revision: 4e723a205b5cbe395f53e62c262b31b8ffb4a224
             mode: Light
             previous: 70
-            retired: 7
+            retired: 8
           - revision: 4e723a205b5cbe395f53e62c262b31b8ffb4a224
             mode: Mist
             previous: 72
-            retired: 7
+            retired: 8
           - revision: 9feb251b4fc0926ace22a91b602b028d8843e60b
             mode: Light
             previous: 70
-            retired: 7
+            retired: 8
           - revision: 9feb251b4fc0926ace22a91b602b028d8843e60b
             mode: Mist
             previous: 72
-            retired: 7
+            retired: 8
           - revision: 544b94633722adfe638040e954d9765c0af0027e
             mode: Light
             previous: 70
-            retired: 7
+            retired: 8
           - revision: 544b94633722adfe638040e954d9765c0af0027e
             mode: Mist
             previous: 72
-            retired: 7
+            retired: 8
+          - revision: e85f15f694ac8a372ae7232095d6102ac64027ba
+            mode: Light
+            previous: 65
+            retired: 1
+          - revision: e85f15f694ac8a372ae7232095d6102ac64027ba
+            mode: Mist
+            previous: 67
+            retired: 1
     runs-on: windows-2022
     timeout-minutes: 15
     steps:
@@ -318,16 +328,26 @@ jobs:
           Set-Content "$game\saves\Мир друзей\level.dat" 'level'
           Set-Content "$game\saves\Мир друзей\region\r.0.0.mca" 'region'
           Set-Content "$game\servers.dat" 'friends'
-          Add-Content "$game\options.txt" 'key_key.jump:key.keyboard.j'
+          $options = "$game\options.txt"
+          $custom = 'key_key.jump:key.keyboard.j','key_iris.keybind.toggleShaders:key.keyboard.f6:SHIFT','damageTiltStrength:0.35'
+          Add-Content $options ($custom + 'key_iris.keybind.reload:key.keyboard.r' + 'key_key.tacz.unload.desc:key.keyboard.r:ALT')
+          $other = Get-Content $options | Where-Object { $_ -notmatch '^(key_|bobView:|damageTiltStrength:)' }
           Set-Content "$game\config\somnia-client.toml" '[fatigue]', 'displayETASleep = "RIGHT"'
           $aid = "$game\config\firstaid-client.toml"
           # Preserve a deliberate choice on profiles that already shipped hearts.
           $expectedHealth = if (Test-Path $aid) { 'HIDE' } else { 'NORMAL' }
           Set-Content $aid '[Overlay]', 'vanillaHealthBarMode = "HIDE"', 'overlayPosition = "TOP_RIGHT"'
-          $personal = Get-FileHash "$game\saves\Мир друзей\level.dat", "$game\saves\Мир друзей\region\r.0.0.mca", "$game\servers.dat", "$game\options.txt", "$game\config\somnia-client.toml"
+          $personal = Get-FileHash "$game\saves\Мир друзей\level.dat", "$game\saves\Мир друзей\region\r.0.0.mca", "$game\servers.dat", "$game\config\somnia-client.toml"
           $old = Get-ChildItem "$game\mods\*.jar" | Get-FileHash
           & cmd.exe /d /c 'Update.cmd <nul'
           if ($LASTEXITCODE) { throw 'Upgrade failed' }
+          $after = Get-Content $options
+          foreach ($setting in ($custom + 'key_iris.keybind.reload:key.keyboard.unknown' + 'key_key.tacz.unload.desc:key.keyboard.i' + 'bobView:false')) {
+            if ($setting -notin $after) { throw "Missing setting $setting" }
+          }
+          if (Compare-Object $other ($after | Where-Object { $_ -notmatch '^(key_|bobView:|damageTiltStrength:)' })) {
+            throw 'Unrelated settings changed'
+          }
           if ((Get-Content $aid) -notcontains ('vanillaHealthBarMode = "' + $expectedHealth + '"') -or
               (Get-Content $aid) -notcontains 'overlayPosition = "TOP_RIGHT"') { throw 'First Aid migration failed' }
           if ((Test-Path "$game\config\whiteout-lite.txt") -ne $light -or
@@ -348,7 +368,19 @@ jobs:
               !(Test-Path "$game\tacz\whiteout-springfield.zip") -or
               !(Test-Path "$game\mods\tacz-forge-*.jar") -or
               !(Test-Path "$game\kubejs\server_scripts\whiteout_equipment.js")) { throw 'Role equipment missing' }
-          if ($entries -notcontains 'whiteout/slots/RoleSkinMixin.class' -or
+          if ($entries -notcontains 'whiteout/slots/KeyDefaultsMixin.class' -or
+              $entries -notcontains 'whiteout-keys.properties' -or
+              $entries -notcontains 'whiteout/slots/MovementMixin.class' -or
+              $entries -notcontains 'whiteout/EquipmentPose.class' -or
+              $entries -notcontains 'whiteout/RifleMotion.class' -or
+              $entries -notcontains 'whiteout/slots/EquipmentMotionMixin.class' -or
+              $entries -notcontains 'whiteout/slots/HeldEquipmentMixin.class' -or
+              $entries -notcontains 'whiteout/slots/RigAccess.class' -or
+              !(Test-Path "$game\kubejs\server_scripts\whiteout_guard.js") -or
+              !(Test-Path "$game\mods\SmoothPlayerAnimations_*.jar") -or
+              !(Test-Path "$game\config\spa_packs.json") -or
+              (Test-Path "$game\mods\notenoughanimations-forge-1.12.4-mc1.20.1.jar") -or
+              $entries -notcontains 'whiteout/slots/RoleSkinMixin.class' -or
               $entries -notcontains 'whiteout/slots/RifleIconMixin.class') { throw 'Role rendering missing' }
           foreach ($role in 'forester','keeper','porter') {
             $textures = "$game\kubejs\assets\kubejs\textures\role"

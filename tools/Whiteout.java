@@ -254,6 +254,8 @@ public class Whiteout {
     // Change previous defaults once, keeping custom key bindings, tuner presets and later edits.
     static String migrateSettings(String name, String settings) {
         switch (name) {
+            case "config/exhausted-client.toml":
+                return settings.replaceFirst("(?m)^(\\h*allowBreathAnimation\\h*=\\h*)true\\b", "$1false");
             case "config/firstaid-client.toml":
                 return settings.replaceFirst("(?m)^(\\h*vanillaHealthBarMode\\h*=\\h*)\"HIDE\"", "$1\"NORMAL\"");
             case "config/coldsweat/client.toml":
@@ -264,21 +266,43 @@ public class Whiteout {
             case "config/map_atlases-client.toml":
                 return settings.replaceFirst("(?m)(^\\[minimap\\][^\\[]*?\\benabled *= *)true\\b", "$1false")
                         .replaceAll("(?m)^(\\h*(coordinate_text|biome_text|draw_coordinates|draw_coordinates_pin) *= *)true\\b", "$1false");
-            case "options.txt":
-                String result = settings;
-                for (String[] row : new String[][] {
-                        {"push_to_talk", "unknown", "left.alt"},
-                        {"sophisticatedbackpacks.toggle_upgrade_1", "z", "unknown"},
-                        {"curios.open.desc", "g", "k"}}) {
-                    String prefix = "key_key." + row[0] + ":";
-                    String binding = prefix + "key.keyboard." + row[2];
-                    if (!result.contains(prefix)) result += (result.endsWith("\n") ? "" : "\n") + binding + "\n";
-                    else result = result.replaceFirst("(?m)^" + java.util.regex.Pattern.quote(prefix + "key.keyboard." + row[1]) + "$", binding);
-                }
-                return result;
             default:
                 return settings;
         }
+    }
+
+    // Only migrate known stock values. Keep explicit unbindings, modifiers,
+    // unrelated options and the original line endings, including on Windows.
+    static String migrateOptions(String settings, Path defaults) throws IOException {
+        Properties stock = new Properties();
+        try (InputStream rows = Whiteout.class.getResourceAsStream("/previous-options.txt")) {
+            stock.load(rows);
+        }
+        Map<String,String> current = new HashMap<>();
+        for (String line : settings.split("\r?\n")) {
+            int split = line.indexOf(':');
+            if (split > 0) current.put(line.substring(0, split), line.substring(split + 1));
+        }
+        // Free old assignments first (e.g. Z on backpacks, I on InControl).
+        Set<String> occupied = new HashSet<>();
+        current.forEach((name, value) -> {
+            if (name.startsWith("key_") && !value.equals(stock.getProperty(name))) occupied.add(value);
+        });
+        String eol = settings.contains("\r\n") ? "\r\n" : "\n";
+        for (String line : readAllLines(defaults, UTF_8)) {
+            int split = line.indexOf(':');
+            if (split < 1) continue;
+            String name = line.substring(0, split), value = line.substring(split + 1);
+            if (!stock.containsKey(name) && !name.equals("key_key.push_to_talk")) continue;
+            String was = current.get(name);
+            if (was != null && !was.equals(stock.get(name))) continue;
+            if (name.startsWith("key_") && !value.equals("key.keyboard.unknown") && occupied.contains(value))
+                value = "key.keyboard.unknown";
+            String next = name + ":" + value;
+            if (was == null) settings += (settings.endsWith("\n") ? "" : eol) + next + eol;
+            else settings = settings.replaceAll("(?m)^" + java.util.regex.Pattern.quote(name + ":" + was) + "$", next);
+        }
+        return settings;
     }
 
     static void readDownloads(Path list, Map<String,String[]> downloads) throws IOException {
@@ -323,7 +347,7 @@ public class Whiteout {
                         ByteArrayOutputStream display = new ByteArrayOutputStream();
                         copyLimited(in, display, 128 * 1024);
                         String text = new String(display.toByteArray(), UTF_8)
-                                .replace("\"thirdperson\": [0.6, 0.6, 0.6]", "\"thirdperson\": [1.05, 0.93, 0.59]")
+                                .replace("\"thirdperson\": [0.6, 0.6, 0.6]", "\"thirdperson\": [1.05, 0.93, 0.45]")
                                 .replaceFirst("(?s)\"hotbar_show\": \\{.*?\\}\\s*\\}", "\"hotbar_show\": {}");
                         out.write(text.getBytes(UTF_8));
                     } else copyLimited(in, out, 8L * 1024 * 1024);
@@ -397,9 +421,16 @@ public class Whiteout {
                 }
                 continue;
             }
-            if (personal(name) && !old.containsKey(name) && exists(installed)) {
+            boolean options = name.equals("options.txt");
+            boolean cold = name.equals("config/coldsweat/client.toml");
+            if (personal(name) && exists(installed) && (!old.containsKey(name) ||
+                    ((options || cold) && !wanted.get(name).equals(old.get(name))))) {
                 String settings = new String(readAllBytes(installed), UTF_8);
-                String migrated = migrateSettings(name, settings);
+                String migrated = settings;
+                if (options) migrated = migrateOptions(settings, stage.resolve(name));
+                else if (!old.containsKey(name)) migrated = migrateSettings(name, settings);
+                if (cold) migrated = migrated.replaceAll(
+                        "(?m)^(\\h*\"(?:Shiver Intensity|Heatstroke Sway Amount)\"\\h*=\\h*)1\\.0(\\h*(?:#.*)?)$", "$10.0$2");
                 if (!settings.equals(migrated)) {
                     write(stage.resolve(name), migrated.getBytes(UTF_8));
                     replace.add(name);

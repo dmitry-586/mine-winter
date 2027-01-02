@@ -1570,28 +1570,22 @@
           "totalComments": 0
         },
         {
+          "id": -10117735,
+          "name": "SmoothPlayerAnimations",
+          "userInstall": true,
           "stateGameElement": "active",
-          "id": 433760,
-          "name": "Not Enough Animations",
           "favorite": false,
+          "linkProject": "https://modrinth.com/mod/smoothplayeranimations",
           "version": {
-            "id": 8274895,
-            "updateDate": 1781809135000,
+            "id": -10117736,
+            "name": "2.1.0+1.20.1",
             "metadata": {
-              "sha1": "71484079011f71a37d913b491828412992fd8314",
-              "size": 1944068,
-              "path": "mods/notenoughanimations-forge-1.12.4-mc1.20.1.jar",
-              "url": "/mods/433760/8274895/notenoughanimations-forge-1.12.4-mc1.20.1.jar"
-            },
-            "available": false,
-            "remove": false
-          },
-          "userInstall": false,
-          "populateStatus": false,
-          "available": false,
-          "parser": false,
-          "notExists": false,
-          "totalComments": 0
+              "path": "mods/SmoothPlayerAnimations_Forge_1.20.1_2.1.0.jar",
+              "sha1": "af60f029614ed7d272d6d8386cdc46f3d9fd9fb3",
+              "size": 956005,
+              "url": "https://cdn.modrinth.com/data/ZdlGpqTS/versions/u1V36u4f/SmoothPlayerAnimations_Forge_1.20.1_2.1.0.jar"
+            }
+          }
         },
         {
           "stateGameElement": "active",

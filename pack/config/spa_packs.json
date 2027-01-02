@@ -1,0 +1,23 @@
+{
+  "enabled": true,
+  "cemEnabled": false,
+  "faceOverlay": false,
+  "externalAnimations": true,
+  "capePhysics": true,
+  "lanternPhysics": true,
+  "footIk": true,
+  "handReach": true,
+  "emfShieldOwnedIds": [],
+  "disabledAnimations": [
+    "idle_special",
+    "held_idle",
+    "draw_weapon",
+    "draw_item",
+    "sword",
+    "swap_hands"
+  ],
+  "disabledAnimationsCem": [],
+  "enabledAnimations": [],
+  "enabledAnimationsCem": [],
+  "itemAnimations": []
+}

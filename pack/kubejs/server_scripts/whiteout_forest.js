@@ -9,8 +9,11 @@ const forestModifier = Java.loadClass('net.minecraft.world.entity.ai.attributes.
 const forestMultiply = Java.loadClass('net.minecraft.world.entity.ai.attributes.AttributeModifier$Operation').MULTIPLY_TOTAL
 const forestSkis = new forestModifier(Java.loadClass('java.util.UUID').fromString('ccdf405f-ba8b-46c9-8ee8-f040c4c62e79'),
   'WHITEOUT skis', 0.4, forestMultiply)
-const forestMeat = ['minecraft:beef', 'minecraft:chicken', 'minecraft:rabbit', 'minecraft:porkchop',
-  'minecraft:mutton', 'naturalist:venison', 'naturalist:duck']
+const forestComponent = Java.loadClass('net.minecraft.network.chat.Component')
+function forestName(name) {
+  // Клиент узнаёт вожака по ключу перевода. Сама кличка остаётся без служебного префикса.
+  return forestComponent.translatableWithFallback('whiteout.wolf', name)
+}
 const forestNames = { buran: 'Буран', taiga: 'Тайга', sever: 'Север', laika: 'Лайка' }
 
 // Разбираем небольшие группы только в окрестностях игроков. Именных питомцев и щенков не трогаем.
@@ -31,7 +34,7 @@ function forestPack(p) {
     group.forEach(w => {
       if ((w === chosen) === w.persistentData.getBoolean('WhiteoutAlpha')) return
       w.persistentData.putBoolean('WhiteoutAlpha', w === chosen)
-      w.setCustomName(w === chosen ? Text.of('◆ Вожак') : null)
+      w.setCustomName(w === chosen ? forestName('Вожак') : null)
     })
   }
 }
@@ -50,17 +53,26 @@ function forestDogs(p) {
     let key = String(p.uuid) + '/' + i
     if (!pack.hasUUID(key)) continue
     let dog = p.level.getEntity(pack.getUUID(key))
-    if (dog && dog.isAlive() && dog.isOwnedBy(p) && !dog.isPassenger() && !dog.isLeashed()) dogs.push(dog)
+    if (!dog || !dog.isAlive() || !dog.isOwnedBy(p) || dog.isPassenger() || dog.isLeashed()) continue
+    // В старых мирах признак вожака был частью самой клички.
+    if (dog.hasCustomName() && dog.getCustomName().getString().startsWith('◆ ')) {
+      dog.setCustomName(forestName(dog.getCustomName().getString().substring(2)))
+    }
+    dogs.push(dog)
   }
   return dogs.sort((a, b) => a.distanceToSqr(p) - b.distanceToSqr(p))
 }
 
 function forestTame(p, name) {
-  if (!forestSkill(p, 5) || !p.data.wildWolf || !forestMeat.includes(p.mainHandItem.id)) return 0
+  const meat = p.data.wildOffhand ? p.offHandItem : p.mainHandItem
+  if (!forestSkill(p, 5) || !p.data.wildWolf || !meat.hasTag('whiteout:dog_meat')) {
+    p.tell('Сначала присядь и нажми ПКМ мясом по вожаку. До выбора имени держи мясо в руке.')
+    return 0
+  }
   const dog = p.level.getEntity(forestUUID.fromString(String(p.data.wildWolf)))
   if (!dog || !dog.isAlive() || dog.isTame() || !dog.persistentData.getBoolean('WhiteoutAlpha') ||
       dog.distanceToSqr(p) > 25 || !p.hasLineOfSight(dog)) {
-    p.tell('Подойди к вожаку с сырым мясом.')
+    p.tell('Подойди к вожаку с мясом.')
     return 0
   }
   const pack = forestOwners(p)
@@ -77,11 +89,11 @@ function forestTame(p, name) {
   dog.tame(p)
   dog.setTarget(null)
   dog.setOrderedToSit(false)
-  dog.setCustomName(Text.of('◆ ' + name))
+  dog.setCustomName(forestName(name))
   dog.setHealth(dog.getMaxHealth())
   dog.persistentData.putString('WhiteoutSlot', key)
   pack.putUUID(key, dog.uuid)
-  if (!p.isCreative()) p.mainHandItem.shrink(1)
+  if (!p.isCreative()) meat.shrink(1)
   p.data.wildWolf = ''
   p.tell('§a' + name + ' теперь с тобой. §fСделай свисток из меди и нити. Команды · /dog')
   return 1
@@ -127,27 +139,43 @@ function forestBag(p, dog, item) {
   return true
 }
 
-global.forestWolf = (p, wolf, item) => {
+global.forestWolf = (p, wolf, item, offhand) => {
   if (!wolf.isTame()) {
-    if (!forestSkill(p, 5) || !p.isShiftKeyDown() || !forestMeat.includes(item.id)) {
-      p.setStatusMessage('Вожак · Лесник V · присядь с сырым мясом')
+    if (!forestSkill(p, 5) || !p.isShiftKeyDown() || !item.hasTag('whiteout:dog_meat')) {
+      p.setStatusMessage('Вожак · Лесник V · присядь с мясом')
       return true
     }
     p.data.wildWolf = String(wolf.uuid)
-    let line = Text.of('Выбери имя  ')
+    p.data.wildOffhand = offhand
+    let line = Text.of('Открой чат и выбери кличку\n')
     Object.keys(forestNames).forEach(key => line.append(Text.of('[' + forestNames[key] + '] ').green().clickRunCommand('/dog ' + key)))
+    line.append(Text.of('\n[Своё имя]').gold().clickSuggestCommand('/dog name '))
     p.tell(line)
     return true
   }
-  if (!wolf.isOwnedBy(p)) return false
-  if (wolf.persistentData.getBoolean('WhiteoutHungry') && (forestMeat.includes(item.id) || item.hasTag('forge:raw_fishes'))) {
-    wolf.persistentData.remove('WhiteoutHungry')
-    wolf.heal(3)
+  if (!wolf.isOwnedBy(p)) return item.id === 'minecraft:name_tag'
+  if (item.id === 'minecraft:name_tag' && item.hasCustomHoverName()) {
+    wolf.setCustomName(forestName(item.getHoverName().getString()))
     if (!p.isCreative()) item.shrink(1)
-    p.setStatusMessage('Пёс снова готов к охоте')
     return true
   }
-  return p.isShiftKeyDown() && forestBag(p, wolf, item)
+  if (p.isShiftKeyDown() && forestBag(p, wolf, item)) return true
+  const hungry = wolf.persistentData.getBoolean('WhiteoutHungry')
+  const fish = item.id !== 'minecraft:pufferfish' && (item.hasTag('whiteout:whole_fish') ||
+    item.hasTag('forge:raw_fishes') || item.hasTag('forge:cooked_fishes') ||
+    item.id === 'aquaculture:fish_fillet_cooked' || item.id === 'aquaculture:fish_fillet_raw')
+  if (!fish && !item.hasTag('whiteout:dog_meat')) return false
+  const food = item.getFoodProperties(wolf)
+  if (!hungry && wolf.getHealth() >= wolf.getMaxHealth()) {
+    if (!fish && food && food.isMeat()) return false
+    p.setStatusMessage('Пёс сыт и здоров')
+    return true
+  }
+  wolf.persistentData.remove('WhiteoutHungry')
+  wolf.heal(food ? Math.max(3, food.getNutrition()) : 3)
+  if (!p.isCreative()) item.shrink(1)
+  p.setStatusMessage(hungry ? 'Пёс снова готов к охоте' : 'Пёс подкрепился')
+  return true
 }
 
 EntityEvents.death('minecraft:wolf', event => {
@@ -286,7 +314,7 @@ function forestCall(p, mode) {
   if (target && global.winterGame.includes(target.type) && forestPrey(target) && target.health < target.getMaxHealth()) action = 'hunt'
   else if (target && ['naturalist:duck', 'minecraft:rabbit'].includes(target.type) && forestSkill(p, 8, 1) && forestPrey(target)) {
     if (dog.persistentData.getBoolean('WhiteoutHungry')) {
-      p.setStatusMessage('Покорми пса сырым мясом или рыбой')
+      p.setStatusMessage('Дай псу мясо или рыбу без Shift')
       return 0
     }
     action = 'small'
@@ -319,6 +347,26 @@ function forestCall(p, mode) {
 
 ServerEvents.commandRegistry(event => {
   const command = event.commands.literal('dog')
+  const names = Java.loadClass('com.mojang.brigadier.arguments.StringArgumentType')
+  ;['name', 'rename'].forEach(action => command.then(event.commands.literal(action)
+    .then(event.commands.argument('name', names.greedyString()).executes(ctx => {
+      const p = ctx.source.getPlayerOrException()
+      if (p.isSpectator() || !p.isAlive()) return 0
+      const name = String(names.getString(ctx, 'name')).trim()
+      if (!/^[А-Яа-яЁёA-Za-z0-9][А-Яа-яЁёA-Za-z0-9 -]{0,19}$/.test(name)) {
+        p.tell('Кличка до 20 знаков. Подойдут буквы, цифры, пробел и дефис.')
+        return 0
+      }
+      if (action === 'name') return forestTame(p, name)
+      const dog = forestDogs(p)[0]
+      if (!dog || dog.distanceToSqr(p) > 25 || !p.hasLineOfSight(dog)) {
+        p.tell('Подойди к своему вожаку и сними поводок.')
+        return 0
+      }
+      dog.setCustomName(forestName(name))
+      p.tell('Теперь ближайшего пса зовут ' + name)
+      return 1
+    }))))
   Object.keys(forestNames).forEach(key => command.then(event.commands.literal(key).executes(ctx =>
     forestTame(ctx.source.getPlayerOrException(), forestNames[key]))))
   ;['home', 'find', 'back', 'sos'].forEach(mode => command.then(event.commands.literal(mode).executes(ctx => {
@@ -332,7 +380,7 @@ ServerEvents.commandRegistry(event => {
     return forestCall(p, mode)
   })))
   event.register(command.executes(ctx => {
-    ctx.source.getPlayerOrException().tell('§aВожак · Лесник V\n§fПКМ свистком — по следу. Shift — ко мне.\n/dog home — к постели · /dog find — на поиски\n/dog back — ко мне · /dog sos — подать сигнал на минуту')
+    ctx.source.getPlayerOrException().tell('§aВожак · Лесник V\n§fShift + ПКМ мясом — приручить · /dog name Буран\n/dog rename Север — сменить кличку ближнего пса\nПКМ свистком — по следу. Shift — ко мне.\n/dog home — к постели · /dog find — на поиски\n/dog back — ко мне · /dog sos — подать сигнал на минуту')
     return 1
   }))
 })

@@ -19,9 +19,7 @@ public final class RoleSkins {
         else players.put(id, skin);
     }
 
+    public static boolean isForester(UUID id) { return SKINS.get("whiteout:forester").equals(players.get(id)); }
     public static void clear() { players.clear(); }
     public static ResourceLocation get(UUID id) { return players.get(id); }
-    public static String model(ResourceLocation skin) {
-        return skin == SKINS.get("whiteout:keeper") ? "slim" : "default";
-    }
 }

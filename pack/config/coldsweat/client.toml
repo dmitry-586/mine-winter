@@ -110,7 +110,7 @@
 	# The intensity of the shivering effect when the player is too cold
 	# ⌄
 	#Range: 0.0 ~ 2.0
-	"Shiver Intensity" = 1.0
+	"Shiver Intensity" = 0.0
 	#─────────────────────────────────────────────────────────────────────────
 	# The opacity of the pulsing red border around the screen when the player is too hot
 	# ⌄
@@ -125,7 +125,7 @@
 	# The amount of camera sway applied when the player is too hot
 	# ⌄
 	#Range: 0.0 ~ 2.0
-	"Heatstroke Sway Amount" = 1.0
+	"Heatstroke Sway Amount" = 0.0
 	#─────────────────────────────────────────────────────────────────────────
 	# The speed of the camera sway applied when the player is too hot
 	# ⌄

@@ -17,6 +17,11 @@
   "client": [
     "InventoryMixin",
     "RoleSkinMixin",
+    "KeyDefaultsMixin",
+    "MovementMixin",
+    "EquipmentMotionMixin",
+    "RigAccess",
+    "HeldEquipmentMixin",
     "RifleCatalogMixin",
     "RifleIconMixin",
     "RifleKeysMixin",

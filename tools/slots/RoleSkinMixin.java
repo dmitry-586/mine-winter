@@ -21,6 +21,6 @@ abstract class RoleSkinMixin {
     @Inject(method = "m_108564_", at = @At("HEAD"), cancellable = true)
     private void whiteout$model(CallbackInfoReturnable<String> result) {
         ResourceLocation skin = RoleSkins.get(((AbstractClientPlayer)(Object)this).m_20148_());
-        if (skin != null) result.setReturnValue(RoleSkins.model(skin));
+        if (skin != null) result.setReturnValue("default");
     }
 }

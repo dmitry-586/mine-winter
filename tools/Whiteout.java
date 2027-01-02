@@ -181,7 +181,7 @@ public class Whiteout {
                 || name.matches("mods/[^/]+\\.jar|WHITEOUT\\.(json|jar)|TLauncherAdditional\\.json|options\\.txt")
                 || name.matches("defaultconfigs/(dynamictrees|tinyinv|restrictedpickup|roomclimate|sophisticatedbackpacks)-server\\.toml")
                 || name.matches("kubejs/data/whiteout/structures/(trail_camp|trapper_hut|supply_cache|fisher_camp)\\.nbt")
-                || name.matches("kubejs/assets/kubejs/textures/(item|block)/[a-z0-9_]+\\.png")
+                || name.matches("kubejs/assets/kubejs/textures/(item|block|role)/[a-z0-9_]+\\.png")
                 || name.matches("kubejs/assets/kubejs/(models/(block|item)|blockstates)/[a-z0-9_]+\\.json")
                 || name.equals("kubejs/assets/minecraft/blockstates/furnace.json")
                 || name.equals("kubejs/assets/capshield/models/mesh/shield.mesh.json")
@@ -295,7 +295,7 @@ public class Whiteout {
     static final String RIFLE_PACK = "tacz/whiteout-springfield.zip";
 
     // Read only the single rifle and its dependencies from the verified TaCZ download.
-    static void riflePack(Path jar, Path pack) throws IOException {
+    static void riflePack(Path jar, Path pack, Path icons) throws IOException {
         String prefix = "assets/tacz/custom/tacz_default_gun/";
         boolean gun = false, ammo = false;
         try (ZipFile source = new ZipFile(jar.toFile());
@@ -313,7 +313,21 @@ public class Whiteout {
                 ZipEntry entry = new ZipEntry(name);
                 entry.setTime(1577836800000L);
                 out.putNextEntry(entry);
-                try (InputStream in = source.getInputStream(file)) { copyLimited(in, out, 8L * 1024 * 1024); }
+                if (name.equals("assets/tacz/textures/gun/slot/springfield1873_slot.png")) {
+                    Files.copy(icons.resolve("springfield.png"), out);
+                } else if (name.equals("assets/tacz/textures/ammo/slot/45_70.png")) {
+                    Files.copy(icons.resolve("cartridges.png"), out);
+                } else try (InputStream in = source.getInputStream(file)) {
+                    if (name.equals("assets/tacz/display/guns/springfield1873_display.json")) {
+                        // Only the third-person model. Keep the original sights and animations.
+                        ByteArrayOutputStream display = new ByteArrayOutputStream();
+                        copyLimited(in, display, 128 * 1024);
+                        String text = new String(display.toByteArray(), UTF_8)
+                                .replace("\"thirdperson\": [0.6, 0.6, 0.6]", "\"thirdperson\": [1.05, 0.93, 0.59]")
+                                .replaceFirst("(?s)\"hotbar_show\": \\{.*?\\}\\s*\\}", "\"hotbar_show\": {}");
+                        out.write(text.getBytes(UTF_8));
+                    } else copyLimited(in, out, 8L * 1024 * 1024);
+                }
                 out.closeEntry();
             }
         }
@@ -442,7 +456,7 @@ public class Whiteout {
         if (downloads.containsKey(TACZ)) {
             Path pack = stage.resolve(RIFLE_PACK);
             createDirectories(pack.getParent());
-            riflePack(replace.contains(TACZ) ? stage.resolve(TACZ) : target(profile, TACZ), pack);
+            riflePack(replace.contains(TACZ) ? stage.resolve(TACZ) : target(profile, TACZ), pack, stage.resolve("kubejs/assets/kubejs/textures/item"));
             Path current = target(profile, RIFLE_PACK);
             String hash = sha(pack);
             next.add(RIFLE_PACK + "\t" + hash);
@@ -455,6 +469,11 @@ public class Whiteout {
         long mods = wanted.keySet().stream().filter(n -> n.startsWith("mods/")).count();
         String result = "WHITEOUT - Mods in pack - " + mods
                 + (light ? "\nShaders disabled." : "\nMist graphics installed. Your shader choice is saved in game.");
+        if (remove.stream().anyMatch(name -> name.matches("mods/(handcrafted|decorative_blocks|mcw-(bridges|doors|roofs|trapdoors))-.*"))) {
+            result += "\nFurniture and decorative building mods were retired.\n"
+                    + "Back up old worlds BEFORE opening them. Missing blocks and items may disappear.\n"
+                    + "To keep those builds, use the previous pack in a separate profile.";
+        }
         if (replace.isEmpty() && remove.isEmpty()) return result + "\nAlready up to date." + extra;
         status("Installing WHITEOUT");
         Path backup = work.resolve("backups").resolve(temp.getFileName());

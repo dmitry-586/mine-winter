@@ -8,7 +8,6 @@ ClientEvents.highPriorityAssets(event => {
     })
   })
 
-  event.add('decorative_blocks:models/item/blockstate_copy_item', { parent: 'decorative_blocks:item/blockstate_copy_tool' })
   event.add('simplytents:models/block/rooftent', { parent: 'simplytents:block/roof_tent' })
 
   // У жидкости Cold Sweat свой рендер. Для всех уровней нужна текстура частиц.

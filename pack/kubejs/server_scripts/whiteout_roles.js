@@ -77,6 +77,7 @@ function syncRole(player) {
     data.putBoolean('WhiteoutSettled', true)
   }
   migrateWinterSkills(player, role)
+  if (player.data.whiteoutRole !== role) shareSkin(player, role)
   player.data.whiteoutRole = role
   player.data.whiteoutXP = data.getInt('WhiteoutXP')
   winterForks.forEach(n => player.data['whiteoutPick' + n] = Number(data.getInt('WhiteoutPick' + n)))
@@ -103,7 +104,21 @@ function syncRole(player) {
   sendRole(player, false)
 }
 
-PlayerEvents.loggedIn(event => syncRole(event.player))
+// Внешность привязана к UUID. Достаточно обмена при входе и выборе профессии.
+function shareSkin(player, role) {
+  player.server.players.forEach(other => {
+    if (other !== player) other.sendData('whiteout_skin', {id: String(player.uuid), role: role})
+  })
+}
+PlayerEvents.loggedIn(event => {
+  const player = event.player
+  syncRole(player)
+  event.server.players.forEach(other => {
+    if (other !== player && other.data.whiteoutRole)
+      player.sendData('whiteout_skin', {id: String(other.uuid), role: other.data.whiteoutRole})
+  })
+})
+PlayerEvents.loggedOut(event => shareSkin(event.player, ''))
 PlayerEvents.respawned(event => syncRole(event.player))
 PlayerEvents.tick(event => {
   if (!event.player.data.whiteoutRole && event.player.age % 10 === 0) syncRole(event.player)

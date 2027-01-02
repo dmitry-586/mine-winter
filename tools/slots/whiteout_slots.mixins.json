@@ -16,7 +16,9 @@
   ],
   "client": [
     "InventoryMixin",
+    "RoleSkinMixin",
     "RifleCatalogMixin",
+    "RifleIconMixin",
     "RifleKeysMixin",
     "CompactHudMixin",
     "FatigueHudMixin",

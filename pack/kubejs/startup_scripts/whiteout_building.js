@@ -1,8 +1,8 @@
-// Оставляем блоки в реестре для старых построек. Верстак и JEI используют один список.
+// Верстак и JEI используют один список укреплений.
 global.winterDecor = [
-  /^handcrafted:(?!spruce_(chair|shelf)$).+/,
-  /^decorative_blocks:.+/,
   /^mcwfences:(?!spruce_(stockade|wired)_fence$).+/,
-  /^mcwwindows:(?!window_base$|spruce_(window|shutter)$).+/,
-  /^mcw(doors|trpdoors|roofs|bridges):.+/
+  /^mcwwindows:(?!window_base$|spruce_(window|shutter)$).+/
 ]
+
+StartupEvents.modifyCreativeTab('mcwfences:fenceitemgroup', event => event.remove(global.winterDecor[0]))
+StartupEvents.modifyCreativeTab('mcwwindows:mcwwindows', event => event.remove(global.winterDecor[1]))

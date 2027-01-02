@@ -3,9 +3,17 @@ NetworkEvents.dataReceived('whiteout_pick_role', event => {
   if (!Client.screen && !event.player.data.whiteoutRole) roleMenu.AWAITING_CLASS_SELECTION.set(true)
 })
 
+const roleSkins = Java.loadClass('whiteout.RoleSkins')
+const skinId = Java.loadClass('java.util.UUID')
+ClientEvents.loggedOut(() => roleSkins.clear())
+NetworkEvents.dataReceived('whiteout_skin', event => {
+  roleSkins.set(skinId.fromString(event.data.getString('id')), event.data.getString('role'))
+})
+
 NetworkEvents.dataReceived('whiteout_role', event => {
   const data = event.player.data
   data.whiteoutRole = event.data.getString('role')
+  roleSkins.set(event.player.uuid, data.whiteoutRole)
   data.whiteoutRank = Number(event.data.getInt('rank'))
   data.whiteoutXP = Number(event.data.getInt('xp'))
   data.whiteoutIssued = event.data.getBoolean('issued')

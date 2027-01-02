@@ -62,7 +62,23 @@ ClientEvents.lang('ru_ru', event => {
     stove: 'Походная печь', hardcore_campfire: 'Костёр'
   })
   event.add('item.exhausted.hiking', 'Походные ботинки')
-  event.add('item.decorative_blocks.blockstate_copy_item', 'Копировщик состояния блока')
+  names('item.tacz.', { modern_kinetic_gun: 'Ружьё', ammo: 'Патроны', attachment: 'Деталь оружия' })
+  names('block.tacz.', { workbench_a: 'Оружейный стол', workbench_b: 'Оружейный стол', workbench_c: 'Оружейный стол' })
+  // Старые предметы Simply Tents доступны только в перенесённых мирах.
+  const tentColors = {
+    white: 'белый', orange: 'оранжевый', magenta: 'пурпурный', light_blue: 'голубой',
+    yellow: 'жёлтый', lime_green: 'лаймовый', pink: 'розовый', grey: 'серый',
+    light_grey: 'светло-серый', cyan: 'бирюзовый', purple: 'фиолетовый', blue: 'синий',
+    brown: 'коричневый', green: 'зелёный', red: 'красный', black: 'чёрный'
+  }
+  Object.keys(tentColors).forEach(color => {
+    const suffix = ['white', 'orange', 'magenta', 'yellow', 'lime_green', 'pink', 'light_grey', 'purple', 'red'].includes(color)
+    const half = suffix ? 'half_tent_' + color : color + '_half_tent'
+    event.add('item.simplytents.' + half + '_on_hand', 'Свёрток полупалатки · ' + tentColors[color])
+    event.add('item.simplytents.' + color + '_tenton_hand', 'Свёрток палатки · ' + tentColors[color])
+    event.add('item.simplytents.' + color + '_tent_roof_on_hand', 'Тент · ' + tentColors[color])
+  })
+  event.add('item.simplytents.brown_tent_corner_on_han', 'Угол палатки · коричневый')
   names('item.simplytents.', { tent_clamp: 'Зажим для палаток', tent_lock: 'Замок для палатки' })
   const tents = {
     tent: ['Походная палатка', 'Вход с двух сторон.'],

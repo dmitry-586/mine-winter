@@ -26,7 +26,6 @@ function registerWinterMenu() {
   const roleIds = Object.keys(global.winterRoles)
   const roles = roleIds.map(id => global.winterRoles[id])
   let selected = 0
-  let icons = null
   const screenEvent = 'net.minecraftforge.client.event.ScreenEvent$'
   const container = Java.loadClass('net.minecraft.client.gui.screens.inventory.AbstractContainerScreen')
   const sorter = Java.loadClass('whiteout.InventorySort')
@@ -45,81 +44,93 @@ function registerWinterMenu() {
     player.sendData('whiteout_sort', {menu: id, slot: slot.index})
   })
 
-  // Одна и та же сетка для первого выбора и /role. Координаты в единицах GUI.
-  let level = 0, side = 0, confirm = false, journal = null
-  const brief = {
-    'Полевая разделка':'Разделка', 'Лесная приманка':'Приманка', 'Тихая охота':'Охота', 'Дорога домой':'Домой',
-    'Без отходов':'Трофеи', 'Поиск людей':'Поиск', 'Точный блок':'Блок', 'Обратный удар':'Возврат',
-    'Грузовые сани':'Сумки', 'Ударная волна':'Волна', 'Стальной круг':'Круг', 'Горячий кирпич':'Кирпич',
-    'Тёплая грядка':'Грядка', 'Ночной запас':'Запас', 'Печной щит':'Щит', 'Тёплый этаж':'Этаж',
-    'Тёплый грунт':'Грунт', 'Долгая топка':'Топка', 'Зимний сад':'Сад', 'Общий сбор':'Сбор'
-  }
+  // Одинаковая геометрия для мыши и рисования, в единицах GUI Minecraft.
+  const texture = Java.loadClass('net.minecraft.resources.ResourceLocation')
+  const badges = roleIds.map(id => new texture('kubejs', 'textures/role/badge_' + id.split(':')[1] + '.png'))
+  const colors = [0x9de6bb, 0xffaa97, 0xffd18c]
   const access = Java.loadClass('net.minecraft.client.gui.screens.inventory.BookViewScreen$BookAccess')
   const book = Java.loadClass('net.minecraft.client.gui.screens.inventory.BookViewScreen')
+  let level = 0, side = 0, confirm = '', journal = null
   function owned() { return mc.getInstance().player.data }
-  function tab(i) { selected = i; level = 0; side = 0; confirm = false }
-  global.showWinterTree = () => {
+  function browse(n) {
+    level = n
     const data = owned()
-    tab(roleIds.indexOf(String(data.whiteoutRole)))
-    if (selected < 0) return
-    const rank = Number(data.whiteoutRank)
-    const ready = rank < 10 && Number(data.whiteoutXP) >= Number(global.winterCosts[rank])
-    level = ready ? rank : rank - 1
-    side = (data['whiteoutPick' + (level + 1)] || 1) - 1
+    side = data.whiteoutRole === roleIds[selected] ? Number(data['whiteoutPick' + (n + 1)] || 1) - 1 : 0
+    if (level === 9 && Number(data.whiteoutRank) === 9 && data.whiteoutRole === roleIds[selected] && !qualified(data,0)) side = 1
+    confirm = ''
+  }
+  function tab(i) {
+    selected = i
+    const data = owned()
+    const rank = data.whiteoutRole === roleIds[i] ? Number(data.whiteoutRank) : 0
+    browse(rank && rank < 10 && data.whiteoutXP >= global.winterCosts[rank] ? rank : Math.max(0,rank-1))
+  }
+  global.showWinterTree = () => {
+    const index = roleIds.indexOf(String(owned().whiteoutRole))
+    if (index < 0) return
+    tab(index)
     const page = Item.of('minecraft:written_book', {title:'WHITEOUT', author:'WHITEOUT', resolved:true, pages:['""']})
     journal = new book(access.fromItem(page))
     mc.getInstance().setScreen(journal)
   }
   function active(screen) { return screen instanceof menu || screen === journal }
   ForgeEvents.onEvent(screenEvent + 'Init$Post', e => {
-    if (e.screen instanceof menu) tab(0)
-    if (active(e.screen)) icons = roles.map(role => Item.of(role.item, role.tag))
+    if (e.screen instanceof menu && mc.getInstance().player) tab(0)
   })
   ForgeEvents.onEvent(screenEvent + 'Closing', e => {
     if (e.screen === journal) journal = null
   })
   function dimensions(screen) {
-    const w = Math.min(438, screen.width - 8)
-    return {x:Math.floor((screen.width - w) / 2), y:Math.floor((screen.height - 222) / 2), w:w, a:Math.floor((w - 16) / 3), b:Math.min(218, Math.floor(w * 0.49))}
+    const w = Math.min(440, screen.width - 8)
+    return {x:Math.floor((screen.width-w)/2), y:Math.floor((screen.height-222)/2), w:w,
+      tab:Math.floor((w-10)/3), step:Math.floor((w-10)/10), half:Math.floor((w-14)/2)}
   }
-  function hit(d, x, y) {
-    x -= d.x; y -= d.y
-    if (x < 6 || y < 5 || x >= d.w - 6 || y >= 217) return -1
-    if (y < 32) return Math.min(2, Math.floor((x - 6) / (d.a + 2)))
-    if (y < 53) return -1
-    if (y >= 196) return x < d.b ? 23 : 24
-    if (y >= 193 || x < 30 || x >= d.b) return -1
-    const i = Math.floor((y - 53) / 14)
-    const right = x >= Math.floor((d.b + 30) / 2) && roles[selected].tree[i].length === 2
-    return 3 + 2 * i + (right ? 1 : 0)
+  function hit(d,x,y) {
+    x -= d.x + 6
+    y -= d.y
+    if (x < 0 || x >= d.w-12) return -1
+    if (y >= 5 && y < 32 && x < 3*d.tab && x%d.tab < d.tab-2) return Math.floor(x/d.tab)
+    const start = Math.floor((d.w-10-d.step*10)/2)
+    if (y >= 51 && y < 70 && x >= start && x < start+d.step*10 && (x-start)%d.step < d.step-2)
+      return 3 + Math.floor((x-start)/d.step)
+    if (x === d.half || x === d.half+1) return -1
+    const right = x > d.half ? 1 : 0
+    if (y >= 86 && y < 191 && roles[selected].tree[level].length === 2) return 13+right
+    if (y >= 196 && y < 216) return 15+right
+    return -1
   }
-  function canLearn(data) {
-    if (data.whiteoutRole !== roleIds[selected] || Number(data.whiteoutRank) !== level ||
-        data.whiteoutXP < global.winterCosts[level] || roles[selected].tree[level].length !== 2) return false
-    return level < 9 || [3,4,6,8,9].filter(n => Number(data['whiteoutPick' + n]) === side + 1).length >= 2
+  function qualified(data,index) {
+    return level < 9 || [3,4,6,8,9].filter(n => Number(data['whiteoutPick'+n]) === index+1).length >= 2
   }
-  function click(screen, i) {
+  function pending(data) {
+    return data.whiteoutRole === roleIds[selected] && Number(data.whiteoutRank) === level &&
+      data.whiteoutXP >= global.winterCosts[level] && roles[selected].tree[level].length === 2
+  }
+  function click(screen,i) {
     if (i < 0) return
     const first = screen instanceof menu
+    const data = owned()
     if (i < 3) tab(i)
-    else if (i < 23) {
-      level = Math.floor((i - 3) / 2)
-      side = (i - 3) % 2
-      confirm = false
-    } else if (i === 23) {
-      if (first) {level = 0; side = 0; confirm = false; return}
-      if (owned().whiteoutRole !== roleIds[selected] || owned().whiteoutRank < roles[selected].unlock) return
-      if (owned().whiteoutIssued && confirm !== 'gear') {confirm = 'gear'; return}
+    else if (i < 13) browse(i-3)
+    else if (i < 15) {
+      side = i-13
+      confirm = ''
+    } else if (i === 15) {
+      if (first) {browse(0); return}
+      if (data.whiteoutRole !== roleIds[selected]) {tab(roleIds.indexOf(String(data.whiteoutRole))); return}
+      if (data.whiteoutRank < roles[selected].unlock) return
+      if (data.whiteoutIssued && confirm !== 'gear') {confirm = 'gear'; return}
       mc.getInstance().setScreen(null)
       mc.getInstance().getConnection().sendCommand('role gear')
     } else if (first) {
       if (confirm !== 'role') {confirm = 'role'; return}
       channel.CHANNEL.sendToServer(new packet(roleIds[selected], []))
       screen.onClose()
-    } else if (canLearn(owned())) {
+    } else if (pending(data)) {
+      if (!qualified(data,side)) return
       if (confirm !== 'learn') {confirm = 'learn'; return}
       mc.getInstance().setScreen(null)
-      mc.getInstance().getConnection().sendCommand('role ' + (level + 1) + ' ' + (side + 1))
+      mc.getInstance().getConnection().sendCommand('role ' + (level+1) + ' ' + (side+1))
     } else mc.getInstance().setScreen(null)
   }
   ForgeEvents.onEvent(screenEvent + 'MouseButtonPressed$Pre', e => {
@@ -130,12 +141,13 @@ function registerWinterMenu() {
   ForgeEvents.onEvent(screenEvent + 'KeyPressed$Pre', e => {
     if (!active(e.screen)) return
     const k = Number(e.keyCode)
-    if (k === 256 && e.screen === journal) return
+    if (k === 256 && e.screen === journal && !confirm) return
     e.setCanceled(true)
-    if (k >= 49 && k <= 51) tab(k - 49)
-    if (k === 264 || k === 265) click(e.screen, 3 + 2 * ((level + (k === 264 ? 1 : 9)) % 10))
-    if (k === 262 || k === 263) click(e.screen, 3 + 2 * level + (roles[selected].tree[level].length === 2 ? 1 - side : 0))
-    if (k === 257 || k === 335) click(e.screen, 24)
+    if (k === 256) confirm = ''
+    if (k >= 49 && k <= 51) tab(k-49)
+    if (k === 264 || k === 265) browse((level + (k === 264 ? 1 : 9)) % 10)
+    if ((k === 262 || k === 263) && roles[selected].tree[level].length === 2) click(e.screen,k === 262 ? 14 : 13)
+    if (k === 257 || k === 335) click(e.screen,16)
   })
   ForgeEvents.onEvent(screenEvent + 'Render$Pre', e => {
     if (!active(e.screen)) return
@@ -146,67 +158,82 @@ function registerWinterMenu() {
     let data = owned()
     let own = !first && data.whiteoutRole === roleIds[selected]
     let d = dimensions(e.screen)
-    let hover = hit(d, e.mouseX, e.mouseY)
+    let hover = hit(d,e.mouseX,e.mouseY)
     let r = roles[selected]
     let rank = own ? Number(data.whiteoutRank) : 0
-    let pose = g.pose()
-    let gold = 0xffd18c, frost = 0xbad7e7, mint = 0x9de6c3
-    g.fill(0, 0, e.screen.width, e.screen.height, 0x99061119 | 0)
-    pose.pushPose()
+    let row = r.tree[level]
+    let fork = row.length === 2
+    let learn = own && pending(data)
+    let gold = 0xffd18c, frost = 0xbad7e7, mint = 0x9de6c3, accent = colors[selected]
     function fill(x,y,w,h,c) { g.fill(x,y,x+w,y+h,c | 0) }
-    function draw(s,x,y,c,w) { g.drawWordWrap(font, Text.of(String(s)), x, y, w || d.w, c) }
-    function center(s,x,y,w,c) { draw(s, x + Math.floor((w - font.width(s)) / 2), y, c) }
+    function draw(s,x,y,c,w) { g.drawWordWrap(font,Text.of(String(s)),x,y,w || d.w,c) }
+    function center(s,x,y,w,c) { draw(s,x+Math.floor((w-font.width(s))/2),y,c) }
+    g.fill(0,0,e.screen.width,e.screen.height,0x99061119 | 0)
+    let pose = g.pose()
+    pose.pushPose()
     try {
-      pose.translate(d.x, d.y, 0)
+      pose.translate(d.x,d.y,0)
       fill(0,0,d.w,222,0xff0f1f2c)
       roles.forEach((v,i) => {
-        let x = 6 + i * (d.a + 2)
-        fill(x,5,d.a,27,i === selected ? 0xff34586b : hover === i ? 0xff294456 : 0xff1d303e)
-        if (selected === i) fill(x,30,d.a,2,gold | 0xff000000)
-        g.renderItem(icons[i], x+5,10)
-        draw('§l'+v.name,x+26,9,0xffffff)
-        if (d.a > 113) draw(v.job,x+26,19,frost)
-        else draw(['Охота','Защита','Отопление'][i],x+26,19,frost)
+        let x = 6+i*d.tab
+        fill(x,5,d.tab-2,27,i === selected ? 0xff34586b : hover === i ? 0xff294456 : 0xff1d303e)
+        if (selected === i) fill(x,30,d.tab-2,2,colors[i] | 0xff000000)
+        g.blit(badges[i],x+5,10,0,0,16,16,16,16)
+        draw('§l'+v.name,x+26,9,colors[i])
+        draw(d.tab > 117 ? v.job : ['Охота','Защита','Отопление'][i],x+26,19,0xe2eff5)
       })
-      draw(first ? 'Профессия на весь мир' : own ? r.name+' '+global.winterRanks[rank-1]+' · '+data.whiteoutXP+' опыта' : 'Обзор профессии',9,39,gold)
-      if (d.w >= 360) draw('1–3 · роли   ↑↓ · уровни',d.w-124,39,frost)
-      let mid = Math.floor((d.b+30)/2)
-      r.tree.forEach((row,i) => {
-        let y=53+14*i
-        let picked = Number(data['whiteoutPick'+(i+1)])
-        draw(global.winterRanks[i],8,y+2,rank>i ? mint : frost)
-        row.forEach((node,j) => {
-          let x = j ? mid : 30
-          let w = (row.length === 2 && !j ? mid : d.b)-x-2
-          let lit = level === i && side === j
-          let learned = i < rank && (row.length === 1 || picked === j+1)
-          fill(x,y,w,13,lit ? 0xff906437 : hover === 3+i*2+j ? 0xff42617a : learned ? 0xff234e48 : 0xff203647)
-          let title = node[0]
-          if (font.width(title) > w-3 && brief[title]) title = brief[title]
-          if (font.width(title) > w-2) title = font.plainSubstrByWidth(title,w-9)+'…'
-          center(title,x,y+2,w,lit ? 0xffffff : learned ? mint : frost)
-        })
+      let xp = own ? data.whiteoutXP+(rank < 10 && data.whiteoutXP < global.winterCosts[rank] ? '/'+global.winterCosts[rank] : '')+' опыта' : ''
+      draw(own ? 'Уровень '+rank+'   ·   '+xp : first ? 'Профессия на весь мир' : 'Обзор профессии',8,38,gold)
+      let hint = d.w < 375 ? '↑↓ уровни' : '1–3 роли   ↑↓ уровни   ←→ навык'
+      draw(hint,d.w-8-font.width(hint),38,frost)
+      for (let n=0;n<10;n++) {
+        let x = 6+Math.floor((d.w-10-d.step*10)/2)+d.step*n
+        let ready = own && n === rank && data.whiteoutXP >= global.winterCosts[n]
+        fill(x,51,d.step-2,19,n === level ? accent | 0xff000000 : hover === 3+n ? 0xff375267 : n < rank ? 0xff224438 : 0xff203647)
+        center(String(n+1),x,56,d.step-2,n === level ? 0x11232a : ready ? gold : n < rank ? mint : 0xe2eff5)
+        if (r.tree[n].length === 2) {
+          let mark = n === level ? 0xff25444c : ready ? 0xffffce89 : 0xff8eabbb
+          fill(x+Math.floor(d.step/2)-5,66,3,1,mark)
+          fill(x+Math.floor(d.step/2),66,3,1,mark)
+        }
+      }
+      let state = rank > level ? 'Освоено' : level === 9 ? 'Нужны 2 навыка в ветке' :
+        learn ? 'Выбери один навык' : fork ? 'Один из двух навыков' : 'Откроется сразу'
+      draw('Уровень '+(level+1)+'   ·   '+state,8,74,learn ? gold : 0xe2eff5)
+      let cost = global.winterCosts[level]+' опыта'
+      if (level && rank <= level) draw(cost,d.w-8-font.width(cost),74,gold)
+      row.forEach((node,i) => {
+        let x = 6+i*(d.half+2), w = fork ? d.half : d.w-12
+        let chosen = rank > level && (!fork || Number(data['whiteoutPick'+(level+1)]) === i+1)
+        let focus = fork && rank <= level && side === i
+        fill(x,86,w,105,chosen ? 0xff1e4039 : focus ? 0xff304c60 : fork && hover === i+13 ? 0xff294456 : 0xff1c303f)
+        if (focus || chosen) fill(x,86,w,2,(chosen ? mint : accent) | 0xff000000)
+        draw('§l'+node[0],x+6,92,chosen ? mint : 0xffffff)
+        if (fork) {
+          let path = r.paths[i]
+          let label = chosen ? 'Освоено' : rank > level ? 'Закрыто' : ''
+          if (own && level === 9 && rank < 10) label = qualified(data,i) ? 'Готово' : 'Закрыто'
+          draw(path,x+6,104,accent)
+          if (label) draw(label,x+w-6-font.width(label),104,chosen ? mint : gold)
+        }
+        draw(node[1],x+6,fork ? 116 : 109,0xe1edf3,w-12)
+        if (!level) {
+          draw('За что дают опыт',x+6,144,accent)
+          draw(r.practice,x+6,156,0xe1edf3,w-12)
+          draw(r.tool+'   ·   уровень '+r.unlock,x+6,177,gold)
+        }
       })
-      let x=d.b+7, w=d.w-x-11, row=r.tree[level], node=row[side]
-      fill(d.b+1,53,d.w-d.b-7,139,0xff162d3d)
-      draw(global.winterRanks[level]+' · '+global.winterCosts[level]+' опыта',x,60,gold)
-      draw('§l'+node[0],x,74,0xffffff,w)
-      draw(node[1],x,85,frost,w)
-      let learn = !first && canLearn(data)
-      let note = level === 9 ? 'Нужны 2 выбора · '+r.paths[side] : row.length === 2 ? r.paths[side]+' · один из двух' : ''
-      if (own && rank > level && row.length === 2) note = Number(data['whiteoutPick' + (level+1)]) === side+1 ? 'Навык освоен' : 'Выбран другой навык'
-      if (note) draw(font.width(note) > w ? (level === 9 ? 'Два выбора в ветке' : r.paths[side]) : note,x,179,gold,w)
-      else if (level === 0) draw(r.practice,x,158,mint,w)
       let gear = own && rank >= r.unlock
-      fill(6,196,d.b-8,20,hover === 23 ? 0xff375267 : 0xff203647)
-      let left = first ? 'Обзор · I' : !gear ? 'Снаряжение · '+global.winterRanks[r.unlock-1] :
+      fill(6,196,d.half,20,hover === 15 ? 0xff375267 : 0xff203647)
+      let left = first ? 'К первому уровню' : !own ? 'Мои навыки' : !gear ? 'Предмет с уровня '+r.unlock :
         confirm === 'gear' ? 'За 3 слитка железа?' : data.whiteoutIssued ? 'Заменить предмет' : 'Забрать предмет'
-      center(left,6,202,d.b-8,gear || first ? frost : 0x869ba7)
-      fill(d.b+1,196,d.w-d.b-7,20,hover === 24 ? 0xffffdda4 : 0xffefbf7b)
+      center(left,6,202,d.half,own && !gear ? 0xacc0ce : frost)
+      let allowed = !learn || qualified(data,side)
+      fill(d.half+8,196,d.half,20,!allowed ? 0xff364758 : hover === 16 ? 0xffffdda4 : 0xffefbf7b)
       let action = first ? confirm === 'role' ? 'Подтвердить навсегда' : 'Выбрать · '+r.name :
-        learn ? confirm === 'learn' ? 'Подтвердить навык' : 'Освоить · '+node[0] : 'Закрыть'
-      if (learn && font.width(action) > d.w-d.b-10) action = 'Освоить навык'
-      center(action,d.b+1,202,d.w-d.b-7,0x16232c)
+        learn ? !allowed ? 'Нужны 2 навыка ветки' : confirm === 'learn' ? 'Подтвердить навык' : 'Освоить · '+row[side][0] : 'Закрыть'
+      if (learn && allowed && font.width(action) > d.half-6) action = 'Освоить навык'
+      center(action,d.half+8,202,d.half,allowed ? 0x16232c : frost)
     } finally { pose.popPose() }
   })
 

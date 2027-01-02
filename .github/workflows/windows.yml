@@ -244,42 +244,50 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - revision: 4a0dcb6143709b3d38aa3f526b90173d890173eb
+            mode: Light
+            previous: 72
+            retired: 7
+          - revision: 4a0dcb6143709b3d38aa3f526b90173d890173eb
+            mode: Mist
+            previous: 74
+            retired: 7
           - revision: 3e2280dfc7429c5bd1a57e2b607e18bc4840971b
             mode: Light
             previous: 70
-            retired: 0
+            retired: 7
           - revision: 3e2280dfc7429c5bd1a57e2b607e18bc4840971b
             mode: Mist
             previous: 72
-            retired: 0
+            retired: 7
           - revision: 5563e415a8eb1984cb52ca075bd5fa4f47f37159
             mode: Light
             previous: 73
-            retired: 4
+            retired: 11
           - revision: 4e723a205b5cbe395f53e62c262b31b8ffb4a224
             mode: Light
             previous: 70
-            retired: 0
+            retired: 7
           - revision: 4e723a205b5cbe395f53e62c262b31b8ffb4a224
             mode: Mist
             previous: 72
-            retired: 0
+            retired: 7
           - revision: 9feb251b4fc0926ace22a91b602b028d8843e60b
             mode: Light
             previous: 70
-            retired: 0
+            retired: 7
           - revision: 9feb251b4fc0926ace22a91b602b028d8843e60b
             mode: Mist
             previous: 72
-            retired: 0
+            retired: 7
           - revision: 544b94633722adfe638040e954d9765c0af0027e
             mode: Light
             previous: 70
-            retired: 0
+            retired: 7
           - revision: 544b94633722adfe638040e954d9765c0af0027e
             mode: Mist
             previous: 72
-            retired: 0
+            retired: 7
     runs-on: windows-2022
     timeout-minutes: 15
     steps:
@@ -302,7 +310,7 @@ jobs:
           if ($LASTEXITCODE) { throw 'Cannot extract previous pack' }
           $light = '${{ matrix.mode }}' -eq 'Light'
           $flag = if ($light) { '--no-shaders' } else { '--shaders' }
-          $expected = if ($light) { 72 } else { 74 }
+          $expected = if ($light) { 65 } else { 67 }
           & "$env:JAVA_HOME\bin\java.exe" -jar WHITEOUT-Update.jar --cli --archive bootstrap.zip $flag
           if ($LASTEXITCODE -or @(Get-ChildItem "$game\mods\*.jar").Count -ne ${{ matrix.previous }}) { throw 'Previous install failed' }
 
@@ -340,6 +348,12 @@ jobs:
               !(Test-Path "$game\tacz\whiteout-springfield.zip") -or
               !(Test-Path "$game\mods\tacz-forge-*.jar") -or
               !(Test-Path "$game\kubejs\server_scripts\whiteout_equipment.js")) { throw 'Role equipment missing' }
+          if ($entries -notcontains 'whiteout/slots/RoleSkinMixin.class' -or
+              $entries -notcontains 'whiteout/slots/RifleIconMixin.class') { throw 'Role rendering missing' }
+          foreach ($role in 'forester','keeper','porter') {
+            $textures = "$game\kubejs\assets\kubejs\textures\role"
+            if (!(Test-Path "$textures\$role.png") -or !(Test-Path "$textures\badge_$role.png")) { throw "Missing $role textures" }
+          }
           if ($entries -notcontains 'whiteout/InventorySort.class') { throw 'Inventory sorting missing' }
           if ($entries -notcontains 'whiteout/slots/CampfireMixin.class' -or $entries -notcontains 'whiteout/CampFuel.class') { throw 'Campfire fix missing' }
           if ($entries -notcontains 'whiteout/slots/SleepMixin.class') { throw 'Sleep fix missing' }

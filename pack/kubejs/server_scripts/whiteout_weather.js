@@ -147,7 +147,7 @@ function applyFront(player, degrees) {
     // В прогретой комнате воздух общий. Близость к печи всё ещё даёт
     // несколько градусов. В просторном зале тот же огонь прогреет лишь часть.
     if (room && room.sealed && room.stored > 8) {
-      let mix = Math.min(1, (room.stored - 8) / 19)
+      let mix = Math.min(1, (room.stored - 8) / (room.onFloor ? 6 : 12))
       let floor = (12 + Math.min(6, room.passive)) / 25
       amount += Math.max(0, floor - base - amount) * mix
     }
@@ -255,6 +255,7 @@ LevelEvents.tick('minecraft:overworld', event => {
     }
     const survival = !player.isCreative() && !player.isSpectator()
     let extra = Math.round(wind * exposure * 10) / 10
+    if (!survival && !player.isSpectator()) houseHeat(player, now)
     if (survival) {
       easeStart(player, age)
       extra -= stoveShelter(player, extra)

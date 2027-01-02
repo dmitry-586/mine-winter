@@ -182,7 +182,7 @@ PlayerEvents.tick(e => {
     sledAid(p, sled)
   } else if (d.guardAid) d.guardAid = false
   if (driving && p.age % 20 === 0 && (sled.hasChest() || sled.persistentData.contains('WhiteoutCargo') ||
-      sled.passengers.size() > (sled.hasPuller() ? 2 : 1))) {
+      sled.passengers.size() > 1)) {
     if (!d.guardTrip || d.guardTrip.sled !== sled) d.guardTrip = { sled: sled, start: sled.position() }
     if (d.guardTrip.start.distanceToSqr(sled.position()) >= 1024) {
       global.winterXP(p, 'freight', 8, 400)
@@ -217,6 +217,7 @@ global.guardCargo = (p, sled, item) => {
   }
   tag.putBoolean(key, true)
   sled.persistentData.put('WhiteoutCargo', tag)
+  global.trailGear(sled, null)
   if (!p.isCreative()) item.shrink(1)
   p.setStatusMessage('Мест для груза · ' + cargoRows(tag) * 9 + '   Shift + ПКМ пустой рукой')
   return true

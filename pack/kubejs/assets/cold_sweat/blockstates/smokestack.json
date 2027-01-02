@@ -1,0 +1,108 @@
+{
+  "variants": {
+    "facing=up,encased=true": {
+      "model": "cold_sweat:block/smokestack_encased"
+    },
+    "facing=up,encased=false": {
+      "model": "kubejs:block/flue_straight"
+    },
+    "facing=down,encased=true": {
+      "model": "cold_sweat:block/smokestack_encased",
+      "x": 180
+    },
+    "facing=down,encased=false": {
+      "model": "kubejs:block/flue_straight",
+      "x": 180
+    },
+    "facing=north,encased=true": {
+      "model": "cold_sweat:block/smokestack_encased",
+      "x": 90
+    },
+    "facing=north,encased=false": {
+      "model": "kubejs:block/flue_straight",
+      "x": 90
+    },
+    "facing=east,encased=true": {
+      "model": "cold_sweat:block/smokestack_encased",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,encased=false": {
+      "model": "kubejs:block/flue_straight",
+      "x": 90,
+      "y": 90
+    },
+    "facing=south,encased=true": {
+      "model": "cold_sweat:block/smokestack_encased",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,encased=false": {
+      "model": "kubejs:block/flue_straight",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,encased=true": {
+      "model": "cold_sweat:block/smokestack_encased",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,encased=false": {
+      "model": "kubejs:block/flue_straight",
+      "x": 90,
+      "y": 270
+    },
+    "facing=bend,elbow=0": {
+      "model": "kubejs:block/flue_straight"
+    },
+    "facing=bend,elbow=1": {
+      "model": "kubejs:block/flue_elbow"
+    },
+    "facing=bend,elbow=2": {
+      "model": "kubejs:block/flue_elbow",
+      "y": 90
+    },
+    "facing=bend,elbow=3": {
+      "model": "kubejs:block/flue_elbow",
+      "y": 180
+    },
+    "facing=bend,elbow=4": {
+      "model": "kubejs:block/flue_elbow",
+      "y": 270
+    },
+    "facing=bend,elbow=5": {
+      "model": "kubejs:block/flue_elbow",
+      "x": 180
+    },
+    "facing=bend,elbow=6": {
+      "model": "kubejs:block/flue_elbow",
+      "x": 180,
+      "y": 90
+    },
+    "facing=bend,elbow=7": {
+      "model": "kubejs:block/flue_elbow",
+      "x": 180,
+      "y": 180
+    },
+    "facing=bend,elbow=8": {
+      "model": "kubejs:block/flue_elbow",
+      "x": 180,
+      "y": 270
+    },
+    "facing=bend,elbow=9": {
+      "model": "kubejs:block/flue_corner"
+    },
+    "facing=bend,elbow=10": {
+      "model": "kubejs:block/flue_corner",
+      "y": 90
+    },
+    "facing=bend,elbow=11": {
+      "model": "kubejs:block/flue_corner",
+      "y": 180
+    },
+    "facing=bend,elbow=12": {
+      "model": "kubejs:block/flue_corner",
+      "y": 270
+    }
+  }
+}

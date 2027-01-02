@@ -30,7 +30,7 @@ abstract class StoveModelMixin {
     @Inject(method = "m_7926_", at = @At("TAIL"))
     private void whiteout$models(StateDefinition.Builder<Block, BlockState> builder, CallbackInfo callback) {
         if ((Object) this instanceof FurnaceBlock) {
-            builder.m_61104_(IntegerProperty.m_61631_("stove", 0, 4));
+            builder.m_61104_(IntegerProperty.m_61631_("stove", 0, 6));
         }
     }
 }
@@ -49,6 +49,17 @@ abstract class FurnaceMixin {
         var self = (FurnaceMixin) (Object) furnace;
         if (self.whiteout$secondTick) return;
         var data = ((IForgeBlockEntity) furnace).getPersistentData();
+        if (data.m_128441_("HobX") && self.f_58316_ <= 1 && !furnace.m_8020_(0).m_41619_()) {
+            var origin = new BlockPos(data.m_128451_("HobX"), pos.m_123342_(), data.m_128451_("HobZ"));
+            var fire = level.m_7702_(origin);
+            if (fire instanceof FurnaceBlockEntity main && level.m_8055_(origin).m_61143_(AbstractFurnaceBlock.f_48684_) &&
+                    ((IForgeBlockEntity) main).getPersistentData().m_128451_("StoveTier") >= 3) {
+                self.f_58316_ = self.f_58317_ = 20;
+                if (!state.m_61143_(AbstractFurnaceBlock.f_48684_))
+                    level.m_46597_(pos, state.m_61124_(AbstractFurnaceBlock.f_48684_, true));
+                return;
+            }
+        }
         int mode = data.m_128451_("StoveMode");
         if (mode == 0 || mode == 3) return; // ordinary and summer cooking
         boolean empty = furnace.m_8020_(0).m_41619_();

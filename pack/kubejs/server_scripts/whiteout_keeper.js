@@ -72,6 +72,26 @@ function stampStove(block, tier) {
   })
 }
 
+// Переход старой плиты на отдельный инвентарь без замены уже работающей топки.
+function stoveHob(block, data, stone) {
+  const hob = stoveSide(block, data.getInt('HobSide'))
+  if (hob.id === 'minecraft:furnace') {
+    if (!hob.entity || !hob.entity.persistentData.contains('HobX') ||
+        hob.entity.persistentData.getInt('HobX') !== block.x || hob.entity.persistentData.getInt('HobZ') !== block.z) return null
+  } else if (hob.id !== 'kubejs:stove_hob') return null
+  const tier = stone ? '6' : '5'
+  if (String(hob.properties.get('stove')) !== tier) {
+    hob.set('minecraft:furnace', { facing: String(block.properties.get('facing')), stove: tier,
+      lit: String(hob.properties.get('lit')) === 'true' ? 'true' : 'false' })
+    const plate = block.level.getBlock(hob.pos).entity
+    plate.setCustomName(Text.of('Плита русской печи'))
+    plate.persistentData.putInt('HobX', block.x)
+    plate.persistentData.putInt('HobZ', block.z)
+    plate.setChanged()
+  }
+  return block.level.getBlock(hob.pos)
+}
+
 function improveStove(player, block, data, tier) {
   const rank = Number(player.data.whiteoutRank)
   if (tier === 1) {
@@ -85,15 +105,16 @@ function improveStove(player, block, data, tier) {
     let side = stoveSide(block, 1)
     let sign = side.id === 'minecraft:air' && side.up.id === 'minecraft:air' ? 1 : -1
     let extension = stoveSide(block, sign)
-    if (extension.id !== 'minecraft:air' || block.up.id !== 'minecraft:air' || extension.up.id !== 'minecraft:air') return 'Освободи место над печью и сбоку'
+    if (extension.id !== 'minecraft:air' || !['minecraft:air', 'cold_sweat:smokestack'].includes(block.up.id) || extension.up.id !== 'minecraft:air') return 'Освободи место над печью и сбоку'
     if (!stoveCost(player, { 'minecraft:brick': 12, 'minecraft:iron_ingot': 2 }, 'Нужно 12 кирпичей и 2 слитка железа')) return
     extension.set('kubejs:stove_hob', { facing: String(block.properties.get('facing')), powered: 'false' })
     data.putInt('HobSide', sign)
+    stoveHob(block, data, false)
     stampStove(block, 3)
-    return 'Русская печь · обе половины открывают одну топку'
+    return 'Русская печь · готовь отдельно на соседней плите'
   }
-  const hob = stoveSide(block, data.getInt('HobSide'))
-  if (hob.id !== 'kubejs:stove_hob') return 'Плита повреждена · разбери печь'
+  const hob = stoveHob(block, data, tier === 4)
+  if (!hob) return 'Плита повреждена · разбери печь'
   if (!data.getBoolean('Mass')) {
     if (rank < 7) return 'Запас тепла · с VII уровня'
     if (!stoveCost(player, { 'minecraft:brick': 8 }, 'Для запаса нужно 8 кирпичей')) return
@@ -102,7 +123,7 @@ function improveStove(player, block, data, tier) {
   }
   if (tier === 3 && rank >= 10 && Number(player.data.whiteoutPick10) > 0) {
     if (!stoveCost(player, { 'minecraft:stone': 8 }, 'Для облицовки нужно 8 камней')) return
-    hob.set('kubejs:stove_hob', { facing: String(block.properties.get('facing')), powered: 'true' })
+    stoveHob(block, data, true)
     data.putBoolean('Garden', stoveChoice(player, 10, 2))
     stampStove(block, 4)
     return 'Каменная печь · ' + (data.getBoolean('Garden') ? 'зимний сад' : 'до восьми минут тепла')
@@ -112,9 +133,9 @@ function improveStove(player, block, data, tier) {
 
 function turnStove(player, block, data) {
   const tier = data.getInt('StoveTier')
+  trackHeater(player, block, 'stove')
   if (!tier) {
     stampStove(block, 1)
-    trackHeater(player, block, 'stove')
     if (!player.isCreative() && !player.persistentData.getBoolean('WhiteoutFirstStove')) {
       player.persistentData.putBoolean('WhiteoutFirstStove', true)
       global.winterXP(player, 'keeperFirst', 10, 0)
@@ -135,7 +156,7 @@ function turnStove(player, block, data) {
   let mode = (data.getInt('StoveMode') + 1) % (tier >= 3 && stoveChoice(player, 9, 1) ? 5 : 3)
   if (mode === 4 && String(block.properties.get('lit')) !== 'true' && block.entity.getItem(1).isEmpty()) return 'Сначала положи топливо в печь'
   data.putInt('StoveMode', mode)
-  return stoveNames[mode] + (data.getBoolean('Mass') ? ' · запас ' + data.getInt('StoredHeat') + ' с' : '')
+  return stoveNames[mode] + (data.getBoolean('Floor') ? ' · пол ' + data.getInt('FloorCount') + '/64' : '') + (data.getBoolean('Mass') ? ' · запас ' + data.getInt('StoredHeat') + ' с' : '')
 }
 
 function clickStove(event, block) {
@@ -160,7 +181,15 @@ function stoveUser(event) {
 }
 
 BlockEvents.rightClicked('minecraft:furnace', event => {
-  if (stoveUser(event) && event.block.entity) clickStove(event, event.block)
+  if (!stoveUser(event) || !event.block.entity) return
+  if (event.block.entity.persistentData.contains('HobX')) {
+    if (event.item.id === 'kubejs:stove_key') {
+      event.player.setStatusMessage('Плита · готовит от соседней топки или своего топлива')
+      event.cancel()
+    }
+    return
+  }
+  clickStove(event, event.block)
 })
 
 function hobParent(hob) {
@@ -187,9 +216,16 @@ BlockEvents.broken('kubejs:stove_hob', event => {
 })
 BlockEvents.broken('minecraft:furnace', event => {
   const block = event.block
-  if (!block.entity || block.entity.persistentData.getInt('StoveTier') < 3) return
-  const hob = stoveSide(block, block.entity.persistentData.getInt('HobSide'))
-  if (hob.id === 'kubejs:stove_hob') hob.set('minecraft:air')
+  if (!block.entity) return
+  const data = block.entity.persistentData
+  if (data.contains('HobX') && hobParent(block)) {
+    event.player.setStatusMessage('Разбери печь со стороны топки')
+    event.cancel()
+    return
+  }
+  if (data.getInt('StoveTier') < 3) return
+  const hob = stoveHob(block, data, data.getInt('StoveTier') === 4)
+  if (hob) hob.set('minecraft:air')
 })
 
 function warmBrick(player) {
@@ -202,19 +238,10 @@ function warmBrick(player) {
     else player.inventory.setItem(i, Item.of('minecraft:brick'))
   }
   player.data.carriedHeat = active
-  let current = null
-  FrontTemp.getModifiers(player, FrontRate).forEach(mod => {
-    if (mod.getNBT().getBoolean('HotBrick')) current = mod
-  })
-  let factor = active && FrontTemp.get(player, FrontWorld) <= 0 ? 2 / 3 : 1
-  if (current) {
-    current.setTemperature(factor)
-    if (active) current.setTicksExisted(0)
-  } else if (active) {
-    current = new FrontModifier(factor, FrontMultiply)
-    current.getNBT().putBoolean('HotBrick', true)
-    current.expires(40)
-    FrontTemp.addModifier(player, current, FrontRate, FrontLast)
+  // Один источник на игрока. Не продлеваем срок при передаче, не перегреваем.
+  if (active) {
+    const cold = -FoodTemp.get(player, FoodCore)
+    if (cold > 0) FoodTemp.add(player, FoodCore, Math.min(3, cold))
   }
 }
 
@@ -274,7 +301,8 @@ BlockEvents.rightClicked('minecraft:bricks', event => {
     }
   }
   if (stoveChoice(player, 8, 1) || stoveChoice(player, 8, 2)) {
-    if (global.ductHeat(block.level, block.up.pos) <= 0) {
+    const room = masonryRoom(block.up)
+    if (!(room && stoveVents.has(room.key)) && global.ductHeat(block.level, block.up.pos) <= 0) {
       player.setStatusMessage('Уложи кирпичный блок под потоком тёплого воздуха')
     } else {
       trackHeater(player, block, stoveChoice(player, 8, 1) ? 'room' : 'soil')
@@ -292,8 +320,7 @@ function masonryRoom(block) {
   if (!room.tracked() || room.overflowed() || !room.enclosed() || room.openingCount() > 0) return null
   const key = roomBounds(room)
   if (!stoveRooms.has(key)) {
-    let history = warmRooms.get(key)
-    stoveRooms.set(key, { key: key, score: 0, floor: 0, duct: 0, hot: false, warm: history && history.heat >= 12 })
+    stoveRooms.set(key, { key: key, score: 0, floor: 0, duct: 0, hot: false })
   }
   return stoveRooms.get(key)
 }
@@ -309,17 +336,65 @@ function heatBed(block, radius) {
 
 global.masonryHeat = base => stoveBeds.get(stovePos(base))
 
+// Один обход раз в пять секунд. Соседи только по грани, без загрузки чанков.
+// На одну топку до 64 участков. Голый кирпич под стеной служит перемычкой.
+const stoveFloors = new Map()
+const stoveVents = new Map()
 function heatStrip(block, data, room) {
   const beds = data.getBoolean('Beds')
   const floor = data.getBoolean('Floor')
-  if (!beds && !floor) return
-  for (let dir of Object.values(stoveSides)) {
-    for (let i = 1; i <= 5; i++) {
-      let base = block.offset(i * dir[0], 0, i * dir[1])
-      if (!base.level.isLoaded(base.pos) || base.down.down.id !== 'minecraft:bricks') break
-      if (beds && base.down.id === 'minecraft:farmland') stoveBeds.set(stovePos(base), base.pos)
-      if (floor && room && (base.down.hasTag('minecraft:planks') || base.down.id === 'minecraft:stone')) room.floor = Math.max(room.floor, i)
+  if (!beds && !floor) return 0
+  let queue = [block], seen = new Set([stovePos(block)])
+  let count = 0
+  for (let i = 0; i < queue.length && queue.length <= 64; i++) {
+    for (let dir of Object.values(stoveSides)) {
+      let base = queue[i].offset(dir[0], 0, dir[1])
+      let key = stovePos(base)
+      if (seen.has(key)) continue
+      seen.add(key)
+      if (!base.level.isLoaded(base.pos) || base.down.down.id !== 'minecraft:bricks') continue
+      if (beds && base.down.id === 'minecraft:farmland') stoveBeds.set(key, block.pos)
+      if (floor && (base.down.hasTag('minecraft:planks') || base.down.id === 'minecraft:stone')) {
+        stoveFloors.set(key, block.pos)
+        count++
+      }
+      queue.push(base)
+      if (queue.length > 64) break
     }
+  }
+  if (room) room.floor = Math.max(room.floor, Math.min(5, count))
+  return count
+}
+
+// Трубы Cold Sweat. Выход отдаёт тепло только в закрытое помещение.
+// Идём от горловины до свободного торца, не греем сквозь заглушки.
+function stovePipe(block) {
+  let pipe = block.up
+  let previous = block
+  for (let i = 0; i < 32; i++) {
+    if (!pipe.level.isLoaded(pipe.pos) || pipe.id !== 'cold_sweat:smokestack') return
+    let next = null
+    for (let dir of [[0,1,0],[0,-1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]]) {
+      let other = pipe.offset(dir[0], dir[1], dir[2])
+      if (other.pos.equals(previous.pos) || !other.level.isLoaded(other.pos)) continue
+      if (other.id === 'cold_sweat:smokestack') {
+        if (next) return
+        next = other
+      }
+    }
+    if (!next) {
+      let tip = pipe.offset(pipe.x - previous.x, pipe.y - previous.y, pipe.z - previous.z)
+      if (!tip.level.isLoaded(tip.pos) || !tip.blockState.getCollisionShape(tip.level, tip.pos).isEmpty()) return
+      let room = masonryRoom(tip)
+      if (room) {
+        room.duct = Math.max(room.duct, 30)
+        room.hot = true
+        stoveVents.set(room.key, true)
+      }
+      return
+    }
+    previous = pipe
+    pipe = next
   }
 }
 
@@ -333,11 +408,14 @@ function masonryFire(block, phase) {
   const room = lit || data.getInt('StoredHeat') > 0 ? masonryRoom(mouth) : null
   const garden = data.getBoolean('Garden')
   let stored = data.getInt('StoredHeat')
-  if (!lit && !stored) return
+  if (!lit && !stored) {
+    if (data.getInt('FloorCount')) data.putInt('FloorCount', 0)
+    return
+  }
   if (data.getBoolean('Mass')) {
     let cap = !garden && data.getInt('StoveTier') === 4 ? 480 : 120
     let elapsed = Math.max(0, Math.floor((block.level.time - data.getLong('HeatCheck')) / 20))
-    if (room && heating && room.warm) stored = Math.min(cap, stored + Math.min(elapsed, 5))
+    if (heating) stored = Math.min(cap, stored + Math.min(elapsed, 5))
     if (!heating) stored = Math.max(0, stored - elapsed * (phase === 'whiteout' || phase === 'frost' ? 2 : 1))
     data.putLong('HeatCheck', block.level.time)
     data.putInt('StoredHeat', stored)
@@ -356,10 +434,13 @@ function masonryFire(block, phase) {
     let power = !heating ? 0 : mode === 4 ? 1.6 : mode === 1 ? 0.8 : 1
     if (!heating && stored) power = 0.8
     room.score += 0.82 * (power * (shield ? 0.8 : 1) - (lit ? 1 : 0))
+    room.fire = room.fire || warm
     room.hot = room.hot || warm
   }
   if (warm) {
-    heatStrip(block, data, room)
+    const count = heatStrip(block, data, room)
+    if (count !== data.getInt('FloorCount')) data.putInt('FloorCount', count)
+    if (data.getInt('StoveTier') >= 3) stovePipe(block)
     if (garden && !shield) heatBed(mouth, 2)
   }
 }
@@ -371,13 +452,13 @@ function storeDuct(block, type) {
   if (!room || room.ductSeen) return
   room.ductSeen = true
   const previous = pipeReserves.get(room.key)
-  const supplied = global.ductHeat(block.level, vent.pos)
+  const supplied = stoveVents.has(room.key) || global.ductHeat(block.level, vent.pos) > 0
   let seconds = previous ? previous.seconds : 0
-  if (supplied > 0) seconds = Math.min(120, seconds + 5)
+  if (supplied) seconds = Math.min(120, seconds + 5)
   else if (previous) seconds = Math.max(0, seconds - (block.level.time - previous.time) / 20)
   if (seconds <= 0) return
   pipeReserves.set(room.key, { seconds: seconds, time: block.level.time })
-  if (supplied > 0) return
+  if (supplied) return
   if (type === 'room') room.duct = 18
   else heatBed(vent, 2)
 }
@@ -387,6 +468,8 @@ LevelEvents.tick('minecraft:overworld', event => {
   if (level.time % 100 !== 0) return
   stoveRooms.clear()
   stoveBeds.clear()
+  stoveFloors.clear()
+  stoveVents.clear()
   pipeReserves.forEach((value, key) => {
     if (level.time - value.time > 2400) pipeReserves.delete(key)
   })
@@ -395,12 +478,13 @@ LevelEvents.tick('minecraft:overworld', event => {
   const list = root.getCompound('WhiteoutMasonry')
   const phase = root.getCompound('WhiteoutWeather').getString('Phase')
   const stale = []
+  const ducts = []
   list.getAllKeys().forEach(key => {
     let block = stovePoint(level, key)
     if (!block) return
     let type = list.getString(key)
     if (type !== 'stove') {
-      if (block.id === 'minecraft:bricks') storeDuct(block, type)
+      if (block.id === 'minecraft:bricks') ducts.push([block, type])
       else stale.push(key)
       return
     }
@@ -409,15 +493,19 @@ LevelEvents.tick('minecraft:overworld', event => {
       return
     }
     let data = block.entity.persistentData
+    if (data.getInt('StoveTier') >= 3) stoveHob(block, data, data.getInt('StoveTier') === 4)
     feedMasonry(block, data)
     masonryFire(block, phase)
   })
+  ducts.forEach(pair => storeDuct(pair[0], pair[1]))
   stale.forEach(key => list.remove(key))
 })
 
 ServerEvents.unloaded(() => {
   stoveRooms.clear()
   stoveBeds.clear()
+  stoveFloors.clear()
+  stoveVents.clear()
   pipeReserves.clear()
 })
 

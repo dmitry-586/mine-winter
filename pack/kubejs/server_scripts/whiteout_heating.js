@@ -112,12 +112,14 @@ function roomHeat(pos, room, central, now, occupied) {
   const insulation = Math.max(0, Math.min(1, (room.averageInsulation() - 0.45) / 0.39))
   const size = Math.min(1, Math.sqrt(150 / room.volume()))
   const masonry = stoveRooms.get(key)
+  const onFloor = sealed && stoveFloors.has(pos.getX() + ',' + pos.getY() + ',' + pos.getZ())
   const floor = masonry ? masonry.floor : stored ? stored.floor : 0
   const cooling = sealed ? 20 + 40 * insulation + 3 * floor : 6
   const power = Math.max(0, room.heatScore() + (masonry ? masonry.score : 0))
   const stove = Math.min(1, Math.min(1.6, power) * Math.min(1, size + floor * 0.04)) * 38
   if (masonry) central = Math.max(central, masonry.duct)
-  const target = sealed ? Math.max(stove, central) * (0.55 + 0.45 * insulation) : 0
+  const fire = masonry && masonry.fire ? Math.max(stove, 34 * Math.min(1, size + floor * 0.08)) : stove
+  const target = sealed ? Math.max(fire, central, onFloor ? 32 : 0) * (0.72 + 0.28 * insulation) : 0
   const seconds = stored ? Math.max(0, Math.floor((now - stored.time) / 20)) : 1
   let heat = stored ? stored.heat : 0
   if (seconds > 0) {
@@ -132,7 +134,7 @@ function roomHeat(pos, room, central, now, occupied) {
     if (heat > 0.1) warmRooms.set(key, {time: now, heat: heat, floor: floor, pos: pos, seen: occupied ? now : stored.seen})
     else warmRooms.delete(key)
   } else if (occupied && stored) stored.seen = now
-  return { stored: heat, passive: sealed ? 7 * insulation * size : 0, sealed: sealed, large: size < 0.85, thin: insulation < 0.65 }
+  return { onFloor: onFloor, stored: heat, passive: sealed ? 7 * insulation * size : 0, sealed: sealed, large: size < 0.85, thin: insulation < 0.65 }
 }
 
 const winterRoof = Java.loadClass('net.minecraft.world.level.levelgen.Heightmap$Types').MOTION_BLOCKING_NO_LEAVES

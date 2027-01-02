@@ -10,8 +10,10 @@
     "PowderSnowMixin",
     "FurnaceMixin",
     "StoveModelMixin",
+    "ChimneyMixin",
     "GlassRoofMixin",
     "GuardShieldMixin",
+    "SledCarryMixin",
     "GuardEnchantmentsMixin"
   ],
   "client": [

@@ -184,6 +184,7 @@ public class Whiteout {
                 || name.matches("kubejs/assets/kubejs/textures/(item|block|role)/[a-z0-9_]+\\.png")
                 || name.matches("kubejs/assets/kubejs/(models/(block|item)|blockstates)/[a-z0-9_]+\\.json")
                 || name.equals("kubejs/assets/minecraft/blockstates/furnace.json")
+                || name.equals("kubejs/assets/cold_sweat/blockstates/smokestack.json")
                 || name.equals("kubejs/assets/capshield/models/mesh/shield.mesh.json")
                 || name.matches("kubejs/assets/capshield/textures/(item|entity)/[a-z0-9_]+\\.png")
                 || name.equals(RIFLE_PACK) || name.equals("tacz/tacz-pre.toml")

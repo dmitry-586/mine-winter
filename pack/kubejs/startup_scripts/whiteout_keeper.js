@@ -5,11 +5,11 @@ StartupEvents.registry('item', event => {
     .tooltip('Shift + ПКМ · улучшить печь')
     .tooltip('Уйти в обычный режим · Shift + ПКМ пустой рукой')
   event.create('hot_brick').displayName('Горячий кирпич').maxStackSize(1)
-    .tooltip('§6До 4 минут · на треть замедляет охлаждение')
+    .tooltip('§6До 4 минут · согревает тело до нормы')
     .tooltip('Передача другому игроку не продлевает нагрев')
 })
 
-// Вторая половина — только облицовка. У неё нет собственного инвентаря.
+// Старые миры содержат эту облицовку. При загрузке печи её заменяет рабочая плита.
 StartupEvents.registry('block', event => {
   const prop = Java.loadClass('net.minecraft.world.level.block.state.properties.BlockStateProperties')
   const variants = {}

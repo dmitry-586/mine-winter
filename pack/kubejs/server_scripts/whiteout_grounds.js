@@ -1,4 +1,3 @@
-const forestParticles = Java.loadClass('net.minecraft.core.particles.ParticleTypes')
 const forestNBT = Java.loadClass('net.minecraft.nbt.CompoundTag')
 const forestPos = Java.loadClass('net.minecraft.core.BlockPos')
 const forestMob = Java.loadClass('net.minecraft.world.entity.Mob')
@@ -84,6 +83,11 @@ ItemEvents.crafted(event => {
 
 BlockEvents.rightClicked('farmersdelight:cutting_board', event => {
   const { player, item, block } = event
+  if (item.id === 'kubejs:deer_carcass' || item.id === 'kubejs:boar_carcass') {
+    player.setStatusMessage('Крупную дичь подвесь на крюк мясника')
+    event.cancel()
+    return
+  }
   if (!forestSkill(player, 1) || !item.hasTag('forge:tools/knives') || player.isShiftKeyDown()) return
   const board = block.entity
   const cut = board && forestCuts[board.getStoredItem().id]
@@ -118,41 +122,21 @@ function forestFeed(p, block, item) {
   p.setStatusMessage('Кормушка · 160 м · на одни сутки')
 }
 
-function forestMark(p, pos) {
-  const marks = p.persistentData.getList('WhiteoutNotches', 10)
-  let index = -1
-  for (let i = 0; i < marks.size(); i++) {
-    if (forestBlock(marks.getCompound(i)).equals(pos)) index = i
+function forestCamp(player, axe, hand) {
+  const data = player.persistentData
+  const day = global.winterDay(player.server)
+  if (data.contains('WhiteoutCampDay') && data.getInt('WhiteoutCampDay') === day) {
+    player.setStatusMessage('Привал уже был · следующий завтра')
+    return
   }
-  if (index >= 0) marks.remove(index)
-  else {
-    if (marks.size() === 8) marks.remove(0)
-    marks.add(forestPoint(pos))
+  data.putInt('WhiteoutCampDay', day)
+  if (!player.isCreative()) {
+    player.offHandItem.shrink(1)
+    axe.hurtAndBreak(1, player, p => p.broadcastBreakEvent(hand))
   }
-  p.persistentData.put('WhiteoutNotches', marks)
-  p.setStatusMessage((index >= 0 ? 'Снята зарубка' : 'Зарубка') + ' · ' + marks.size() + '/8')
-}
-
-function forestShowMarks(p) {
-  const level = p.level
-  const marks = p.persistentData.getList('WhiteoutNotches', 10)
-  for (let i = marks.size() - 1; i >= 0; i--) {
-    let pos = forestBlock(marks.getCompound(i))
-    if (!level.hasChunkAt(pos)) continue
-    if (!/^dynamictrees:.*_branch$/.test(level.getBlock(pos).id)) {
-      marks.remove(i)
-      continue
-    }
-    if (!level.isThundering()) continue
-    let previous = i ? forestBlock(marks.getCompound(i - 1)) : null
-    level.players.forEach(viewer => {
-      let dist = forestDistance(viewer, pos)
-      if (dist > 1024) return
-      level.sendParticles(viewer, forestParticles.END_ROD, false, pos.x + 0.5, pos.y + 0.6, pos.z + 0.5,
-        9, 0.45, 0.04, 0.45, 0)
-      if (previous && dist < 16) viewer.setStatusMessage('Предыдущая зарубка · ' + forestDirection(pos, previous))
-    })
-  }
+  player.give('hardcore_torches:unlit_campfire')
+  player.give('hardcore_torches:fire_starter')
+  player.setStatusMessage('Таёжный привал · добавь топливо и зажги костёр')
 }
 
 function forestPrey(mob) {
@@ -275,8 +259,9 @@ BlockEvents.rightClicked(event => {
   if (!player.isShiftKeyDown() || !forestSkill(player, 2)) return
   if (item.isEmpty() && (block.id.includes('snow') || block.hasTag('minecraft:dirt') || block.hasTag('minecraft:ice'))) {
     forestStudy(player, block.hasTag('minecraft:ice') || block.down.hasTag('minecraft:ice') || block.down.id === 'minecraft:water')
-  } else if (forestSkill(player, 4, 2) && /^dynamictrees:.*_branch$/.test(block.id) &&
-      (item.hasTag('minecraft:axes') || item.id === 'notreepunching:flint_axe')) forestMark(player, block.pos)
+  } else if (forestSkill(player, 4, 2) && player.offHandItem.hasTag('minecraft:logs') &&
+      /^dynamictrees:.*_branch$/.test(block.id) &&
+      (item.hasTag('minecraft:axes') || item.id === 'notreepunching:flint_axe')) forestCamp(player, item, event.hand)
   else if (forestSkill(player, 10, 1) && block.id === 'minecraft:composter' &&
       ['minecraft:carrot', 'minecraft:potato'].includes(item.id)) forestFeed(player, block, item)
   else return

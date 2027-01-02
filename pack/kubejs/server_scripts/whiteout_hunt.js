@@ -15,7 +15,7 @@ ServerEvents.entityLootTables(event => {
 })
 
 ServerEvents.recipes(event => {
-  // В поле нож теряет прочность. Полный выход для скота даёт крюк, для дичи — доска.
+  // В поле нож теряет прочность. Полный выход для крупной дичи даёт крюк, для утки — доска.
   function butcher(carcass, meat, field, board) {
     event.custom({
       type: 'notreepunching:tool_damaging_shapeless',
@@ -36,7 +36,61 @@ ServerEvents.recipes(event => {
   butcher('butchersdelight:deadpig', 'minecraft:porkchop', 2)
   butcher('butchersdelight:deadsheep', 'minecraft:mutton', 2)
   butcher('butchersdelight:deadgoat', 'minecraft:mutton', 2)
-  butcher('kubejs:deer_carcass', 'naturalist:venison', 1, 2)
-  butcher('kubejs:boar_carcass', 'minecraft:porkchop', 1, 2)
+  butcher('kubejs:deer_carcass', 'naturalist:venison', 1, 0)
+  butcher('kubejs:boar_carcass', 'minecraft:porkchop', 1, 0)
   butcher('kubejs:duck_carcass', 'naturalist:duck', 1, 1)
+})
+
+const hangingGame = {
+  'kubejs:deer_hanging': 'kubejs:deer_carcass',
+  'kubejs:boar_hanging': 'kubejs:boar_carcass'
+}
+
+ServerEvents.blockLootTables(event => {
+  Object.keys(hangingGame).forEach(id => event.addSimpleBlock(id, hangingGame[id]))
+})
+
+BlockEvents.broken('butchersdelight:hook', event => {
+  const body = event.block.down
+  const carcass = hangingGame[body.id]
+  if (!carcass) return
+  body.set('minecraft:air')
+  if (!event.player.isCreative()) body.popItem(Item.of(carcass))
+})
+
+BlockEvents.rightClicked('butchersdelight:hook', event => {
+  if (hangingGame[event.block.down.id]) {
+    event.player.setStatusMessage('Крюк занят · нажми по туше')
+    event.cancel()
+    return
+  }
+  const { player, block, item } = event
+  const body = Object.keys(hangingGame).find(id => hangingGame[id] === item.id)
+  if (!body || player.isSpectator() || !player.mayBuild()) return
+  if (block.down.id !== 'minecraft:air') player.setStatusMessage('Освободи место под крюком')
+  else {
+    block.down.set(body, { facing: String(block.properties.get('facing')) })
+    if (!player.isCreative()) item.shrink(1)
+    player.setStatusMessage('ПКМ ножом по туше · пустой рукой снять')
+  }
+  event.cancel()
+})
+
+BlockEvents.rightClicked(event => {
+  const { player, block, item } = event
+  const carcass = hangingGame[block.id]
+  if (!carcass || player.isSpectator() || !player.mayBuild()) return
+  if (item.isEmpty()) {
+    block.set('minecraft:air')
+    player.give(Item.of(carcass))
+  } else if (item.hasTag('forge:tools/knives') && block.up.id === 'butchersdelight:hook') {
+    let expert = forestSkill(player, 9, 1)
+    block.set('minecraft:air')
+    if (!player.isCreative()) item.hurtAndBreak(1, player, p => p.broadcastBreakEvent(event.hand))
+    player.give(Item.of(forestCuts[carcass][0], expert ? 4 : 2))
+    player.give(Item.of('minecraft:bone'))
+    if (expert) player.give(Item.of(player.offHandItem.id === 'minecraft:bowl' ? 'naturalist:fat' : 'minecraft:leather'))
+    if (forestSkill(player, 1)) global.winterXP(player, 'fieldCut', 5, 80)
+  } else player.setStatusMessage('Нужны крюк над тушей и нож')
+  event.cancel()
 })

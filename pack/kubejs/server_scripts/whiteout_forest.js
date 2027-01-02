@@ -114,6 +114,7 @@ function forestBag(p, dog, item) {
   if (!data.contains('WhiteoutBag')) {
     if (item.id !== 'minecraft:chest' || !forestSkill(p, 6, 2)) return false
     data.put('WhiteoutBag', data.getList('WhiteoutBag', 10))
+    global.trailGear(dog, null)
     if (!p.isCreative()) item.shrink(1)
     p.setStatusMessage('Вьюк · 6 мест · палка переключает сбор')
     return true
@@ -146,7 +147,7 @@ global.forestWolf = (p, wolf, item, offhand) => {
       return true
     }
     p.data.wildWolf = String(wolf.uuid)
-    p.data.wildOffhand = offhand
+    p.data.wildOffhand = !!offhand
     let line = Text.of('Открой чат и выбери кличку\n')
     Object.keys(forestNames).forEach(key => line.append(Text.of('[' + forestNames[key] + '] ').green().clickRunCommand('/dog ' + key)))
     line.append(Text.of('\n[Своё имя]').gold().clickSuggestCommand('/dog name '))
@@ -193,14 +194,30 @@ EntityEvents.death('minecraft:wolf', event => {
   if (data.contains('WhiteoutFetch')) dog.block.popItem(forestStack.of(data.getCompound('WhiteoutFetch')))
 })
 
+// Вещи другого игрока не трогаем. Хозяин может бросить тушу своему псу.
+function forestCarcass(id) {
+  return !!forestCuts[id] || ['butchersdelight:dead_cow', 'butchersdelight:deadpig',
+    'butchersdelight:deadsheep', 'butchersdelight:deadgoat'].includes(id)
+}
+
+function forestFetchable(drop, p) {
+  if (!drop.isAlive()) return false
+  const tag = drop.nbt
+  for (let key of ['Thrower', 'Owner']) {
+    if (tag.hasUUID(key) && !tag.getUUID(key).equals(p.uuid)) return false
+  }
+  return true
+}
+
 function forestGather(dog, p) {
   const data = dog.persistentData
   if (!data.contains('WhiteoutBag') || data.getBoolean('WhiteoutPause') || dog.distanceToSqr(p) > 100 ||
       data.getList('WhiteoutBag', 10).size() >= 6 || !forestSkill(p, 6, 2)) return
   dog.level.getEntitiesOfClass(forestItemClass, dog.boundingBox.inflate(3)).forEach(drop => {
-    if (!drop.isAlive() || drop.getOwner() || drop.nbt.contains('Thrower') || drop.nbt.contains('Owner') || drop.age < 10) return
+    if (drop.age < 10 || !forestFetchable(drop, p) || !dog.hasLineOfSight(drop)) return
     let stack = drop.getItem()
-    if ((stack.hasTag('minecraft:logs') || forestCuts[stack.id]) && forestStore(dog, stack)) drop.discard()
+    if (!forestCarcass(stack.id) && drop.nbt.contains('Thrower')) return
+    if ((stack.hasTag('minecraft:logs') || forestCarcass(stack.id)) && forestStore(dog, stack)) drop.discard()
   })
 }
 
@@ -266,7 +283,7 @@ function forestCall(p, mode) {
   if (!forestSkill(p, 5)) return 0
   const dogs = forestDogs(p)
   if (!dogs.length) {
-    p.setStatusMessage('Нужен свой вожак поблизости · без саней и поводка')
+    p.setStatusMessage('Нужен свой вожак поблизости · без поводка и вне транспорта')
     return 0
   }
   if (mode === 'back') {
@@ -330,7 +347,7 @@ function forestCall(p, mode) {
     })
     p.level.getEntitiesOfClass(forestItemClass, p.boundingBox.inflate(64, 16, 64)).forEach(drop => {
       let dist = drop.distanceToSqr(p)
-      if (dist > nearest || !forestCuts[drop.getItem().id] || drop.getOwner() || drop.nbt.contains('Thrower') || drop.nbt.contains('Owner')) return
+      if (dist > nearest || !forestCarcass(drop.getItem().id) || !forestFetchable(drop, p)) return
       nearest = dist
       target = drop
       action = 'fetch'
@@ -416,6 +433,7 @@ function forestReturn(dog, p) {
     let stack = forestStack.of(data.getCompound('WhiteoutFetch'))
     data.remove('WhiteoutFetch')
     p.give(stack)
+    p.setStatusMessage('Вожак принёс добычу')
     global.winterXP(p, 'retrieval', 8, 400)
   }
 }
@@ -489,7 +507,7 @@ function forestRun(dog, p) {
     let spot = forestBlock(job.getCompound('Point'))
     let found = null
     dog.level.getEntitiesOfClass(forestItemClass, new lureBox(spot).inflate(3)).forEach(drop => {
-      if (!drop.getOwner() && drop.isAlive() && drop.getItem().id === job.getString('Drop')) found = drop
+      if (forestFetchable(drop, p) && drop.getItem().id === job.getString('Drop')) found = drop
     })
     if (!found) return forestStop(dog, p, 'Добычи нет')
     forestOrder(dog, 'fetch', found)
@@ -498,10 +516,20 @@ function forestRun(dog, p) {
   if (!target || !target.isAlive() || dog.distanceToSqr(target) > 96*96) return forestStop(dog, p, 'След потерян')
   if (mode === 'drive') return forestDrive(dog, p, target, job)
   if (dog.distanceToSqr(target) > 5 || !dog.hasLineOfSight(target)) {
+    if (mode === 'fetch') {
+      let distance = dog.distanceToSqr(target)
+      if (!job.contains('Best') || distance < job.getDouble('Best') - 0.25) {
+        job.putDouble('Best', distance)
+        job.putLong('Progress', p.level.time)
+      } else if (p.level.time - job.getLong('Progress') >= 160) {
+        return forestStop(dog, p, 'Вожак не может пройти к туше')
+      }
+    }
     forestWalk(dog, target, 1.55)
     return
   }
   if (mode === 'fetch') {
+    if (!forestFetchable(target, p)) return forestStop(dog, p, 'След потерян')
     if (data.contains('WhiteoutFetch')) return forestOrder(dog, 'back')
     data.put('WhiteoutFetch', target.getItem().save(new forestNBT()))
     target.discard()
@@ -588,7 +616,6 @@ PlayerEvents.tick(event => {
   if (p.age % 4 === 0 && (p.data.whiteoutRole === 'whiteout:forester' || p.data.skisReady || p.tags.contains('WhiteoutSkis'))) forestSki(p)
   if (p.age % 10 || String(p.level.dimension) !== 'minecraft:overworld' || !p.isAlive() || p.isSpectator()) return
   if (p.age % 80 === 0) forestPack(p)
-  if (forestSkill(p, 4, 2) && p.age % 20 === 0) forestShowMarks(p)
   if (!forestSkill(p, 5)) return
   const dogs = forestDogs(p)
   const model = forestAid.getDamageModel(p)

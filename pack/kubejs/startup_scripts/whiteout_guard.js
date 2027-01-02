@@ -126,7 +126,10 @@ ForgeEvents.onEvent('net.minecraftforge.event.entity.player.PlayerInteractEvent$
     if (!p.level.isClientSide() && !global.guardCargo(p, target, e.itemStack)) return
   } else {
     if (!shieldUser(p) || Number(p.data.whiteoutPick4) !== 2 || !p.offHandItem.isEmpty()) return
-    if (sled ? !target.hasChest() || e.itemStack.id !== 'minecraft:stick' : !e.itemStack.isEmpty()) return
+    if (sled) {
+      if (e.itemStack.id !== 'minecraft:stick') return
+      if (!target.hasChest() && !(p.level.isClientSide() ? gearRenderer.equipped(target.getId()) : target.persistentData.contains('WhiteoutCargo'))) return
+    } else if (!e.itemStack.isEmpty()) return
     if (!p.level.isClientSide() && !global.guardLift(p, target)) return
   }
   e.setCancellationResult(guardSuccess)
@@ -138,3 +141,29 @@ ForgeEvents.onEvent('net.minecraftforge.event.entity.EntityLeaveLevelEvent', e =
   const reason = e.entity.getRemovalReason()
   if (reason && reason.shouldDestroy()) global.guardDrop(e.entity)
 })
+
+// Внешний вид груза нужен пассажирам и тем, кто подошёл позже.
+// Передаём только тип снаряжения, содержимое остаётся на сервере.
+global.trailGear = (entity, viewer) => {
+  const data = entity.persistentData
+  const tag = data.getCompound('WhiteoutCargo')
+  const flags = (data.contains('WhiteoutBag') || tag.getBoolean('Bag') ? 1 : 0) + (tag.getBoolean('Chest') ? 2 : 0)
+  if (!flags) return
+  const packet = { id: entity.getId(), flags: flags }
+  if (viewer) viewer.sendData('whiteout_gear', packet)
+  else entity.level.players.forEach(p => p.sendData('whiteout_gear', packet))
+}
+
+ForgeEvents.onEvent('net.minecraftforge.event.entity.player.PlayerEvent$StartTracking', e => {
+  if (e.target.type === 'snowyspirit:sled' || e.target.type === 'minecraft:wolf') global.trailGear(e.target, e.entity)
+})
+
+const gearRenderer = Platform.isClientEnvironment() ? Java.loadClass('whiteout.TrailGear') : null
+if (gearRenderer) {
+  ForgeEvents.onEvent('net.minecraftforge.client.event.RenderLevelStageEvent', e => gearRenderer.render(e))
+  ForgeEvents.onEvent('net.minecraftforge.event.entity.EntityLeaveLevelEvent', e => {
+    if (e.level.isClientSide() && (e.entity.type === 'snowyspirit:sled' || e.entity.type === 'minecraft:wolf')) {
+      gearRenderer.update(e.entity.getId(), 0)
+    }
+  })
+}

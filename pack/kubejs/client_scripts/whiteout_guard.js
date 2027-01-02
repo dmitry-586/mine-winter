@@ -26,6 +26,12 @@ ItemEvents.tooltip(event => {
   })
 })
 
+const clientGear = Java.loadClass('whiteout.TrailGear')
+ClientEvents.loggedOut(() => clientGear.clear())
+NetworkEvents.dataReceived('whiteout_gear', event => {
+  clientGear.update(event.data.getInt('id'), event.data.getInt('flags'))
+})
+
 ClientEvents.tick(() => {
   const p = Client.player
   if (!p || p.data.whiteoutRole !== 'whiteout:porter' || !(p.data.whiteoutRank >= 2)) return
@@ -70,9 +76,9 @@ ClientEvents.tick(() => {
   const sled = p.vehicle
   if (free && sled && sled.type === 'snowyspirit:sled' && sled.controllingPassenger === p &&
       Number(d.whiteoutPick6) === 2 && Client.options.keyUp.isDown() && sled.getCurrentStatus().onSnow() &&
-      (sled.hasChest() || sled.passengers.size() > (sled.hasPuller() ? 2 : 1))) {
+      (sled.hasChest() || clientGear.equipped(sled.getId()) || sled.passengers.size() > 1)) {
     let direction = sled.getLookAngle()
-    let boost = (sled.hasPuller() ? 0.017 : 0.012) * 0.3
+    let boost = 0.012 * 0.3
     sled.setDeltaMovement(new GuardClientVec(sled.motionX + direction.x() * boost, sled.motionY, sled.motionZ + direction.z() * boost))
   }
 })

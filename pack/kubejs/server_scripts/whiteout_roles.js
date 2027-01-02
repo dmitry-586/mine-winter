@@ -228,3 +228,123 @@ ServerEvents.commandRegistry(event => {
     return 1
   }))
 })
+
+// Тестируем через тот же syncRole, что при обычном выборе навыка.
+ServerEvents.commandRegistry(event => {
+  const cmd = event.commands
+  const root = cmd.literal('roletest').requires(source => source.hasPermission(2))
+  const roles = Object.keys(global.winterRoles)
+  const testSlots = Java.loadClass('nuparu.tinyinv.world.inventory.SlotUtils')
+  const RoleTestTag = Java.loadClass('net.minecraft.nbt.CompoundTag')
+  const backup = 'WhiteoutRoleBackup'
+  const fields = ['WhiteoutProfession', 'WhiteoutXP', 'WhiteoutGearDay', 'WhiteoutLegacySlots']
+    .concat(winterForks.map(n => 'WhiteoutPick' + n))
+
+  function panel(p) {
+    const d = p.data
+    const skill = global.winterRoles[d.whiteoutRole]
+    const picks = winterForks.map(n => Number(d['whiteoutPick' + n])).filter(side => side)
+    const branch = !picks.length ? '' : picks.every(side => side === picks[0])
+      ? ' · ' + (picks[0] === 1 ? 'левая' : 'правая') : ' · смешанная'
+    const line = Text.of('§6Тест ролей · ' + skill.name + ' · ' + d.whiteoutRank + ' ур.' + branch + '\n')
+    function link(title, action) {
+      line.append(Text.of('[' + title + '] ').green().clickRunCommand('/roletest ' + action))
+    }
+    roles.forEach(role => link(global.winterRoles[role].name, role.split(':')[1] + ' ' + (d.whiteoutRank || 1)))
+    line.append(Text.of('\n'))
+    winterCosts.forEach((cost, i) => link(i + 1, 'level ' + (i + 1)))
+    line.append(Text.of('\n'))
+    link('Левая', 'level ' + d.whiteoutRank + ' left')
+    link('Правая', 'level ' + d.whiteoutRank + ' right')
+    link('Выбрать самому', 'level ' + d.whiteoutRank + ' manual')
+    line.append(Text.of('\n'))
+    if (p.persistentData.contains(backup)) link('Вернуть персонажа', 'restore')
+    else line.append(Text.of('§7Исходные навыки сохранятся. Вещи не откатываются.'))
+    p.tell(line)
+  }
+
+  function change(ctx, role, rank, mode) {
+    const p = ctx.source.getPlayerOrException()
+    const d = p.data
+    const data = p.persistentData
+    if (!p.isCreative()) {
+      p.tell('§eДля теста ролей включи творческий режим.')
+      return 0
+    }
+    if (!global.winterRoles[d.whiteoutRole]) {
+      p.tell('§eСначала выбери основную профессию.')
+      return 0
+    }
+    if (!role) {
+      panel(p)
+      return 1
+    }
+    if (!p.isAlive() || d.guardFlight || d.guardRam || d.guardPassenger || p.isPassenger()) {
+      p.tell('§eЗаверши приём, дождись щита и освободи транспорт.')
+      return 0
+    }
+    const restore = role === 'restore'
+    const original = data.getCompound(backup)
+    if (restore && !data.contains(backup)) {
+      p.tell('§7Нет сохранённой роли.')
+      return 0
+    }
+    if (role === 'level') role = d.whiteoutRole
+    const target = restore ? original : new RoleTestTag()
+    if (!restore) {
+      target.putString('WhiteoutProfession', role)
+      target.putInt('WhiteoutXP', winterCosts[rank - 1])
+      let side = mode === 'right' ? 2 : 1
+      winterForks.forEach(n => {
+        if (n > rank || mode === 'manual') return
+        if (!mode && role === d.whiteoutRole) side = Number(d['whiteoutPick' + n]) || side
+        // Для финального таланта нужны два предыдущих выбора этой ветки.
+        if (n === 10 && winterForks.filter(i => target.getInt('WhiteoutPick' + i) === side).length < 2)
+          side = 3 - side
+        target.putInt('WhiteoutPick' + n, side)
+      })
+    }
+    if (d.whiteoutRole === 'whiteout:porter') {
+      let limit = target.getString('WhiteoutProfession') !== 'whiteout:porter' ? 18 :
+        Math.max(target.getInt('WhiteoutLegacySlots'), target.getInt('WhiteoutPick3') === 2 ? 27 : 24)
+      for (let i = 9; i < 36; i++) {
+        let item = p.inventory.getItem(i)
+        if (testSlots.normalizeSlotId(i) >= limit && !item.isEmpty() && item.id !== 'tinyinv:fake_item') {
+          p.tell('§eПереложи вещи из дополнительных ячеек Силача перед сменой.')
+          return 0
+        }
+      }
+    }
+    if (!data.contains(backup)) {
+      fields.forEach(key => { if (data.contains(key)) original.put(key, data.get(key)) })
+      data.put(backup, original)
+    }
+    fields.forEach(key => {
+      if (target.contains(key)) data.put(key, target.get(key))
+      else data.remove(key)
+    })
+    syncRole(p)
+    if (restore) {
+      data.remove(backup)
+      p.tell('§aВосстановлено · ' + global.winterRoles[d.whiteoutRole].name + ' · ' + d.whiteoutRank + ' ур. · ' + d.whiteoutXP + ' опыта')
+    } else if (mode === 'manual') sendRole(p, true)
+    else panel(p)
+    return 1
+  }
+
+  root.executes(ctx => change(ctx))
+  root.then(cmd.literal('restore').executes(ctx => change(ctx, 'restore')))
+  roles.concat(['level']).forEach(role => {
+    const job = cmd.literal(role.split(':').pop())
+    winterCosts.forEach((cost, i) => {
+      const n = i + 1
+      const level = cmd.literal(String(n)).executes(ctx => change(ctx, role, n))
+      ;['left', 'right', 'manual'].forEach(mode => {
+        level.then(cmd.literal(mode).executes(ctx => change(ctx, role, n, mode)))
+      })
+      job.then(level)
+    })
+    root.then(job)
+  })
+  event.register(root)
+})

@@ -17,7 +17,7 @@ ItemEvents.tooltip(event => {
   function hint(items, text) {
     items.forEach(item => event.add(item, text))
   }
-  hint(['kubejs:deer_carcass', 'kubejs:boar_carcass'], 'Нож → 1 мясо. Доска → 2 мяса и кость.')
+  hint(['kubejs:deer_carcass', 'kubejs:boar_carcass'], 'Нож → 1 мясо. Крюк мясника и нож → 2 мяса и кость.')
   event.add('kubejs:duck_carcass', 'Разделай ножом. На доске получишь и кость.')
   hint(['butchersdelight:dead_cow', 'butchersdelight:deadpig', 'butchersdelight:deadsheep', 'butchersdelight:deadgoat'],
     'Туша и нож в сетке крафта дают 2 мяса. Для полной разделки подвесь на крюк.')

@@ -87,6 +87,7 @@ ServerEvents.commandRegistry(event => {
     player.tell('§6День ' + global.winterDay(player.server) + '   §fКомфорт ' + Math.round(comfort) + ' · чем уютнее, тем больше сил вернёт сон')
     player.tell('§b' + campStatus(player).join('   '))
     if (room && room.sealed) {
+      if (room.onFloor) player.tell('§6Тёплый пол · под ногами есть нагрев')
       player.tell('§aЗакрыто   §fУтепление +' + Math.floor(room.passive) + ' °C · запас тепла +' + Math.floor(room.stored) + ' °C')
       if (room.thin) player.tell('§eДоски или шерсть помогут удержать тепло.')
       else if (room.large) player.tell('§eПросторно. Добавь печь или отдели спальню.')
